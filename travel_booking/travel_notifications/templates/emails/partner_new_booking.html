@@ -1,0 +1,37 @@
+{% extends "emails/base_email.html" %}
+{% block title %}New booking for your service — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Partner notification{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">New booking for your service</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hello {{ booking.partner_name|default:"Tripway partner" }}, a traveller has booked your service. Please review the details and prepare for their arrival.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e7f0e9;border-radius:8px;margin:14px 0 18px 0;">
+  <tr>
+    <td style="padding:14px 16px;background:#edf6ef;border-bottom:1px solid #e7f0e9;">
+      <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#2c694e;font-weight:700;">Booking summary</div>
+      <div style="font-size:17px;font-weight:800;color:#00261a;margin-top:4px;">{{ booking_reference }}</div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:6px 16px 14px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;line-height:1.6;">
+        <tr><td style="padding:7px 0;color:#717974;width:42%;">Service</td><td style="padding:7px 0;color:#151d19;font-weight:600;">{{ service_label }}</td></tr>
+        <tr><td style="padding:7px 0;color:#717974;">Experience</td><td style="padding:7px 0;color:#151d19;font-weight:600;">{{ booking.item_name }}</td></tr>
+        <tr><td style="padding:7px 0;color:#717974;">Destination</td><td style="padding:7px 0;color:#151d19;">{{ destination }}</td></tr>
+        <tr><td style="padding:7px 0;color:#717974;">Travel dates</td><td style="padding:7px 0;color:#151d19;">{{ display_dates }}</td></tr>
+        <tr><td style="padding:7px 0;color:#717974;">Guests / travellers</td><td style="padding:7px 0;color:#151d19;">{{ booking.guests }}</td></tr>
+        <tr><td style="padding:7px 0;color:#717974;">Booking status</td><td style="padding:7px 0;color:#151d19;">{{ booking.status }}</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<div style="font-size:13px;font-weight:700;color:#00261a;margin:0 0 6px 0;">Customer contact</div>
+<p style="margin:0 0 16px 0;font-size:12px;line-height:1.7;color:#414944;">
+  {{ customer_name }}<br/>
+  {{ recipient_email }}<br/>
+  {{ booking.guest_phone|default:booking.user.phone_number }}
+</p>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">This notification relates only to your own bookings. If anything looks incorrect, contact Tripway operations at <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a>.</p>
+{% endblock %}

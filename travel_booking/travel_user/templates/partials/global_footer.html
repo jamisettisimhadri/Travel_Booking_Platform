@@ -1,0 +1,32 @@
+{% load static %}
+<footer class="tw-footer" aria-label="Site footer">
+  <div class="tw-footer__inner">
+    <a class="tw-footer__brand" href="{% url 'home' %}" aria-label="Tripway home">
+      <img src="{% static 'image/tripway-logo.png' %}" alt="Tripway" width="100" height="30"/>
+    </a>
+
+    <nav class="tw-footer__links" aria-label="Footer">
+      <a class="tw-footer__link" href="{% url 'terms_of_service' %}">Terms</a>
+      <a class="tw-footer__link" href="{% url 'privacy_policy' %}">Privacy</a>
+      <a class="tw-footer__link" href="{% url 'vendor_register' %}" data-require-auth="vendor-register">Become a Vendor</a>
+      <a class="tw-footer__link" href="{% url 'trust_security' %}">Trust &amp; Security</a>
+    </nav>
+
+    <span class="tw-footer__copy">© 2026 Tripway Inc.</span>
+  </div>
+  <script>
+    // Become a Vendor requires login: guests go to Login with ?next= preserved.
+    (function () {
+      document.querySelectorAll('[data-require-auth="vendor-register"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          try {
+            if (window.TripwayAuth && TripwayAuth.isAuthenticated()) return; // already logged in
+            e.preventDefault();
+            showNotification('Please log in to continue with vendor registration.', 'warning', { duration: 2600 });
+            setTimeout(function () { window.location.href = '/login/?next=' + encodeURIComponent('/vendor-register/'); }, 900);
+          } catch (err) { /* let navigation proceed; form/API still guard */ }
+        });
+      });
+    })();
+  </script>
+</footer>

@@ -1,0 +1,13 @@
+{% extends "emails/base_email.html" %}
+{% block title %}Booking rescheduled — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Booking rescheduled{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">Your booking has been rescheduled</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, the travel dates for booking <strong>{{ booking_reference }}</strong> have been updated.</p>
+
+{% include "emails/_summary.html" %}
+
+<p style="margin:0 0 16px 0;font-size:12px;line-height:1.7;color:#414944;">Please review the new dates carefully. If the new schedule does not work for you, contact us as soon as possible so we can discuss options.</p>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">Email <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a> or call {{ support_phone }}. Quote {{ booking_reference }}.</p>
+{% endblock %}

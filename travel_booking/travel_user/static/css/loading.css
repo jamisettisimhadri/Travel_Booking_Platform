@@ -1,0 +1,328 @@
+/* ==========================================================================
+   Tripway — reusable loading overlay + modal
+   --------------------------------------------------------------------------
+   One component for every Tripway surface (Visa, Flights, Hotels, Tours…).
+   Driven by TripwayLoading (static/js/loading.js).
+
+   Palette follows the Tripway design system:
+     Deep forest green  #00261a / #0f3d2e
+     Secondary green     #2c694e
+     Mint tint          #aeeecb / #92f7c3
+     Warm gold accent    #d9a441
+     Surface             #ffffff / #edf6ef
+   ========================================================================== */
+
+.tw-loading-open {
+  overflow: hidden;
+}
+
+.tw-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 90000; /* below toasts (99999), above everything else */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tw-loading[hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Scrim — the whole page stays visible, dimmed & untouchable
+   -------------------------------------------------------------------------- */
+.tw-loading__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 28, 21, 0.62);
+  backdrop-filter: blur(3px) saturate(0.85);
+  -webkit-backdrop-filter: blur(3px) saturate(0.85);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tw-loading.is-visible .tw-loading__scrim {
+  opacity: 1;
+}
+
+.tw-loading.is-leaving .tw-loading__scrim {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Dialog — white rounded card, exact center, fixed size per breakpoint
+   -------------------------------------------------------------------------- */
+.tw-loading__dialog {
+  position: relative;
+  width: min(550px, 92vw);
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 34px 44px 30px;
+  background: #ffffff;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow:
+    0 30px 80px rgba(0, 38, 26, 0.35),
+    0 8px 24px rgba(0, 38, 26, 0.18);
+  outline: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tw-loading.is-visible .tw-loading__dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.tw-loading.is-leaving .tw-loading__dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Illustration — inline SVG (animated in the CSS below)
+   -------------------------------------------------------------------------- */
+.tw-loading__illustration {
+  width: 210px;
+  height: 150px;
+  margin-bottom: 6px;
+  overflow: visible;
+}
+
+.tw-loading__illustration svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Floating passport + stamp, gentle scale pulse */
+.tw-loader-float {
+  transform-origin: 130px 92px;
+  animation: tw-loader-float 3.2s ease-in-out infinite;
+}
+
+@keyframes tw-loader-float {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-13px) scale(1.045) rotate(1deg);
+  }
+}
+
+/* Stamp pops with a soft heartbeat */
+.tw-loader-stamp {
+  transform-origin: 192px 128px;
+  animation: tw-loader-stamp 2.6s ease-in-out infinite;
+}
+
+@keyframes tw-loader-stamp {
+  0%, 100% { transform: scale(1) rotate(8deg); opacity: 0.9; }
+  45%      { transform: scale(1.18) rotate(4deg); opacity: 1; }
+}
+
+/* Rotating dashed gold orbit around the stamp */
+.tw-loader-orbit {
+  transform-origin: 192px 128px;
+  animation: tw-loader-orbit 9s linear infinite;
+}
+
+@keyframes tw-loader-orbit {
+  to { transform: rotate(360deg); }
+}
+
+/* Dotted flight path draws in, then holds */
+.tw-loader-path {
+  stroke-dasharray: 2 9;
+  animation: tw-loader-path-dash 1.6s ease-in-out infinite;
+}
+
+@keyframes tw-loader-path-dash {
+  0%, 100% { stroke-opacity: 0.55; }
+  50%      { stroke-opacity: 1; }
+}
+
+/* Paper plane drifts along the path */
+.tw-loader-plane {
+  animation: tw-loader-plane 3.2s ease-in-out infinite;
+}
+
+@keyframes tw-loader-plane {
+  0%   { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+  15%  { opacity: 1; }
+  55%  { transform: translate(66px, -34px) rotate(6deg); opacity: 1; }
+  85%  { transform: translate(112px, -52px) rotate(10deg); opacity: 0; }
+  100% { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+}
+
+/* Sparkles twinkle */
+.tw-loader-sparkle {
+  transform-origin: center;
+  animation: tw-loader-sparkle 1.8s ease-in-out infinite;
+}
+
+.tw-loader-sparkle--late {
+  animation-delay: 0.9s;
+}
+
+@keyframes tw-loader-sparkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.65) rotate(0deg); }
+  50%      { opacity: 1;    transform: scale(1.15) rotate(20deg); }
+}
+
+/* --------------------------------------------------------------------------
+   Message — dark navy, modern sans-serif, gentle pulse
+   -------------------------------------------------------------------------- */
+.tw-loading__text {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: #00261a;
+  animation: tw-loader-text-pulse 1.7s ease-in-out infinite;
+}
+
+@keyframes tw-loader-text-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* Animated ellipsis */
+.tw-loading__dots {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 2px;
+  vertical-align: baseline;
+}
+
+.tw-loading__dots span {
+  display: inline-block;
+  font-weight: 800;
+  opacity: 0.2;
+  animation: tw-loader-dot 1.4s infinite;
+}
+
+.tw-loading__dots span:nth-child(2) { animation-delay: 0.18s; }
+.tw-loading__dots span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes tw-loader-dot {
+  0%, 80%, 100% { opacity: 0.2; transform: translateY(0); }
+  40%           { opacity: 1;   transform: translateY(-4px); }
+}
+
+.tw-loading__hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #414944;
+}
+
+/* Shimmer progress bar — premium touch */
+.tw-loading__bar {
+  position: relative;
+  width: min(280px, 78%);
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e4efe7;
+}
+
+.tw-loading__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2c694e 0%, #57b98a 40%, #aeeecb 50%, #57b98a 60%, #2c694e 100%);
+  animation: tw-loader-shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes tw-loader-shimmer {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive — desktop ~550px / tablet ~80% / mobile ~90%
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .tw-loading__dialog {
+    width: 80%;
+    min-height: 380px;
+  }
+
+  .tw-loading__text {
+    font-size: 18px;
+  }
+
+  .tw-loading__illustration {
+    width: 180px;
+    height: 128px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tw-loading__dialog {
+    width: 90vw;
+    min-height: 320px;
+    padding: 24px 18px 22px;
+    gap: 8px;
+    border-radius: 18px;
+  }
+
+  .tw-loading__text {
+    font-size: 16px;
+  }
+
+  .tw-loading__illustration {
+    width: 140px;
+    height: 102px;
+  }
+
+  .tw-loading__hint {
+    font-size: 11px;
+  }
+
+  .tw-loading__bar {
+    width: 70%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion — keep content, drop the choreography
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .tw-loader-float,
+  .tw-loader-stamp,
+  .tw-loader-orbit,
+  .tw-loader-path,
+  .tw-loader-plane,
+  .tw-loader-sparkle,
+  .tw-loading__dots span,
+  .tw-loading__text,
+  .tw-loading__bar::after {
+    animation: none !important;
+  }
+
+  .tw-loading__dots span { opacity: 1; }
+
+  .tw-loading__dialog,
+  .tw-loading__scrim {
+    transition-duration: 0.01ms !important;
+  }
+}

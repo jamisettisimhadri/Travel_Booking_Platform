@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>Trust &amp; Security | Tripway</title>
+  <meta name="description" content="Tripway Trust &amp; Security — our security commitment, authentication, encryption, payment security, vendor verification, and how to report a security issue."/>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+  <link href="{% static 'css/home.css' %}" rel="stylesheet"/>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+  {% include 'partials/notifications.html' %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#00261a",
+            "primary-container": "#0f3d2e",
+            "secondary": "#2c694e",
+            "secondary-container": "#aeeecb",
+            "surface": "#f3fcf4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf6ef",
+            "surface-container": "#e7f0e9",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "on-primary": "#ffffff",
+            "outline": "#717974",
+            "outline-variant": "#c0c8c3"
+          },
+          "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          "spacing": { "space-xl": "2.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-lg": "1.5rem", "space-2xl": "4rem", "space-xs": "0.25rem" },
+          "fontFamily": { "body": ["Plus Jakarta Sans", "system-ui", "sans-serif"], "headline": ["Plus Jakarta Sans", "system-ui", "sans-serif"] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .legal-page { max-width: 880px; margin: 0 auto; padding: 0 1rem; }
+    .legal-article h2 { font-size: 1.5rem; font-weight: 800; color: #00261a; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 1px solid #c0c8c3; padding-bottom: 0.5rem; }
+    .legal-article h3 { font-size: 1.125rem; font-weight: 700; color: #00261a; margin-top: 1.75rem; margin-bottom: 0.75rem; }
+    .legal-article p { margin-bottom: 1rem; line-height: 1.7; color: #151d19; }
+    .legal-article ul, .legal-article ol { margin-bottom: 1rem; padding-left: 1.5rem; color: #151d19; }
+    .legal-article li { margin-bottom: 0.5rem; line-height: 1.6; }
+    .legal-article a { color: #2c694e; text-decoration: underline; }
+    .legal-toc { background: #edf6ef; border: 1px solid #c0c8c3; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 2rem; }
+    .legal-toc h3 { margin-top: 0; font-size: 1rem; color: #00261a; }
+    .legal-toc ul { list-style: none; padding-left: 0; margin: 0.75rem 0 0 0; }
+    .legal-toc li { margin-bottom: 0.5rem; }
+    .legal-toc a { color: #414944; text-decoration: none; }
+    .legal-toc a:hover { color: #00261a; text-decoration: underline; }
+    .legal-meta { font-size: 0.875rem; color: #414944; border-top: 1px solid #c0c8c3; border-bottom: 1px solid #c0c8c3; padding: 1rem 0; margin: 2rem 0; }
+    .legal-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: #ffdad6; color: #93000a; font-size: 0.8125rem; font-weight: 700; margin-bottom: 1rem; }
+    .security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .security-card { background: #edf6ef; border: 1px solid #c0c8c3; border-radius: 0.75rem; padding: 1.25rem; }
+    .security-card h4 { font-size: 1rem; font-weight: 700; color: #00261a; margin-top: 0; margin-bottom: 0.5rem; }
+    .security-card p { font-size: 0.875rem; color: #414944; margin: 0; line-height: 1.5; }
+    .security-card .icon { font-size: 1.5rem; color: #2c694e; margin-bottom: 0.5rem; }
+  </style>
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased">
+
+<!-- HEADER -->
+{% include 'partials/global_header.html' %}
+
+<main class="w-full bg-surface">
+  <div class="legal-page py-space-2xl pb-space-2xl">
+
+    <!-- BREADCRUMB -->
+    <nav class="flex items-center gap-2 mb-space-lg font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+      <a href="{% url 'index' %}" class="hover:text-primary transition-colors">Home</a>
+      <span class="text-outline-variant">/</span>
+      <span class="text-primary font-semibold">Trust &amp; Security</span>
+    </nav>
+
+    <!-- REVIEW BADGE -->
+    <span class="legal-badge mb-space-lg">
+      <span class="material-symbols-outlined text-sm text-secondary">security</span>
+      Draft for Security Review — Not Yet Published
+    </span>
+
+    <!-- HERO -->
+    <header class="mb-space-2xl">
+      <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Trust &amp; Security</h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant">How Tripway protects your data, payments, and wilderness journeys.</p>
+    </header>
+
+    <!-- TABLE OF CONTENTS -->
+    <section class="legal-toc mb-space-xl">
+      <h3 class="font-label-lg text-label-lg text-primary uppercase tracking-wider mb-space-sm">Contents</h3>
+      <ul>
+        <li><a href="#security-commitment">1. Our Security Commitment</a></li>
+        <li><a href="#secure-authentication">2. Secure Authentication</a></li>
+        <li><a href="#password-protection">3. Password Protection</a></li>
+        <li><a href="#data-encryption">4. Data Encryption</a></li>
+        <li><a href="#secure-payment">5. Secure Payment Processing</a></li>
+        <li><a href="#payment-gateway">6. Payment Gateway Security</a></li>
+        <li><a href="#vendor-verification">7. Vendor Verification</a></li>
+        <li><a href="#business-document-verification">8. Business Document Verification</a></li>
+        <li><a href="#gps-location-protection">9. GPS and Location Data Protection</a></li>
+        <li><a href="#fraud-prevention">10. Fraud Prevention</a></li>
+        <li><a href="#account-security">11. Account Security</a></li>
+        <li><a href="#role-based-access">12. Role-Based Access Control</a></li>
+        <li><a href="#security-monitoring">13. Security Monitoring</a></li>
+        <li><a href="#incident-response">14. Incident Response</a></li>
+        <li><a href="#report-security">15. Report a Security Issue</a></li>
+        <li><a href="#security-contact">16. Contact Security Team</a></li>
+      </ul>
+    </section>
+
+    <!-- ARTICLE -->
+    <article class="legal-article" id="content">
+
+      <h2 id="security-commitment">1. Our Security Commitment</h3>
+      <p>Tripway is committed to protecting the personal information, payment data, and location traces of every traveller and partner on the Platform. Security is embedded in our design, development, and operational processes. We maintain technical and organizational measures appropriate to the risks associated with travel bookings, field dispatch, and emergency coordination.</p>
+      <p class="text-on-surface-variant font-label-sm text-label-sm"><em>Note: This page describes Tripway's security practices in general terms. It does not constitute a compliance certification or audit report.</em></p>
+
+      <h2 id="secure-authentication">2. Secure Authentication</h3>
+      <p>Tripway uses token-based authentication for all Platform sessions. After successful login, your session is managed through short-lived access tokens and longer-lived refresh tokens stored securely in your browser. Sessions expire automatically after periods of inactivity.</p>
+      <p>Where offered, sign-in with Google uses OpenID Connect identity tokens and does not expose your Google password to Tripway.</p>
+
+      <h2 id="password-protection">3. Password Protection</h3>
+      <p>User passwords are never stored in plain text. Tripway stores passwords using industry-standard cryptographic hashing with salt. Passwords must meet a minimum length requirement and are validated at registration and password change. You are responsible for keeping your password confidential and for notifying us immediately if you suspect your account has been compromised.</p>
+
+      <h2 id="data-encryption">4. Data Encryption</h3>
+      <p>Data in transit between your device and the Platform is protected using TLS 1.2 or higher. Sensitive data stored on our servers is encrypted at rest using industry-standard encryption algorithms. Access to encryption keys is restricted to authorized personnel.</p>
+
+      <h2 id="secure-payment">5. Secure Payment Processing</h3>
+      <p>Tripway does not collect or store full payment card numbers on its own systems. Payment details are handled directly by our payment gateway partners, which process transactions on secure infrastructure. Tripway retains only payment references and billing details necessary for invoicing, refunds, and reconciliation.</p>
+
+      <h2 id="payment-gateway">6. Payment Gateway Security</h3>
+      <p>Our payment integration follows secure handoff practices: payment details are entered through the payment provider's own interface, and Tripway receives only a transaction reference and status. We do not log or store raw card data. Refunds are initiated through the same payment channel used for the original transaction.</p>
+
+      <h2 id="vendor-verification">7. Vendor Verification</h3>
+      <p>All vendors (lodges, outfitters, guides, transport providers) must complete a registration and verification process before appearing on the Platform. This includes submission of business identification, tax documentation, and relevant operating permits. Verified vendors are marked with a verification indicator on their listing.</p>
+      <p>Vendor verification is an administrative process conducted by Tripway staff. Verification status may change if documentation expires or if a vendor fails to maintain required standards.</p>
+
+      <h2 id="business-document-verification">8. Business Document Verification</h3>
+      <p>Vendors submit statutory documents (such as business registration, tax certificates, and identity proofs) through the Platform. These documents are reviewed by Tripway's compliance team. Uploaded documents are stored with access controls and are reviewed only by authorized personnel for the purpose of verification.</p>
+
+      <h2 id="gps-location-protection">9. GPS and Location Data Protection</h3>
+      <p>Precise location data is collected only with your explicit consent and is used to support features such as offline maps, trail navigation, and emergency dispatch. Location traces recorded during active expeditions are retained only for the duration of the trip and for a short period afterward to support search-and-rescue coordination if needed. You may revoke location permissions at any time through your device settings.</p>
+
+      <h2 id="fraud-prevention">10. Fraud Prevention</h3>
+      <p>Tripway monitors booking and payment activity for patterns indicative of fraud, including unusual booking velocity, mismatched payment and account details, and suspicious account behavior. Suspicious transactions may be flagged for manual review or temporarily held pending verification.</p>
+
+      <h2 id="account-security">11. Account Security</h3>
+      <p>We encourage you to use a strong, unique password for your Tripway account and to enable any available authentication protections. Do not share your account credentials with others. If you believe your account has been accessed without authorization, contact Tripway support immediately and change your password.</p>
+
+      <h2 id="role-based-access">12. Role-Based Access Control</h3>
+      <p>Access to Tripway systems and data is granted on a role-based, least-privilege basis. Customer support staff, vendor portal users, and administrators have different levels of access appropriate to their roles. Access is reviewed periodically and revoked when no longer required.</p>
+
+      <h2 id="security-monitoring">13. Security Monitoring</h3>
+      <p>Tripway monitors Platform activity for anomalous behavior, including failed login attempts, unusual access patterns, and potential data exfiltration. Security events are logged and reviewed to detect and respond to potential incidents.</p>
+
+      <h2 id="incident-response">14. Incident Response</h3>
+      <p>In the event of a confirmed security incident affecting Personal Information, Tripway will:</p>
+      <ul>
+        <li>Contain and investigate the incident promptly</li>
+        <li>Assess the scope and impact of the incident</li>
+        <li>Notify affected users and regulators where legally required</li>
+        <li>Take remediation steps to prevent recurrence</li>
+      </ul>
+      <p>Notification timelines depend on applicable legal requirements and the nature of the incident.</p>
+
+      <h2 id="report-security">15. Report a Security Issue</h3>
+      <p>If you discover a potential security vulnerability or suspect a security issue on the Tripway Platform, please report it to our security team. Please do not attempt to exploit the vulnerability or access data that does not belong to you.</p>
+      <p>Include as much detail as possible: the nature of the issue, steps to reproduce, affected URLs or features, and any relevant screenshots (without including sensitive personal data).</p>
+
+      <h2 id="security-contact">16. Contact Security Team</h3>
+      <p>Security reports and questions:</p>
+      <p>
+        Tripway Security Team<br/>
+        Email: security@tripway.example<br/>
+        Phone: +1 (800) 412-TREK<br/>
+        For urgent safety or field emergencies, contact the 24/7 Field Concierge at the same number.
+      </p>
+      <p class="text-on-surface-variant font-label-sm text-label-sm mt-space-md">Last Updated: November 6, 2026</p>
+    </article>
+
+    <!-- SECURITY HIGHLIGHTS GRID -->
+    <section class="security-grid mb-space-xl">
+      <div class="security-card">
+        <span class="material-symbols-outlined icon">shield</span>
+        <h4>Encrypted in Transit</span>
+        <p>TLS 1.2+ for all data between your device and Tripway.</p>
+      </div>
+      <div class="security-card">
+        <span class="material-symbols-outlined icon">lock</span>
+        <h4>Hashed Passwords</span>
+        <p>Your password is never stored in plain text.</p>
+      </div>
+      <div class="security-card">
+        <span class="material-symbols-outlined icon">verified_user</span>
+        <h4>Vendor Vetting</span>
+        <p>Partners undergo document verification before listing.</p>
+      </div>
+      <div class="security-card">
+        <span class="material-symbols-outlined icon">payment</span>
+        <h4>No Card Storage</span>
+        <p>Tripway does not store full payment card numbers.</p>
+      </div>
+      <div class="security-card">
+        <span class="material-symbols-outlined icon">location_on</span>
+        <h4>Consent-Based GPS</span>
+        <p>Location data only with your explicit permission.</p>
+      </div>
+      <div class="security-card">
+        <span class="material-symbols-outlined icon">gavel</span>
+        <h4>Access Control</span>
+        <p>Role-based, least-privilege access to systems.</p>
+      </div>
+    </section>
+
+    <!-- BACK TO HOME -->
+    <div class="mt-space-2xl">
+      <a href="{% url 'index' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all shadow-sm">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+{% include 'partials/global_footer.html' %}
+
+</body>
+</html>

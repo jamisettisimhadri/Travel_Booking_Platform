@@ -1,0 +1,32 @@
+{% extends "emails/base_email.html" %}
+{% block title %}Booking confirmed — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Booking confirmed{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">Your trip is confirmed</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, your payment was successful and your booking with Tripway is confirmed. Everything you need is below.</p>
+
+<div style="background:#edf6ef;border-left:4px solid #2c694e;padding:12px 14px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;color:#00261a;margin:0 0 6px 0;">
+  <strong>Booking ID:</strong> {{ booking_reference }}<br/>
+  <strong>Status:</strong> Confirmed &nbsp;·&nbsp; <strong>Payment:</strong> {{ booking.payment_status }}
+</div>
+
+{% include "emails/_summary.html" %}
+
+<div style="font-size:13px;font-weight:700;color:#00261a;margin:0 0 6px 0;">Cancellation policy</div>
+<p style="margin:0 0 18px 0;font-size:12px;line-height:1.7;color:#414944;">{{ booking.cancellation_policy }}</p>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+  <tr>
+    <td style="background:#00261a;border-radius:6px;">
+      <a href="{{ ticket_url }}" style="display:inline-block;padding:12px 20px;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;">Download ticket PDF</a>
+    </td>
+    <td style="width:10px;"></td>
+    <td style="border:1px solid #c0c8c3;border-radius:6px;">
+      <a href="{{ verification_url }}" style="display:inline-block;padding:12px 20px;font-size:13px;font-weight:700;color:#00261a;text-decoration:none;">Verify booking</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#00261a;">Need help?</p>
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">Email <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a> or call {{ support_phone }}. Quote your booking ID {{ booking_reference }} so we can help faster.</p>
+{% endblock %}

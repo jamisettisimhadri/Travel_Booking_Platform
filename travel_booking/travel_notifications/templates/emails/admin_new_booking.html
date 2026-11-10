@@ -1,0 +1,19 @@
+{% extends "emails/base_email.html" %}
+{% block title %}New Tripway booking — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Admin notification{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">New booking on Tripway</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">A new booking was created. Review the details below and monitor payment and fulfilment.</p>
+
+{% include "emails/_summary.html" %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:12px;line-height:1.7;color:#414944;margin:0 0 16px 0;">
+  <tr><td style="padding:4px 0;color:#717974;width:40%;">Customer</td><td style="padding:4px 0;">{{ customer_name }}</td></tr>
+  <tr><td style="padding:4px 0;color:#717974;">Customer email</td><td style="padding:4px 0;">{{ booking.guest_email|default:booking.user.email }}</td></tr>
+  <tr><td style="padding:4px 0;color:#717974;">Partner</td><td style="padding:4px 0;">{{ booking.partner_name|default:"—" }}</td></tr>
+  <tr><td style="padding:4px 0;color:#717974;">Partner email</td><td style="padding:4px 0;">{{ booking.partner_email|default:"—" }}</td></tr>
+  <tr><td style="padding:4px 0;color:#717974;">Status</td><td style="padding:4px 0;">{{ booking.status }} · {{ booking.payment_status }}</td></tr>
+</table>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">Email delivery history is available in the admin Email Notifications view and in Django admin.</p>
+{% endblock %}

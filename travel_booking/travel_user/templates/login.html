@@ -1,0 +1,1202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | Tripway</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <!-- Custom CSS (separate file) -->
+  <link rel="stylesheet"  href="{% static 'css/login.css' %}">
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+  <!-- Global notifications (toasts) -->
+  {% include 'partials/notifications.html' %}
+  <!-- Google Identity Services (Sign in with Google) -->
+  {{ google_client_id|json_script:"google-client-id" }}
+  <script src="https://accounts.google.com/gsi/client" async defer
+          onload="window.initTripwayGoogle && window.initTripwayGoogle()"></script>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+{% include 'partials/global_header.html' %}
+
+<!-- ===== Main ===== -->
+<main class="container py-4 py-lg-5">
+  <div class="auth-shell row g-0">
+
+    <!-- Left: Brand panel -->
+    <aside class="col-lg-5 hero-panel">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="hero-contour" aria-hidden="true"></div>
+
+      <div class="position-relative d-flex flex-column h-100 justify-content-between gap-4">
+        <div>
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <a class="logo-chip" href="{% url 'index' %}" aria-label="Tripway home" title="Back to home">
+              <img src="{% static 'image/tripway-logo.png' %}"
+                   alt="Tripway logo" height="28">
+            </a>
+            <span class="badge-member">
+              <span class="pulse-dot"></span> Member Portal
+            </span>
+          </div>
+
+          <p class="eyebrow mb-2"><i class="bi bi-compass me-1"></i> Expedition Pass</p>
+          <h1 class="hero-title mb-3">Return to the Wild &amp; Unlock Member Privileges.</h1>
+          <p class="hero-lead mb-4">
+            Access member-only flight rates, off-grid eco lodges, zero booking fees, and 24/7 wilderness concierge.
+          </p>
+
+          <ul class="list-unstyled d-grid gap-2 mb-0">
+            <li class="perk">
+              <span class="perk-icon"><i class="bi bi-house-door"></i></span>
+              <div>
+                <p class="perk-title mb-0">Up to 30% Off Backcountry Stays</p>
+                <p class="perk-text mb-0">Curated boutique eco-resorts &amp; private refugios worldwide.</p>
+              </div>
+            </li>
+            <li class="perk">
+              <span class="perk-icon"><i class="bi bi-backpack2"></i></span>
+              <div>
+                <p class="perk-title mb-0">Complimentary Gear Upgrade</p>
+                <p class="perk-text mb-0">Premium field equipment rentals &amp; direct park pass access.</p>
+              </div>
+            </li>
+            <li class="perk">
+              <span class="perk-icon"><i class="bi bi-tree"></i></span>
+              <div>
+                <p class="perk-title mb-0">Tripway TrailMiles Rewards</p>
+                <p class="perk-text mb-0">Redeem across 850+ vetted zero-emission travel operators.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Testimonial card -->
+        <figure class="testimonial mb-0">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="stars" aria-label="5 out of 5 stars">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <span class="small text-white-50">Patagonia Circuit '24</span>
+          </div>
+          <blockquote class="small fst-italic mb-3">
+            “Tripway simplified our entire Patagonia expedition. Effortless booking, vetted eco-refugios, and true concierge support in the backwaters.”
+          </blockquote>
+          <figcaption class="d-flex align-items-center gap-2">
+            <span class="avatar">JT</span>
+            <div class="lh-sm">
+              <p class="fw-semibold small mb-0">Julian Thorne</p>
+              <p class="text-white-50 mb-0" style="font-size:.7rem">Wilderness Explorer • Tier 3 Member</p>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </aside>
+
+    <!-- Right: Form panel -->
+    <section class="col-lg-7 form-panel">
+      <div class="form-wrap mx-auto">
+
+        <!-- Mode switch -->
+        <ul class="nav nav-pills mode-switch mb-4" role="tablist">
+          <li class="nav-item flex-fill" role="presentation">
+            <button class="nav-link active w-100" id="signin-tab" data-bs-toggle="pill"
+                    data-bs-target="#signin-pane" type="button" role="tab" aria-selected="true">
+              Sign In
+            </button>
+          </li>
+          <li class="nav-item flex-fill" role="presentation">
+            <button class="nav-link w-100" id="register-tab" data-bs-toggle="pill"
+                    data-bs-target="#register-pane" type="button" role="tab" aria-selected="false">
+              Create Account
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+
+          <!-- ===== Sign In Pane ===== -->
+          <div class="tab-pane fade show active" id="signin-pane" role="tabpanel" tabindex="0">
+            <h2 class="form-heading mb-1">Welcome Back</h2>
+            <p class="text-muted mb-4">Sign in to manage your active itineraries and member credits.</p>
+
+            <!-- Social -->
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <div id="google-signin-slot" class="google-signin-slot d-none"></div>
+                <button class="btn btn-social w-100" type="button" id="google-btn">
+                  <i class="bi bi-google"></i> Continue with Google
+                </button>
+              </div>
+            </div>
+
+            <div class="divider-text mb-4"><span>or continue with email</span></div>
+
+            <form id="login-form" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="identifier-input" class="form-label fw-semibold">Corporate / Personal Email or Mobile</label>
+                <div class="input-icon">
+                  <i class="bi bi-at"></i>
+                  <input type="text" id="identifier-input" class="form-control"
+                         placeholder="name@organization.com or +1 (555) 000-0000" required minlength="3">
+                  <div class="invalid-feedback">Enter your email or mobile number.</div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <label for="password-input" class="form-label fw-semibold">Password</label>
+                  <button type="button" id="forgot-password-link"
+                          class="btn btn-link p-0 small fw-semibold link-moss align-baseline">Forgot Password?</button>
+                </div>
+                <div class="input-icon">
+                  <i class="bi bi-lock"></i>
+                  <input type="password" id="password-input" class="form-control pe-5"
+                         placeholder="Enter your security phrase" required minlength="6">
+                  <button type="button" class="pw-toggle" id="toggle-password" aria-label="Show password" aria-pressed="false">
+                    <i class="bi bi-eye" id="eye-icon"></i>
+                  </button>
+                  <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                </div>
+              </div>
+
+              <!-- OTP -->
+              <button type="button" class="btn btn-otp w-100 mb-3" id="otp-btn"
+                      data-idle-text="Sign in via SMS / WhatsApp OTP Instead"
+                      data-busy-text="Sending code...">
+                <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span>
+                <i class="bi bi-phone-vibrate"></i>
+                <span class="btn-label">Sign in via SMS / WhatsApp OTP Instead</span>
+              </button>
+
+              <!-- OTP verification (shown after a code is sent) -->
+              <div id="otp-section" class="d-none mb-3">
+                <label for="otp-input" class="form-label fw-semibold">Enter the 6-digit code</label>
+                <div class="input-icon">
+                  <i class="bi bi-shield-lock"></i>
+                  <input type="text" id="otp-input" class="form-control"
+                         inputmode="numeric" maxlength="6"
+                         placeholder="123456" autocomplete="one-time-code">
+                  <div class="invalid-feedback">Enter the 6-digit code sent to you.</div>
+                </div>
+
+                <p class="otp-countdown mb-0" id="otp-countdown">
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  <span id="otp-countdown-text">Code expires in 5:00</span>
+                </p>
+
+                <button type="button" id="verify-otp-btn" class="btn btn-tripway btn-lg w-100 mt-2"
+                        data-idle-text="Verify Code" data-busy-text="Verifying...">
+                  <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span>
+                  <span class="btn-label">Verify Code</span>
+                  <i class="bi bi-check2-circle btn-arrow"></i>
+                </button>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <button type="button" id="resend-otp-btn" class="btn btn-link p-0 small link-moss fw-semibold">
+                    Resend code
+                  </button>
+                  <button type="button" id="cancel-otp-btn" class="btn btn-link p-0 small text-muted">
+                    Use password instead
+                  </button>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="remember-me" checked>
+                  <label class="form-check-label small" for="remember-me">Keep me signed in for 30 days</label>
+                </div>
+                <span class="badge-secure"><i class="bi bi-shield-check"></i> Secure Device</span>
+              </div>
+
+              <button type="submit" id="login-btn" class="btn btn-tripway btn-lg w-100"
+                      data-idle-text="Sign In to Tripway" data-busy-text="Signing in...">
+                <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span>
+                <span class="btn-label">Sign In to Tripway</span>
+                <i class="bi bi-arrow-right btn-arrow"></i>
+              </button>
+
+            </form>
+
+            <p class="text-center small text-muted mt-4 mb-0">
+              New to Tripway?
+              <button class="btn btn-link p-0 align-baseline link-moss fw-semibold" type="button"
+                      onclick="bootstrap.Tab.getOrCreateInstance(document.getElementById('register-tab')).show()">
+                Create an account
+              </button>
+            </p>
+          </div>
+
+          <!-- ===== Register Pane ===== -->
+          <div class="tab-pane fade" id="register-pane" role="tabpanel" tabindex="0">
+            <h2 class="form-heading mb-1">Join the Expedition</h2>
+            <p class="text-muted mb-4">Create your free account and start unlocking member rates.</p>
+
+            <form id="register-form" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="reg-name" class="form-label fw-semibold">First name</label>
+                <div class="input-icon">
+                  <i class="bi bi-person"></i>
+                  <input type="text" id="reg-name" class="form-control" placeholder="Julian" required>
+                  <div class="invalid-feedback">Enter your first name.</div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="reg-last-name" class="form-label fw-semibold">Last name</label>
+                <div class="input-icon">
+                  <i class="bi bi-person"></i>
+                  <input type="text" id="reg-last-name" class="form-control" placeholder="Thorne" required>
+                  <div class="invalid-feedback">Enter your last name.</div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="reg-email" class="form-label fw-semibold">Email</label>
+                <div class="input-icon">
+                  <i class="bi bi-at"></i>
+                  <input type="email" id="reg-email" class="form-control" placeholder="name@organization.com" required>
+                  <div class="invalid-feedback">Enter a valid email address.</div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="reg-phone" class="form-label fw-semibold">Phone number</label>
+                <div class="input-icon">
+                  <i class="bi bi-telephone"></i>
+                  <input type="tel" id="reg-phone" class="form-control" placeholder="(123) 456-7890" required>
+                  <div class="invalid-feedback">Enter a valid phone number.</div>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="reg-password" class="form-label fw-semibold">Password</label>
+                  <div class="input-icon">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" id="reg-password" class="form-control" placeholder="8+ characters" required minlength="8">
+                    <div class="invalid-feedback">At least 8 characters.</div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="reg-confirm" class="form-label fw-semibold">Confirm password</label>
+                  <div class="input-icon">
+                    <i class="bi bi-lock-fill"></i>
+                    <input type="password" id="reg-confirm" class="form-control" placeholder="Repeat password" required>
+                    <div class="invalid-feedback">Passwords do not match.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="reg-terms" required>
+                <label class="form-check-label small" for="reg-terms">
+                  I agree to the <a href="{% url 'terms_of_service' %}" class="link-moss">Terms</a> and <a href="{% url 'privacy_policy' %}" class="link-moss">Privacy Policy</a>.
+                </label>
+                <div class="invalid-feedback">You must accept the terms to continue.</div>
+              </div>
+
+              <button type="submit" id="register-btn" class="btn btn-tripway btn-lg w-100"
+                      data-idle-text="Create My Account" data-busy-text="Creating account...">
+                <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span>
+                <span class="btn-label">Create My Account</span>
+                <i class="bi bi-arrow-right btn-arrow"></i>
+              </button>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- Trust strip -->
+        <!-- <div class="trust-strip mt-5 pt-4">
+          <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-3 mb-0 small">
+            <li><i class="bi bi-patch-check text-moss"></i> 256-Bit SSL Bank-Grade</li>
+            <li><i class="bi bi-file-earmark-text text-moss"></i> GDPR &amp; SOC2 Certified</li>
+            <li><i class="bi bi-envelope-slash text-moss"></i> Zero Spam Guarantee</li>
+          </ul>
+        </div> -->
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===== Forgot password modal ===== -->
+<div class="modal fade" id="forgot-password-modal" tabindex="-1"
+     aria-labelledby="forgot-password-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="form-heading h4 mb-0" id="forgot-password-title">Reset your password</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body pt-2">
+
+        <!-- Step 1: request a code -->
+        <div id="fp-step-request">
+          <p class="text-muted small mb-4">
+            Enter the email or mobile number on your account and we'll text you a 6-digit code.
+          </p>
+
+          <form id="fp-request-form" class="needs-validation" novalidate>
+            <label for="fp-identifier" class="form-label fw-semibold">Email or mobile number</label>
+            <div class="input-icon mb-3">
+              <i class="bi bi-at"></i>
+              <input type="text" id="fp-identifier" class="form-control"
+                     placeholder="name@organization.com or +1 (555) 000-0000"
+                     required minlength="3">
+              <div class="invalid-feedback">Enter your email or mobile number.</div>
+            </div>
+
+            <button type="submit" id="fp-send-btn" class="btn btn-tripway btn-lg w-100"
+                    data-idle-text="Send Reset Code" data-busy-text="Sending code...">
+              <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span>
+              <span class="btn-label">Send Reset Code</span>
+              <i class="bi bi-shield-lock btn-arrow"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 2: verify the code and set a new password -->
+        <div id="fp-step-reset" class="d-none">
+          <p class="text-muted small mb-4">
+            We sent a 6-digit code to <strong id="fp-sent-to">your phone</strong>.
+            Enter it below with your new password.
+          </p>
+
+          <form id="fp-reset-form" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label for="fp-otp" class="form-label fw-semibold">6-digit code</label>
+              <div class="input-icon">
+                <i class="bi bi-shield-lock"></i>
+                <input type="text" id="fp-otp" class="form-control"
+                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                       placeholder="123456" autocomplete="one-time-code" required>
+                <div class="invalid-feedback">Enter the 6-digit code sent to you.</div>
+              </div>
+
+              <p class="otp-countdown mb-0 mt-2" id="fp-countdown">
+                <i class="bi bi-clock" aria-hidden="true"></i>
+                <span id="fp-countdown-text">Code expires in 5:00</span>
+              </p>
+            </div>
+
+            <div class="mb-3">
+              <label for="fp-new-password" class="form-label fw-semibold">New password</label>
+              <div class="input-icon">
+                <i class="bi bi-lock"></i>
+                <input type="password" id="fp-new-password" class="form-control"
+                       placeholder="8+ characters" required minlength="8">
+                <div class="invalid-feedback">At least 8 characters.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="fp-confirm-password" class="form-label fw-semibold">Confirm new password</label>
+              <div class="input-icon">
+                <i class="bi bi-lock-fill"></i>
+                <input type="password" id="fp-confirm-password" class="form-control"
+                       placeholder="Repeat password" required>
+                <div class="invalid-feedback">Passwords do not match.</div>
+              </div>
+            </div>
+
+            <button type="submit" id="fp-reset-btn" class="btn btn-tripway btn-lg w-100"
+                    data-idle-text="Reset Password" data-busy-text="Resetting...">
+              <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span>
+              <span class="btn-label">Reset Password</span>
+              <i class="bi bi-check2-circle btn-arrow"></i>
+            </button>
+          </form>
+
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <button type="button" id="fp-resend-btn"
+                    class="btn btn-link p-0 small link-moss fw-semibold">Resend code</button>
+            <button type="button" id="fp-edit-btn"
+                    class="btn btn-link p-0 small text-muted">Change number</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Footer ===== -->
+{% include 'partials/global_footer.html' %}
+
+<!-- Bootstrap 5 JS (required for tabs) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ===== AJAX Logic ===== -->
+<script>
+  /* ---------- Configuration ---------- */
+  const CONFIG = {
+    demo: false,                     // ✅ FIXED: was true — was simulating all requests
+    endpoints: {
+      login:     '/api/auth/login/',
+      register:  '/api/auth/register/',
+      otp:       '/api/auth/otp/',
+      verifyOtp: '/api/auth/verify-otp/',
+      resendOtp: '/api/auth/otp/',
+      resetPassword: '/api/auth/reset-password/'
+    },
+    timeoutMs: 10000
+  };
+
+  /* ---------- API helpers (shared global layer) ---------- */
+  const api = {
+    call(kind, payload, options = {}) {
+      return TripwayApi.request(CONFIG.endpoints[kind], {
+        method: 'POST',
+        body: payload,
+        timeout: CONFIG.timeoutMs,
+        ...options
+      });
+    }
+  };
+
+  /* ---------- UI helpers ---------- */
+  function setBusy(btn, busy) {
+    btn.disabled = busy;
+    btn.querySelector('.spinner-border').classList.toggle('d-none', !busy);
+    btn.querySelector('.btn-label').textContent = busy ? btn.dataset.busyText : btn.dataset.idleText;
+  }
+
+  // Surface the first invalid field as a toast instead of a browser popup.
+  function notifyValidation(form, fallback) {
+    const field = form.querySelector(':invalid');
+    const wrapper = field && field.closest('.mb-3, .col-sm-6, .form-check');
+    const hint = wrapper && wrapper.querySelector('.invalid-feedback');
+    const message = hint ? hint.textContent.trim() : (fallback || 'Please check the highlighted fields.');
+
+    showNotification(message, 'warning');
+
+    if (field && typeof field.focus === 'function') {
+      field.focus({ preventScroll: false });
+    }
+  }
+
+  /* ---------- Password visibility toggle ---------- */
+  const pwInput  = document.getElementById('password-input');
+  const pwToggle = document.getElementById('toggle-password');
+  const eyeIcon  = document.getElementById('eye-icon');
+
+  pwToggle.addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    eyeIcon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    pwToggle.setAttribute('aria-pressed', String(show));
+    pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  // If the user was sent here from a protected page (e.g. /booking/), honor the
+  // `next` parameter (same-origin paths only); otherwise route by role.
+  const ADMIN_ROLES = ['admin', 'super_admin', 'finance_admin', 'operations_admin', 'support_admin'];
+
+  function postLoginTarget(role) {
+    try {
+      const p = new URLSearchParams(window.location.search).get('next');
+      if (p && p.startsWith('/') && !p.startsWith('//')) return p;
+    } catch (error) { /* fall through to role-based default */ }
+
+    if (role === 'vendor') return '/vendor-dashboard/';
+    if (ADMIN_ROLES.indexOf(role) !== -1) return '/admin-dashboard/';
+    return '/dashboard/';
+  }
+
+  function postLoginMessage(target, role) {
+    if (target === '/dashboard/') return 'Taking you to your dashboard…';
+    if (target === '/') return 'Taking you to the homepage…';
+    if (role === 'vendor') return 'Taking you to the Partner Portal…';
+    if (ADMIN_ROLES.indexOf(role) !== -1) return 'Taking you to the Command Center…';
+    return 'Taking you back to where you were…';
+  }
+
+  /* ---------- Sign in ---------- */
+  const loginForm  = document.getElementById('login-form');
+  const loginBtn   = document.getElementById('login-btn');
+  const identifier = document.getElementById('identifier-input');
+  const remember   = document.getElementById('remember-me');
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (!loginForm.checkValidity()) {
+      loginForm.classList.add('was-validated');
+      notifyValidation(loginForm, 'Enter your email and password to continue.');
+      return;
+    }
+
+    setBusy(loginBtn, true);
+    try {
+      const data = await api.call('login', {
+        identifier: identifier.value.trim(),
+        password:   pwInput.value,
+        rememberMe: remember.checked
+      }, { notifySuccess: false });
+
+      const role = data.user?.role || 'user';
+      const target = postLoginTarget(role);
+      TripwayAuth.saveSession(data);
+      showNotification('Signed in successfully. ' + postLoginMessage(target, role), 'success', {
+        duration: 2500
+      });
+      setTimeout(() => { window.location.href = target; }, 2600);
+
+    } catch (err) {
+      if (!err.notified) {
+        showNotification(err.message || 'Sign in failed. Please try again.', 'error');
+      }
+    } finally {
+      setBusy(loginBtn, false);
+    }
+  });
+
+  /* ---------- OTP request / verify ---------- */
+  const otpBtn        = document.getElementById('otp-btn');
+  const otpSection    = document.getElementById('otp-section');
+  const otpInput      = document.getElementById('otp-input');
+  const verifyOtpBtn  = document.getElementById('verify-otp-btn');
+  const resendOtpBtn  = document.getElementById('resend-otp-btn');
+  const cancelOtpBtn  = document.getElementById('cancel-otp-btn');
+  const otpCountdown  = document.getElementById('otp-countdown-text');
+
+  // A code stays valid for 5 minutes, so resending is locked for the same window.
+  const OTP_COOLDOWN_SECONDS = 5 * 60;
+
+  let otpBusy         = false;
+  let otpDeadline     = 0;     // timestamp (ms) when resending unlocks
+  let otpTicker       = null;
+  let otpSentTo       = '';    // identifier the current code was sent to
+
+  function formatClock(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return minutes + ':' + String(seconds).padStart(2, '0');
+  }
+
+  function otpSecondsLeft() {
+    return Math.max(0, Math.ceil((otpDeadline - Date.now()) / 1000));
+  }
+
+  // The cooldown only applies to the identifier that actually received a code,
+  // so correcting a mistyped number/email is never blocked.
+  function otpCooldownActive() {
+    if (otpSecondsLeft() <= 0) return false;
+    const current = identifier.value.trim().toLowerCase();
+    const sentTo  = otpSentTo.trim().toLowerCase();
+    if (sentTo && current && current !== sentTo) return false;
+    return true;
+  }
+
+  function renderOtpControls() {
+    const left = otpSecondsLeft();
+    const cooling = otpCooldownActive();
+
+    resendOtpBtn.disabled = otpBusy || cooling;
+    resendOtpBtn.setAttribute('aria-disabled', String(otpBusy || cooling));
+    resendOtpBtn.classList.toggle('is-waiting', cooling);
+    resendOtpBtn.textContent = otpBusy
+      ? 'Sending…'
+      : (cooling ? 'Resend in ' + formatClock(left) : 'Resend code');
+
+    if (otpCountdown) {
+      otpCountdown.textContent = cooling
+        ? 'Code expires in ' + formatClock(left) + ' — resend unlocks after that.'
+        : 'Code expired. You can request a new one.';
+    }
+
+    if (!otpBusy) {
+      otpBtn.disabled = cooling;
+      otpBtn.querySelector('.btn-label').textContent = cooling
+        ? 'Sign in via OTP in ' + formatClock(left)
+        : otpBtn.dataset.idleText;
+    }
+  }
+
+  function startOtpCooldown() {
+    otpDeadline = Date.now() + OTP_COOLDOWN_SECONDS * 1000;
+    if (otpTicker) clearInterval(otpTicker);
+
+    renderOtpControls();
+    otpTicker = setInterval(() => {
+      if (otpSecondsLeft() > 0) {
+        renderOtpControls();
+        return;
+      }
+
+      clearInterval(otpTicker);
+      otpTicker = null;
+      otpDeadline = 0;
+      renderOtpControls();
+
+      if (!otpSection.classList.contains('d-none')) {
+        showNotification('You can request a new code now.', 'info', { duration: 3000 });
+      }
+    }, 1000);
+  }
+
+  function stopOtpCooldown() {
+    if (otpTicker) clearInterval(otpTicker);
+    otpTicker = null;
+    otpDeadline = 0;
+  }
+
+  function onOtpVerified(data) {
+    const role = data.user?.role || 'user';
+    const target = postLoginTarget(role);
+    stopOtpCooldown();
+    TripwayAuth.saveSession(data);
+    showNotification('Verified. ' + postLoginMessage(target, role), 'success', {
+      duration: 2500
+    });
+    setTimeout(() => { window.location.href = target; }, 2600);
+  }
+
+  function setOtpBusy(busy) {
+    otpBusy = busy;
+    otpBtn.querySelector('.spinner-border').classList.toggle('d-none', !busy);
+
+    if (busy) {
+      otpBtn.disabled = true;
+      otpBtn.querySelector('.btn-label').textContent = otpBtn.dataset.busyText;
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.textContent = 'Sending…';
+      return;
+    }
+
+    renderOtpControls();
+  }
+
+  async function requestOtp() {
+    if (otpCooldownActive()) {
+      showNotification(
+        'Please wait ' + formatClock(otpSecondsLeft()) + ' before requesting a new code.',
+        'warning'
+      );
+      return;
+    }
+
+    if (!identifier.checkValidity()) {
+      identifier.classList.add('is-invalid');
+      showNotification('Please enter your email or mobile number.', 'warning');
+      identifier.focus();
+      return;
+    }
+    identifier.classList.remove('is-invalid');
+
+    setOtpBusy(true);
+    try {
+      const data = await api.call('otp', {
+        identifier: identifier.value.trim()
+      }, { notifySuccess: false });
+
+      otpSection.classList.remove('d-none');
+      otpBtn.classList.add('d-none');
+      otpInput.value = '';
+      otpInput.focus();
+
+      otpSentTo = identifier.value.trim();
+      startOtpCooldown();
+
+      showNotification(data.message || 'OTP has been sent successfully.', 'success', {
+        title: 'OTP sent'
+      });
+
+      if (data && data.otp) {
+        showNotification(`Development code: ${data.otp}`, 'info', { duration: 8000 });
+      }
+
+    } catch (err) {
+      if (!err.notified) {
+        showNotification(err.message || 'Could not send the OTP. Please try again.', 'error');
+      }
+    } finally {
+      setOtpBusy(false);
+    }
+  }
+
+  otpBtn.addEventListener('click', requestOtp);
+  resendOtpBtn.addEventListener('click', requestOtp);
+
+  verifyOtpBtn.addEventListener('click', async () => {
+    if (!/^\d{6}$/.test(otpInput.value.trim())) {
+      otpInput.classList.add('is-invalid');
+      showNotification('Enter the 6-digit code sent to you.', 'warning');
+      otpInput.focus();
+      return;
+    }
+    otpInput.classList.remove('is-invalid');
+
+    setBusy(verifyOtpBtn, true);
+    try {
+      const data = await api.call('verifyOtp', {
+        identifier: identifier.value.trim(),
+        otp:        otpInput.value.trim()
+      }, { notifySuccess: false });
+
+      onOtpVerified(data);
+
+    } catch (err) {
+      if (!err.notified) {
+        showNotification(err.message || 'OTP verification failed. Please try again.', 'error');
+      }
+    } finally {
+      setBusy(verifyOtpBtn, false);
+    }
+  });
+
+  cancelOtpBtn.addEventListener('click', () => {
+    otpSection.classList.add('d-none');
+    otpBtn.classList.remove('d-none');
+    otpInput.value = '';
+    otpInput.classList.remove('is-invalid');
+    renderOtpControls();          // keeps the 5-minute lock on the main OTP button
+    showNotification('Switched to password sign-in.', 'info', { duration: 3000 });
+  });
+
+  [identifier, otpInput].forEach((input) => {
+    input.addEventListener('input', () => input.classList.remove('is-invalid'));
+  });
+
+  // Editing the identifier lifts the cooldown for a different number/email.
+  identifier.addEventListener('input', () => {
+    if (!otpBusy) renderOtpControls();
+  });
+
+  renderOtpControls();
+
+  /* ---------- Forgot password ---------- */
+  const forgotLink    = document.getElementById('forgot-password-link');
+  const forgotModalEl = document.getElementById('forgot-password-modal');
+  const forgotModal   = new bootstrap.Modal(forgotModalEl);
+
+  const fpStepRequest    = document.getElementById('fp-step-request');
+  const fpStepReset      = document.getElementById('fp-step-reset');
+  const fpRequestForm    = document.getElementById('fp-request-form');
+  const fpResetForm      = document.getElementById('fp-reset-form');
+  const fpIdentifier     = document.getElementById('fp-identifier');
+  const fpSentTo         = document.getElementById('fp-sent-to');
+  const fpOtp            = document.getElementById('fp-otp');
+  const fpNewPassword    = document.getElementById('fp-new-password');
+  const fpConfirmPassword = document.getElementById('fp-confirm-password');
+  const fpSendBtn        = document.getElementById('fp-send-btn');
+  const fpResetBtn       = document.getElementById('fp-reset-btn');
+  const fpResendBtn      = document.getElementById('fp-resend-btn');
+  const fpEditBtn        = document.getElementById('fp-edit-btn');
+  const fpCountdownText  = document.getElementById('fp-countdown-text');
+
+  // Same 5-minute window as sign-in: a code stays valid for 5 minutes, so
+  // resending is locked for the identifier that actually received it.
+  let fpBusy      = false;
+  let fpDeadline  = 0;
+  let fpTicker    = null;
+  let fpSentToValue = '';
+
+  function fpSecondsLeft() {
+    return Math.max(0, Math.ceil((fpDeadline - Date.now()) / 1000));
+  }
+
+  function fpCooldownActive() {
+    if (fpSecondsLeft() <= 0) return false;
+    const current = fpIdentifier.value.trim().toLowerCase();
+    const sentTo  = fpSentToValue.trim().toLowerCase();
+    if (sentTo && current && current !== sentTo) return false;
+    return true;
+  }
+
+  function renderFpControls() {
+    const left = fpSecondsLeft();
+    const cooling = fpCooldownActive();
+
+    fpResendBtn.disabled = fpBusy || cooling;
+    fpResendBtn.setAttribute('aria-disabled', String(fpBusy || cooling));
+    fpResendBtn.classList.toggle('is-waiting', cooling);
+    fpResendBtn.textContent = fpBusy
+      ? 'Sending…'
+      : (cooling ? 'Resend in ' + formatClock(left) : 'Resend code');
+
+    fpSendBtn.disabled = fpBusy || cooling;
+    fpSendBtn.querySelector('.btn-label').textContent = cooling
+      ? 'Send again in ' + formatClock(left)
+      : fpSendBtn.dataset.idleText;
+
+    if (fpCountdownText) {
+      fpCountdownText.textContent = cooling
+        ? 'Code expires in ' + formatClock(left) + ' — resend unlocks after that.'
+        : 'Code expired. You can request a new one.';
+    }
+  }
+
+  function startFpCooldown() {
+    fpDeadline = Date.now() + OTP_COOLDOWN_SECONDS * 1000;
+    if (fpTicker) clearInterval(fpTicker);
+
+    renderFpControls();
+    fpTicker = setInterval(() => {
+      if (fpSecondsLeft() > 0) {
+        renderFpControls();
+        return;
+      }
+
+      clearInterval(fpTicker);
+      fpTicker = null;
+      fpDeadline = 0;
+      renderFpControls();
+
+      if (!fpStepReset.classList.contains('d-none')) {
+        showNotification('You can request a new reset code now.', 'info', { duration: 3000 });
+      }
+    }, 1000);
+  }
+
+  function stopFpCooldown() {
+    if (fpTicker) clearInterval(fpTicker);
+    fpTicker = null;
+    fpDeadline = 0;
+  }
+
+  function setFpBusy(btn, busy) {
+    fpBusy = busy;
+    btn.disabled = busy;
+    btn.querySelector('.spinner-border').classList.toggle('d-none', !busy);
+    btn.querySelector('.btn-label').textContent = busy ? btn.dataset.busyText : btn.dataset.idleText;
+  }
+
+  function showFpRequestStep() {
+    fpStepReset.classList.add('d-none');
+    fpStepRequest.classList.remove('d-none');
+    fpRequestForm.classList.remove('was-validated');
+    fpIdentifier.classList.remove('is-invalid');
+    renderFpControls();
+    fpIdentifier.focus();
+  }
+
+  function showFpResetStep() {
+    fpStepRequest.classList.add('d-none');
+    fpStepReset.classList.remove('d-none');
+    fpResetForm.classList.remove('was-validated');
+    fpOtp.value = '';
+    fpNewPassword.value = '';
+    fpConfirmPassword.value = '';
+    fpConfirmPassword.setCustomValidity('');
+    fpOtp.classList.remove('is-invalid');
+    fpOtp.focus();
+  }
+
+  async function sendFpCode() {
+    if (fpCooldownActive()) {
+      showNotification(
+        'Please wait ' + formatClock(fpSecondsLeft()) + ' before requesting a new code.',
+        'warning'
+      );
+      return;
+    }
+
+    setFpBusy(fpSendBtn, true);
+    try {
+      const value = fpIdentifier.value.trim();
+      const data = await api.call('otp', { identifier: value }, { notifySuccess: false });
+
+      fpSentToValue = value;
+      fpSentTo.textContent = data.phone || value;
+      showFpResetStep();
+      startFpCooldown();
+
+      showNotification(data.message || 'A reset code has been sent.', 'success', {
+        title: 'Code sent'
+      });
+
+      if (data && data.otp) {
+        showNotification(`Development code: ${data.otp}`, 'info', { duration: 8000 });
+      }
+
+    } catch (err) {
+      if (!err.notified) {
+        showNotification(err.message || 'Could not send the reset code. Please try again.', 'error');
+      }
+    } finally {
+      setFpBusy(fpSendBtn, false);
+      renderFpControls();
+    }
+  }
+
+  forgotLink.addEventListener('click', () => {
+    const current = identifier.value.trim();
+    if (current) fpIdentifier.value = current;
+    forgotModal.show();
+  });
+
+  fpRequestForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    if (!fpRequestForm.checkValidity()) {
+      fpRequestForm.classList.add('was-validated');
+      notifyValidation(fpRequestForm, 'Enter your email or mobile number.');
+      return;
+    }
+
+    sendFpCode();
+  });
+
+  fpResendBtn.addEventListener('click', sendFpCode);
+
+  fpEditBtn.addEventListener('click', showFpRequestStep);
+
+  fpIdentifier.addEventListener('input', () => {
+    fpIdentifier.classList.remove('is-invalid');
+    renderFpControls();
+  });
+
+  function fpCheckMatch() {
+    fpConfirmPassword.setCustomValidity(
+      fpConfirmPassword.value === fpNewPassword.value ? '' : 'Passwords do not match.'
+    );
+  }
+  fpNewPassword.addEventListener('input', fpCheckMatch);
+  fpConfirmPassword.addEventListener('input', fpCheckMatch);
+
+  [fpOtp, fpNewPassword, fpConfirmPassword].forEach((input) => {
+    input.addEventListener('input', () => input.classList.remove('is-invalid'));
+  });
+
+  fpResetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fpCheckMatch();
+
+    if (!fpResetForm.checkValidity()) {
+      fpResetForm.classList.add('was-validated');
+      notifyValidation(fpResetForm, 'Check the code and enter a new password.');
+      return;
+    }
+
+    setFpBusy(fpResetBtn, true);
+    try {
+      const resetIdentifier = fpSentToValue || fpIdentifier.value.trim();
+      const data = await api.call('resetPassword', {
+        identifier:         resetIdentifier,
+        otp:                fpOtp.value.trim(),
+        new_password:       fpNewPassword.value,
+        confirm_password:   fpConfirmPassword.value
+      }, { notifySuccess: false });
+
+      stopFpCooldown();
+      fpSentToValue = '';
+      fpStepReset.classList.add('d-none');
+      fpStepRequest.classList.remove('d-none');
+      fpOtp.value = '';
+      fpNewPassword.value = '';
+      fpConfirmPassword.value = '';
+      fpResetForm.classList.remove('was-validated');
+
+      forgotModal.hide();
+
+      // Drop the user back on the sign-in form, ready to use the new password.
+      identifier.value = resetIdentifier;
+      pwInput.value = '';
+
+      showNotification(
+        data.message || 'Password reset successfully. Sign in with your new password.',
+        'success',
+        { title: 'Password updated', duration: 6000 }
+      );
+
+    } catch (err) {
+      if (!err.notified) {
+        showNotification(err.message || 'Password reset failed. Please try again.', 'error');
+      }
+    } finally {
+      setFpBusy(fpResetBtn, false);
+      renderFpControls();
+    }
+  });
+
+  forgotModalEl.addEventListener('shown.bs.modal', () => {
+    if (!fpStepReset.classList.contains('d-none')) {
+      fpOtp.focus();
+      return;
+    }
+    fpIdentifier.focus();
+  });
+
+  renderFpControls();
+
+  /* ---------- Sign in with Google ---------- */
+  const googleSlot     = document.getElementById('google-signin-slot');
+  const googleFallback = document.getElementById('google-btn');
+  const googleClientIdEl = document.getElementById('google-client-id');
+  const googleClientId = googleClientIdEl
+    ? JSON.parse(googleClientIdEl.textContent || '""')
+    : '';
+
+  let googleInitialized = false;
+  let googleCredentialHandled = false; // prevent duplicate callback execution
+
+  function onGoogleCredential(response) {
+    if (googleCredentialHandled) return;
+    googleCredentialHandled = true;
+    if (!response || !response.credential) {
+      showNotification('Google did not return a sign-in token. Please try again.', 'error');
+      return;
+    }
+
+    googleFallback.disabled = true;
+
+    TripwayApi.request('/api/auth/google-login/', {
+      method: 'POST',
+      body: { token: response.credential },
+      notifySuccess: false
+    }).then((data) => {
+      const role = data.user?.role || 'user';
+      const target = postLoginTarget(role);
+      TripwayAuth.saveSession(data);
+      showNotification('Signed in with Google. ' + postLoginMessage(target, role), 'success', {
+        duration: 2500
+      });
+      setTimeout(() => { window.location.href = target; }, 2600);
+    }).catch((err) => {
+      if (!err.notified) {
+        showNotification(err.message || 'Google sign-in failed. Please try again.', 'error');
+      }
+    }).finally(() => {
+      googleFallback.disabled = false;
+      googleCredentialHandled = false; // allow a fresh attempt after failure
+    });
+  }
+
+  function onGoogleError(err) {
+    // GSI errors include popup_closed_by_user (cancel), invalid_client
+    // (origin mismatch), and others. Cancellation should stay silent.
+    const type = err && (err.type || err.error);
+    if (type === 'popup_closed_by_user' || type === 'popup_blocked_by_browser') {
+      console.info('Google sign-in cancelled:', type);
+      return;
+    }
+    console.warn('Google sign-in error:', err);
+    googleFallback.classList.remove('d-none');
+    googleSlot.classList.add('d-none');
+    showNotification('Google sign-in is not available for this address yet. Please use email or OTP.', 'warning');
+  }
+
+  function onGoogleMoment(m) {
+    // Dismissed/skipped: no toast storm, fallback remains available.
+    if (m && (m.isDismissedMoment || m.isNotDisplayedMoment)) return;
+    if (m && m.getDismissedReason && m.getDismissedReason() === 'user_cancel') return;
+  }
+
+  function initTripwayGoogle() {
+    if (googleInitialized) return true;
+    if (!googleClientId) return false;
+    if (!window.google || !google.accounts || !google.accounts.id) return false;
+
+    google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: onGoogleCredential,
+      error_callback: onGoogleError,
+      moment_callback: onGoogleMoment,
+      ux_mode: 'popup', // explicit GIS popup (FedCM popup); blank /gsi/transform usually means origin mismatch, not redirect
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
+    googleInitialized = true;
+
+    // Swap the placeholder for Google's official button.
+    googleFallback.classList.add('d-none');
+    googleSlot.classList.remove('d-none');
+    googleSlot.innerHTML = '';
+    google.accounts.id.renderButton(googleSlot, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      text: 'continue_with',
+      shape: 'rectangular',
+      logo_alignment: 'left',
+      width: Math.max(200, Math.floor(googleSlot.getBoundingClientRect().width))
+    });
+
+    return true;
+  }
+
+  window.initTripwayGoogle = initTripwayGoogle;
+
+  // The placeholder explains itself if Google's script never arrives.
+  googleFallback.addEventListener('click', () => {
+    if (initTripwayGoogle()) return;
+    showNotification('Google sign-in is not available right now. Please use email or OTP.', 'warning');
+  });
+
+  if (!initTripwayGoogle()) {
+    // The GIS script is async, so give it a few seconds before giving up.
+    let googleAttempts = 0;
+    const googlePoll = setInterval(() => {
+      googleAttempts += 1;
+      if (initTripwayGoogle() || googleAttempts >= 20) clearInterval(googlePoll);
+    }, 250);
+  }
+
+  /* ---------- Register ---------- */
+  const regForm     = document.getElementById('register-form');
+  const regBtn      = document.getElementById('register-btn');
+  const regPassword = document.getElementById('reg-password');
+  const regConfirm  = document.getElementById('reg-confirm');
+
+  function checkMatch() {
+    regConfirm.setCustomValidity(
+      regConfirm.value === regPassword.value ? '' : 'Passwords do not match.'
+    );
+  }
+  regPassword.addEventListener('input', checkMatch);
+  regConfirm.addEventListener('input', checkMatch);
+
+  regForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    checkMatch();
+
+    if (!regForm.checkValidity()) {
+      regForm.classList.add('was-validated');
+      notifyValidation(regForm, 'Please complete the form to create your account.');
+      return;
+    }
+
+    setBusy(regBtn, true);
+    try {
+      const data = await api.call('register', {
+        first_name: document.getElementById('reg-name').value.trim(),
+        last_name:  document.getElementById('reg-last-name').value.trim(),
+        phone:      document.getElementById('reg-phone').value.trim(),
+        email:      document.getElementById('reg-email').value.trim(),
+        password:   regPassword.value
+      }, { notifySuccess: false });
+
+      identifier.value = document.getElementById('reg-email').value.trim();
+      regForm.reset();
+      regForm.classList.remove('was-validated');
+      bootstrap.Tab.getOrCreateInstance(document.getElementById('signin-tab')).show();
+
+      showNotification(data.message || 'Account created successfully.', 'success', {
+        title: 'Welcome to Tripway',
+        duration: 5000
+      });
+
+    } catch (err) {
+      if (!err.notified) {
+        showNotification(err.message || 'Registration failed. Please try again.', 'error');
+      }
+    } finally {
+      setBusy(regBtn, false);
+    }
+  });
+</script>
+</body>
+</html>

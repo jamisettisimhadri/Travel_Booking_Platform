@@ -1,0 +1,1859 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>Tripway | Wilderness &amp; Stays</title>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+
+<!-- Custom styles -->
+<link href="{% static 'css/home.css' %}" rel="stylesheet"/>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+<!-- Global notifications + session helpers -->
+{% include 'partials/notifications.html' %}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {"tertiary-container":"#003e27","on-tertiary":"#ffffff","background":"#f3fcf4","surface-container-high":"#e1eae3","on-tertiary-fixed-variant":"#005235","surface-tint":"#3b6756","on-secondary-fixed-variant":"#0e5138","primary":"#00261a","error-container":"#ffdad6","on-secondary-container":"#316e52","surface":"#f3fcf4","on-error-container":"#93000a","surface-bright":"#f3fcf4","primary-container":"#0f3d2e","primary-fixed":"#beedd7","on-tertiary-container":"#4bb082","error":"#ba1a1a","on-primary-fixed-variant":"#234f3f","tertiary-fixed":"#92f7c3","secondary":"#2c694e","surface-container-highest":"#dce5de","surface-container-lowest":"#ffffff","inverse-on-surface":"#eaf3ec","on-primary":"#ffffff","surface-variant":"#dce5de","primary-fixed-dim":"#a2d1bb","on-secondary-fixed":"#002114","secondary-container":"#aeeecb","outline-variant":"#c0c8c3","on-background":"#151d19","surface-container":"#e7f0e9","surface-dim":"#d3dcd5","on-primary-container":"#7ba894","secondary-fixed":"#b1f0ce","on-surface":"#151d19","tertiary":"#002617","on-tertiary-fixed":"#002113","inverse-surface":"#2a322e","tertiary-fixed-dim":"#75daa8","on-error":"#ffffff","inverse-primary":"#a2d1bb","secondary-fixed-dim":"#95d4b3","on-secondary":"#ffffff","on-primary-fixed":"#002116","surface-container-low":"#edf6ef","on-surface-variant":"#414944","outline":"#717974"},
+      "borderRadius": {"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},
+      "spacing": {"margin-mobile":"1rem","margin":"2rem","space-xl":"2.5rem","space-sm":"0.5rem","gutter-mobile":"1rem","gutter":"1.5rem","space-xs":"0.25rem","space-md":"1rem","space-2xl":"4rem","space-lg":"1.5rem"},
+      "fontFamily": {"body-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"display-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"]},
+      "fontSize": {"body-sm":["13px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"400"}],"headline-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["18px",{"lineHeight":"28px","letterSpacing":"-0.005em","fontWeight":"400"}],"body-md":["15px",{"lineHeight":"24px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg-mobile":["28px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"700"}],"display":["56px",{"lineHeight":"64px","letterSpacing":"-0.03em","fontWeight":"800"}],"display-mobile":["38px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"800"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"0em","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}]}
+    }
+  }
+};
+</script>
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased">
+
+<!-- HEADER -->
+{% include 'partials/global_header.html' %}
+
+<main class="w-full bg-surface">
+<div class="flex flex-col w-full">
+
+<!-- HERO SECTION -->
+<section class="relative w-full pt-24 pb-space-2xl overflow-hidden" style="background: radial-gradient(circle at 50% 0%, #14523d 0%, #062f22 55%, #00261a 100%);">
+  <div class="absolute inset-0 opacity-10 pointer-events-none">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-secondary-container blur-3xl"></div>
+    <div class="absolute top-1/2 -right-32 w-[32rem] h-[32rem] rounded-full bg-tertiary-fixed blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-primary-fixed blur-2xl"></div>
+  </div>
+
+  <div class="relative max-w-[1280px] mx-auto px-margin pt-space-xl pb-space-lg flex flex-col items-center text-center">
+    <!-- <div class="inline-flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-lowest/15 backdrop-blur-md text-on-primary mb-space-md shadow-sm">
+      <span class="flex h-2 w-2 rounded-full bg-secondary-container animate-pulse"></span>
+      <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary-fixed">120+ Pristine Ecosystems Protected</span>
+      <span class="text-on-primary/40">•</span>
+      <span class="font-label-sm text-label-sm text-on-primary/90">Season 2025 Calendar Live</span>
+    </div> -->
+
+    <h1 class="font-display text-display text-on-primary max-w-4xl tracking-tight mb-space-md drop-shadow-sm">
+      Where Wild Horizons Meet <span class="text-primary-fixed italic font-normal">Seamless Journeys</span>
+    </h1>
+    <p class="font-body-lg text-body-lg text-inverse-on-surface/85 max-w-2xl mx-auto mb-space-lg">
+      Book curated flights, eco-lodges, wilderness expeditions, and zero-emission transit across the world's most breathtaking sanctuaries.
+    </p>
+
+    <!-- HERO SEARCH + CATEGORY BOOKING PANEL -->
+    <form autocomplete="off" class="w-full max-w-5xl relative z-20 text-left" id="booking-console" role="search">
+      <!-- One shared category value for the whole search form. -->
+      <input id="search-category-state" name="category" type="hidden" value="stay"/>
+
+      <!-- Large pill-shaped hero search bar -->
+      <div class="mx-auto w-full max-w-4xl">
+        <div class="flex items-center gap-2 sm:gap-3 rounded-full bg-white py-2 pl-4 sm:pl-6 pr-2 shadow-[0_24px_70px_-22px_rgba(0,0,0,0.55)] ring-1 ring-black/5">
+          <span aria-hidden="true" class="material-symbols-outlined shrink-0 text-[26px] text-primary">search</span>
+          <label class="sr-only" for="hero-destination-input">Search destinations, lodges or expeditions</label>
+          <input aria-autocomplete="list" aria-controls="destination-suggestions" aria-expanded="false" aria-label="Search destinations, lodges or expeditions" autocomplete="off" class="min-w-0 flex-1 bg-transparent py-2.5 sm:py-3 font-body-lg text-body-lg text-on-surface outline-none placeholder:text-on-surface-variant/55" data-destination-input id="hero-destination-input" name="destination" placeholder="Search destinations, lodges or expeditions..." role="combobox" type="text"/>
+          <button aria-label="Clear destination" class="hidden shrink-0 items-center justify-center rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface" id="hero-destination-clear" type="button">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+          <span class="hidden md:inline-flex shrink-0 items-center rounded-lg border border-surface-container-high bg-surface-container-low px-2 py-1 font-label-sm text-label-sm text-on-surface-variant" id="hero-search-shortcut">Ctrl K</span>
+          <button class="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 sm:px-8 py-3.5 font-label-lg text-label-lg font-bold text-on-primary shadow-sm transition-all hover:bg-primary-container" id="search-submit" type="submit">
+            <span>Search</span>
+            <span class="material-symbols-outlined text-lg transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Popular destination chips -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5" id="popular-searches">
+        <span class="mr-1 font-label-md text-label-md font-semibold text-white/60">Popular:</span>
+        <button class="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-label-md text-label-md text-white backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/20" data-search-term="Patagonia" type="button">Patagonia</button>
+        <button class="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-label-md text-label-md text-white backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/20" data-search-term="Kyoto" type="button">Kyoto</button>
+        <button class="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-label-md text-label-md text-white backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/20" data-search-term="Norway" type="button">Norway</button>
+        <button class="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-label-md text-label-md text-white backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/20" data-search-term="Serengeti" type="button">Serengeti</button>
+        <button class="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 font-label-md text-label-md text-white backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/20" data-search-term="Switzerland" type="button">Switzerland</button>
+      </div>
+
+      <!-- Large white category booking panel -->
+      <div class="mt-7 rounded-[28px] bg-white p-3 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)] sm:p-5">
+        <div class="mb-4 flex items-center gap-1.5 overflow-x-auto border-b border-surface-container pb-4 no-scrollbar sm:gap-2" id="search-tabs">
+          <button class="tab-btn active-tab flex shrink-0 items-center gap-1.5 rounded-full bg-primary-container px-3.5 py-2 font-label-md text-label-md text-on-primary transition-all sm:px-4" data-category="stay" type="button">
+            <span class="material-symbols-outlined text-base">cabin</span>
+            <span>Stays &amp; Lodges</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="flight" type="button">
+            <span class="material-symbols-outlined text-base">flight</span>
+            <span>Flights</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="adventure" type="button">
+            <span class="material-symbols-outlined text-base">hiking</span>
+            <span>Adventures &amp; Tours</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="car_rental" type="button">
+            <span class="material-symbols-outlined text-base">electric_car</span>
+            <span>Car Rentals</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="multi_city" type="button">
+            <span class="material-symbols-outlined text-base">alt_route</span>
+            <span>Multi-City Circuits</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="train" type="button">
+            <span class="material-symbols-outlined text-base">train</span>
+            <span>Train</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="bus" type="button">
+            <span class="material-symbols-outlined text-base">directions_bus</span>
+            <span>Bus</span>
+          </button>
+        </div>
+
+        <!-- Category-specific fields are rendered here by the Home search controller. -->
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4" id="search-fields"></div>
+      </div>
+    </form>
+
+    <!-- Shared autocomplete dropdown, positioned beneath whichever destination input is active. -->
+    <div aria-label="Destination suggestions" class="hidden fixed z-[120] overflow-hidden rounded-2xl border border-outline-variant/40 bg-white shadow-[0_24px_70px_-18px_rgba(0,0,0,0.45)]" id="destination-suggestions" role="listbox"></div>
+  </div>
+</section>
+
+<!-- VALUE PROPOSITION -->
+<section class="w-full bg-surface-container-lowest py-space-xl shadow-sm relative z-20">
+  <div class="max-w-[1280px] mx-auto px-margin">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+      <div>
+        <span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold block mb-space-xs">Tripway Guarantee</span>
+        <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Why Discerning Explorers Choose Tripway</h2>
+      </div>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+        Uncompromised immersion paired with certified ethical preservation and instant high-touch logistical reliability.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+      <div class="bg-surface rounded-2xl p-space-lg flex flex-col justify-between hover:shadow-md transition-all group">
+        <div class="mb-space-md">
+          <div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center mb-space-md group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl">eco</span>
+          </div>
+          <h3 class="font-headline-sm text-headline-sm text-primary mb-space-xs font-bold">100% Carbon Neutral</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Every mile traveled automatically registers a 1.5x carbon offset through verified boreal reforestation programs.</p>
+        </div>
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm font-semibold">
+          <span>UN SDGs Verified</span>
+          <span class="material-symbols-outlined text-sm">verified</span>
+        </div>
+      </div>
+
+      <div class="bg-surface rounded-2xl p-space-lg flex flex-col justify-between hover:shadow-md transition-all group">
+        <div class="mb-space-md">
+          <div class="w-12 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center mb-space-md group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl">shield</span>
+          </div>
+          <h3 class="font-headline-sm text-headline-sm text-primary mb-space-xs font-bold">Wilderness Shield</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Direct-from-source lodge rates with a 110% price difference guarantee and weather contingency protection.</p>
+        </div>
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm font-semibold">
+          <span>Guaranteed Direct Rates</span>
+          <span class="material-symbols-outlined text-sm">price_check</span>
+        </div>
+      </div>
+
+      <div class="bg-surface rounded-2xl p-space-lg flex flex-col justify-between hover:shadow-md transition-all group">
+        <div class="mb-space-md">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center mb-space-md group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl">sync_saved_locally</span>
+          </div>
+          <h3 class="font-headline-sm text-headline-sm text-primary mb-space-xs font-bold">Autonomous Sync</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Live updates dispatched to Apple Wallet, WhatsApp, and offline GPS topo maps with zero cellular signal required.</p>
+        </div>
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm font-semibold">
+          <span>Offline Topo Engine</span>
+          <span class="material-symbols-outlined text-sm">offline_bolt</span>
+        </div>
+      </div>
+
+      <div class="bg-surface rounded-2xl p-space-lg flex flex-col justify-between hover:shadow-md transition-all group">
+        <div class="mb-space-md">
+          <div class="w-12 h-12 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center mb-space-md group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl">support_agent</span>
+          </div>
+          <h3 class="font-headline-sm text-headline-sm text-primary mb-space-xs font-bold">24/7 Field Concierge</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Direct audio and text lines to certified IFMGA mountain guides, park wardens, and backcountry rangers worldwide.</p>
+        </div>
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm font-semibold">
+          <span>Average 2-min Response</span>
+          <span class="material-symbols-outlined text-sm">bolt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED JOURNEYS -->
+<section class="w-full py-space-2xl bg-surface scroll-mt-24" id="featured-journeys">
+  <div class="max-w-[1280px] mx-auto px-margin">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+      <div>
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-space-xs">
+          <span class="material-symbols-outlined text-base">terrain</span>
+          <span>Worldwide Expedition Portfolio</span>
+        </div>
+        <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Featured Wilderness Journeys</h2>
+        <p aria-live="polite" class="font-body-sm text-body-sm text-secondary font-semibold mt-space-xs" id="search-status"></p>
+      </div>
+      <div class="flex items-center gap-space-sm">
+        <button aria-label="Previous" class="w-10 h-10 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-colors" type="button">
+          <span class="material-symbols-outlined text-lg">chevron_left</span>
+        </button>
+        <button aria-label="Next" class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center transition-colors" type="button">
+          <span class="material-symbols-outlined text-lg">chevron_right</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg" id="journeys-grid">
+      <!-- CARD 1: Torres del Paine -->
+      <div class="lg:col-span-2 bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row group" data-journey="torres-del-paine">
+        <div class="md:w-3/5 h-72 md:h-auto relative overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Dramatic Torres del Paine granite towers rising above turquoise glacial lakes with wild guanacos in Patagonia Chile, shot during crisp dawn light with rich emerald and mist hues." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuQCy6yDaHiUKh6X2i-_v0ipzj0nsz7Umxzy1Ma1u8k_d_RA75I3-Mi7TG34oD8xqWLbbzJU5-_Suh5QYJRoyYzDehPihLX_uKS-jt8fVn_ETh16AxrpWEmUJje6kx8Dg-T8edumPyC1GSOidHJkhgjIBPASKjuPy1f1VnmaHhflBeDI8tsS-Imyp1WWHPW-uX25O_QK4O6S9D2vUkIlNOa-Vkuhau6XBlpSRKMaZr"/>
+          <div class="absolute top-space-md left-space-md flex flex-wrap gap-space-xs">
+            <span class="px-space-sm py-1 rounded-full bg-primary/80 backdrop-blur-md text-on-primary font-label-sm text-label-sm">Expedition Circuit</span>
+            <span class="px-space-sm py-1 rounded-full bg-secondary-container/90 backdrop-blur-md text-on-secondary-container font-label-sm text-label-sm font-bold">10-Day Guided</span>
+          </div>
+          <div class="absolute bottom-space-md left-space-md bg-surface-container-lowest/90 backdrop-blur-md px-space-sm py-1 rounded-lg flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-base text-amber-500 fill-current">star</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">4.98</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">(1,420 reviews)</span>
+          </div>
+        </div>
+        <div class="md:w-2/5 p-space-lg flex flex-col justify-between">
+          <div>
+            <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-semibold">Chile · Patagonia</span>
+            <h3 class="font-headline-md text-headline-md text-primary mt-space-xs font-bold leading-tight">Torres del Paine Epic Circuit</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">Traverse the French Valley, Grey Glacier suspension bridges, and sleep in eco-domes powered by glacial hydro.</p>
+            <div class="grid grid-cols-2 gap-space-xs mt-space-md">
+              <div class="bg-surface-container-low p-space-xs rounded-lg">
+                <span class="font-label-sm text-label-sm text-on-surface-variant block">Difficulty</span>
+                <span class="font-label-md text-label-md text-primary font-bold">Challenging</span>
+              </div>
+              <div class="bg-surface-container-low p-space-xs rounded-lg">
+                <span class="font-label-sm text-label-sm text-on-surface-variant block">Elevation Gain</span>
+                <span class="font-label-md text-label-md text-primary font-bold">3,850 m</span>
+              </div>
+            </div>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">All-inclusive from</span>
+              <div class="flex items-baseline gap-space-xs">
+                <span class="font-headline-md text-headline-md text-primary font-extrabold">$1,850</span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">/ person</span>
+              </div>
+            </div>
+            <button class="px-space-md py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors shadow-sm book-stay-btn" type="button" data-book-type="trek" data-book-name="Torres del Paine Epic Circuit" data-book-location="Chile · Patagonia" data-book-price="1850" data-book-image="https://lh3.googleusercontent.com/aida-public/AB6AXuCuQCy6yDaHiUKh6X2i-_v0ipzj0nsz7Umxzy1Ma1u8k_d_RA75I3-Mi7TG34oD8xqWLbbzJU5-_Suh5QYJRoyYzDehPihLX_uKS-jt8fVn_ETh16AxrpWEmUJje6kx8Dg-T8edumPyC1GSOidHJkhgjIBPASKjuPy1f1VnmaHhflBeDI8tsS-Imyp1WWHPW-uX25O_QK4O6S9D2vUkIlNOa-Vkuhau6XBlpSRKMaZr">
+              Reserve Trek
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: Zermatt -->
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group" data-journey="zermatt">
+        <div class="h-60 relative overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Charming modern timber alpine lodge overlooking snow-capped Matterhorn peak in Zermatt Switzerland, glowing warm ambient interior lights surrounded by pine trees under twilight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0r_MLUC03xhqZX_p1jD_ss-S0YzlJCCf0A3ca2EzQEKGET9wq4IAq0k-QGGDb5QBjso9aZRbLdt_oGa0JKyiY_v0KzU9fjzzx925QadnuRQ385u6BXYYjH7UOyHOkw4JfUpjgjh63a8WiE33VCUMmihQQV-rBXeVp4hzRAnk2WYSyV2D_WNqsAqtDRvyIvUUdh0s4iZLLQi3u_IVs9rIvtJNvoUOyvMLgk5Uu917y"/>
+          <div class="absolute top-space-md left-space-md flex gap-space-xs">
+            <span class="px-space-sm py-1 rounded-full bg-surface-container-lowest/85 backdrop-blur-md text-primary font-label-sm text-label-sm font-semibold">Ski-in / Ski-out</span>
+          </div>
+          <div class="absolute bottom-space-md right-space-md bg-surface-container-lowest/90 backdrop-blur-md px-space-sm py-1 rounded-lg flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-base text-amber-500">star</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">4.96</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">(820)</span>
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-semibold">Valais · Switzerland</span>
+            <h3 class="font-headline-sm text-headline-sm text-primary mt-space-xs font-bold">Alpine Glacier Lodge &amp; Spa</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Private cedar hot tubs looking toward the Matterhorn with direct rack-railway transit.</p>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">Nightly rate</span>
+              <span class="font-headline-sm text-headline-sm text-primary font-extrabold">$340 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">/ night</span></span>
+            </div>
+            <button class="px-space-md py-space-sm bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-xl font-label-md text-label-md font-bold transition-colors book-stay-btn" type="button" data-book-type="stay" data-book-name="Alpine Glacier Lodge &amp; Spa" data-book-location="Valais · Switzerland" data-book-price="340" data-book-image="https://lh3.googleusercontent.com/aida-public/AB6AXuB0r_MLUC03xhqZX_p1jD_ss-S0YzlJCCf0A3ca2EzQEKGET9wq4IAq0k-QGGDb5QBjso9aZRbLdt_oGa0JKyiY_v0KzU9fjzzx925QadnuRQ385u6BXYYjH7UOyHOkw4JfUpjgjh63a8WiE33VCUMmihQQV-rBXeVp4hzRAnk2WYSyV2D_WNqsAqtDRvyIvUUdh0s4iZLLQi3u_IVs9rIvtJNvoUOyvMLgk5Uu917y">Book Stay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: Kyoto -->
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group" data-journey="kyoto">
+        <div class="h-60 relative overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Traditional Japanese ryokan nestled inside Arashiyama Kyoto bamboo grove with cedar onsen hot springs, stone pathways and serene evening lanterns." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtg0SPlSs6y9b_zU2g7FnPqhqKB8JSkfWznn7hQPybzHADCgpEDjDQANjOBMV_kuOX7PjEdncxR_MNrVhxTwWKO7ymS8utqe_-DQgOdPOb_QY9Z1tTssd-3jVXSstv_IiEhAjqoMr9qHqhPZqSKxHLzethUyu9DFZOhKjtWE-HsZYg6thlOybdqjNgSKjsJM6Od5Php4YHx2yEoeIqDx6FEwHnk-ldLdLd6Y05Dud-"/>
+          <div class="absolute top-space-md left-space-md">
+            <span class="px-space-sm py-1 rounded-full bg-secondary-container/90 backdrop-blur-md text-on-secondary-container font-label-sm text-label-sm font-bold">Natural Onsen</span>
+          </div>
+          <div class="absolute bottom-space-md right-space-md bg-surface-container-lowest/90 backdrop-blur-md px-space-sm py-1 rounded-lg flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-base text-amber-500">star</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">4.99</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">(950)</span>
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-semibold">Kyoto · Japan</span>
+            <h3 class="font-headline-sm text-headline-sm text-primary mt-space-xs font-bold">Bamboo Sanctuary Ryokan</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Centuries-old hot spring sanctuary paired with kaiseki dining crafted from local mountain flora.</p>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">Nightly rate</span>
+              <span class="font-headline-sm text-headline-sm text-primary font-extrabold">$420 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">/ night</span></span>
+            </div>
+            <button class="px-space-md py-space-sm bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-xl font-label-md text-label-md font-bold transition-colors book-stay-btn" type="button" data-book-type="stay" data-book-name="Bamboo Sanctuary Ryokan" data-book-location="Kyoto · Japan" data-book-price="420" data-book-image="https://lh3.googleusercontent.com/aida-public/AB6AXuCtg0SPlSs6y9b_zU2g7FnPqhqKB8JSkfWznn7hQPybzHADCgpEDjDQANjOBMV_kuOX7PjEdncxR_MNrVhxTwWKO7ymS8utqe_-DQgOdPOb_QY9Z1tTssd-3jVXSstv_IiEhAjqoMr9qHqhPZqSKxHLzethUyu9DFZOhKjtWE-HsZYg6thlOybdqjNgSKjsJM6Od5Php4YHx2yEoeIqDx6FEwHnk-ldLdLd6Y05Dud-">Book Stay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4: Lofoten -->
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group" data-journey="lofoten">
+        <div class="h-60 relative overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Traditional red wooden rorbu fisherman cabins on stilts over deep blue arctic waters beneath dramatic jagged peaks of Lofoten Islands Norway with auroras overhead." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRNQIcCsSQ2soY3r2312_9zLntFyi3G6Yg1w2_1SJvdk-1c-z0y4kUVqx5cvMM_isWJSHluDf3MHhO4l_-njo69JmoNHFDrNj6Zr4c0O4uYXwRjweH0jqwqCMJoBEVsgQT0jX3oWysaA6Pc51mfttd6rI3jWkxfO-VJwcuE9QO9hFL7ISD-zKICVliAJ6I3pa9DdMt473L0d-vXCj2bggiteEVYIMyvGTioWgNURQU"/>
+          <div class="absolute top-space-md left-space-md">
+            <span class="px-space-sm py-1 rounded-full bg-primary/80 backdrop-blur-md text-on-primary font-label-sm text-label-sm">Aurora Frontline</span>
+          </div>
+          <div class="absolute bottom-space-md right-space-md bg-surface-container-lowest/90 backdrop-blur-md px-space-sm py-1 rounded-lg flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-base text-amber-500">star</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">4.95</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">(640)</span>
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-semibold">Reine · Norway</span>
+            <h3 class="font-headline-sm text-headline-sm text-primary mt-space-xs font-bold">Arctic Rorbu Cabin Experience</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Perched on wooden stilts over fjords, featuring wood-fired saunas with direct cold-water plunge docks.</p>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">Nightly rate</span>
+              <span class="font-headline-sm text-headline-sm text-primary font-extrabold">$290 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">/ night</span></span>
+            </div>
+            <button class="px-space-md py-space-sm bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-xl font-label-md text-label-md font-bold transition-colors book-stay-btn" type="button" data-book-type="stay" data-book-name="Arctic Rorbu Cabin Experience" data-book-location="Reine · Norway" data-book-price="290" data-book-image="https://lh3.googleusercontent.com/aida-public/AB6AXuBRNQIcCsSQ2soY3r2312_9zLntFyi3G6Yg1w2_1SJvdk-1c-z0y4kUVqx5cvMM_isWJSHluDf3MHhO4l_-njo69JmoNHFDrNj6Zr4c0O4uYXwRjweH0jqwqCMJoBEVsgQT0jX3oWysaA6Pc51mfttd6rI3jWkxfO-VJwcuE9QO9hFL7ISD-zKICVliAJ6I3pa9DdMt473L0d-vXCj2bggiteEVYIMyvGTioWgNURQU">Book Stay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 5: Serengeti -->
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group" data-journey="serengeti">
+        <div class="h-60 relative overflow-hidden">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Luxury eco-safari canvas lodge in the open golden grasslands of the Serengeti Tanzania under acacia trees with elephants walking in the golden sunset background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBD_Z0E2_OfsnjKaArO-OIv9ehWwI4nhKCLPZpLiapqUdkqk11v1h-oau0bnitVAdDQw9qAs-JYomQP6WTWaOJl9NSslOmABK02pE0onVURpyBd8LsNSx9Q2sFUJERXlK-fwCqnG8YjdxU9uyTqJM4J1uzBKL_ZmBNZnhHiI5wllwU7dqIUADcAvOzjHLbZg0vCCj-FF10iSmOSNargNcdhfj7TB3GID8FuFxIXKzE3"/>
+          <div class="absolute top-space-md left-space-md">
+            <span class="px-space-sm py-1 rounded-full bg-secondary-container/90 backdrop-blur-md text-on-secondary-container font-label-sm text-label-sm font-bold">Big 5 Protected</span>
+          </div>
+          <div class="absolute bottom-space-md right-space-md bg-surface-container-lowest/90 backdrop-blur-md px-space-sm py-1 rounded-lg flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-base text-amber-500">star</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">4.97</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">(1,110)</span>
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-semibold">Serengeti · Tanzania</span>
+            <h3 class="font-headline-sm text-headline-sm text-primary mt-space-xs font-bold">Eco-Luxury Safari Camp</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Solar-powered canvas suites strategically repositioned along the seasonal Great Migration corridors.</p>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <div>
+              <span class="font-body-sm text-body-sm text-on-surface-variant block">Nightly rate</span>
+              <span class="font-headline-sm text-headline-sm text-primary font-extrabold">$780 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">/ night</span></span>
+            </div>
+            <button class="px-space-md py-space-sm bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded-xl font-label-md text-label-md font-bold transition-colors book-stay-btn" type="button" data-book-type="stay" data-book-name="Eco-Luxury Safari Camp" data-book-location="Serengeti · Tanzania" data-book-price="780" data-book-image="https://lh3.googleusercontent.com/aida-public/AB6AXuBD_Z0E2_OfsnjKaArO-OIv9ehWwI4nhKCLPZpLiapqUdkqk11v1h-oau0bnitVAdDQw9qAs-JYomQP6WTWaOJl9NSslOmABK02pE0onVURpyBd8LsNSx9Q2sFUJERXlK-fwCqnG8YjdxU9uyTqJM4J1uzBKL_ZmBNZnhHiI5wllwU7dqIUADcAvOzjHLbZg0vCCj-FF10iSmOSNargNcdhfj7TB3GID8FuFxIXKzE3">Book Stay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shown when a search matches none of the featured journeys -->
+    <div class="hidden bg-surface-container-low border border-dashed border-outline-variant rounded-2xl p-space-xl text-center" id="journeys-empty">
+      <span class="material-symbols-outlined text-4xl text-on-surface-variant">travel_explore</span>
+      <p class="font-headline-sm text-headline-sm text-primary font-bold mt-space-sm">No journeys match “<span id="journeys-empty-term"></span>”</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs max-w-md mx-auto">Try a country, region, or lodge name — for example Kyoto, Norway, Patagonia or the Serengeti.</p>
+      <button class="inline-flex items-center gap-space-xs px-space-lg py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors mt-space-md" id="journeys-clear" type="button">
+        <span class="material-symbols-outlined text-lg">restart_alt</span>
+        <span>Show all journeys</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED APPROVED LISTINGS (preview only; all searches open on /search-results/) -->
+<section class="w-full py-space-2xl bg-surface-container-low scroll-mt-24" id="property-marketplace">
+  <div class="max-w-[1280px] mx-auto px-margin">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+      <div>
+        <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-space-xs">
+          <span class="material-symbols-outlined text-base">verified</span>
+          <span>Admin-Approved Vendor Listings</span>
+        </div>
+        <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Featured Stays, Treks &amp; Experiences</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs" id="properties-count" aria-live="polite">Loading approved listings…</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-space-sm">
+        <button class="inline-flex items-center gap-space-xs px-space-lg py-space-sm bg-surface-container-lowest text-primary border border-outline-variant rounded-xl font-label-md text-label-md font-bold hover:bg-surface-container transition-colors" type="button" id="properties-refresh">
+          <span class="material-symbols-outlined text-lg">refresh</span>
+          <span>Refresh</span>
+        </button>
+        <a class="inline-flex items-center gap-space-xs px-space-lg py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors" href="{% url 'search_results' %}">
+          <span class="material-symbols-outlined text-lg">search</span>
+          <span>Browse all listings</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg" id="properties-grid">
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm animate-pulse">
+        <div class="h-44 bg-surface-container-high"></div>
+        <div class="p-space-lg space-y-3">
+          <div class="h-4 w-40 bg-surface-container-high rounded"></div>
+          <div class="h-3 w-64 bg-surface-container-high rounded"></div>
+          <div class="h-3 w-32 bg-surface-container-high rounded"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden bg-surface-container-lowest border border-dashed border-outline-variant rounded-2xl p-space-xl text-center" id="properties-empty">
+      <span class="material-symbols-outlined text-4xl text-on-surface-variant">travel_explore</span>
+      <p class="font-headline-sm text-headline-sm text-primary font-bold mt-space-sm">No approved listings match your search</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs max-w-md mx-auto" id="properties-empty-hint">Try a different destination, category, date range or price range.</p>
+    </div>
+
+    <div class="hidden bg-error-container border border-error/20 rounded-2xl p-space-lg text-center" id="properties-error">
+      <p class="font-label-md text-label-md text-on-error-container font-bold">We could not load the approved listings.</p>
+      <p class="font-body-sm text-body-sm text-on-error-container mt-space-xs" id="properties-error-message">Please try again in a moment.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPLORER CLUB -->
+<section class="w-full py-space-2xl bg-primary text-on-primary relative overflow-hidden">
+  <div class="absolute inset-0 opacity-10 pointer-events-none">
+    <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
+      <path d="M0,0 L100,0 L100,100 Z" fill="currentColor"></path>
+    </svg>
+  </div>
+
+  <div class="max-w-[1280px] mx-auto px-margin relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+      <div class="lg:col-span-7 flex flex-col">
+        <div class="flex items-center gap-space-sm mb-space-md">
+          <img alt="Tripway" class="h-9 w-auto object-contain" src="{% static 'image/tripway-logo-light.png' %}"/>
+          <span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">Explorer Season 2025</span>
+        </div>
+        <h2 class="font-headline-lg text-headline-lg text-on-primary tracking-tight font-extrabold mb-space-sm">
+          Unlock Up to 30% Off Backcountry Stays &amp; $50 Welcome TrailCredit
+        </h2>
+        <p class="font-body-lg text-body-lg text-inverse-on-surface/80 mb-space-lg max-w-xl">
+          Join 84,000+ conscious wanderers. Earn redeemable credits on every expedition while funding community conservation efforts across national parks worldwide.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md mb-space-xl">
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-secondary-container text-xl mt-0.5">priority_high</span>
+            <div>
+              <h4 class="font-label-lg text-label-lg text-on-primary font-bold">First Backcountry Permits</h4>
+              <p class="font-body-sm text-body-sm text-inverse-on-surface/75">Exclusive 48-hour presale windows on hard-to-get national park wilderness lotteries.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-secondary-container text-xl mt-0.5">hiking</span>
+            <div>
+              <h4 class="font-label-lg text-label-lg text-on-primary font-bold">Complimentary Gear Delivery</h4>
+              <p class="font-body-sm text-body-sm text-inverse-on-surface/75">Premium satellite messengers and ultra-light tent systems waiting at your basecamp.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-secondary-container text-xl mt-0.5">event_available</span>
+            <div>
+              <h4 class="font-label-lg text-label-lg text-on-primary font-bold">24-Hour Free Cancellation</h4>
+              <p class="font-body-sm text-body-sm text-inverse-on-surface/75">Weather turns? Shift your stay date or receive 100% refund voucher with no penalty.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-space-sm">
+            <span class="material-symbols-outlined text-secondary-container text-xl mt-0.5">forest</span>
+            <div>
+              <h4 class="font-label-lg text-label-lg text-on-primary font-bold">Tree Planting Registry</h4>
+              <p class="font-body-sm text-body-sm text-inverse-on-surface/75">Track your personal reforestation grove with GPS coordinates on every trip completion.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-space-md">
+          <button class="px-space-xl py-space-md bg-secondary-container text-on-secondary-container hover:bg-tertiary-fixed rounded-xl font-headline-sm text-headline-sm font-bold transition-all shadow-lg flex items-center gap-space-xs" type="button">
+            <span>Join Explorer Club for Free</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+          <a class="px-space-lg py-space-md text-on-primary hover:text-secondary-container font-label-lg text-label-lg transition-colors flex items-center gap-space-xs" href="#">
+            <span>Explore Member Tiers &amp; Perks</span>
+            <span class="material-symbols-outlined text-sm">open_in_new</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-md bg-surface-container-lowest text-on-surface rounded-2xl p-space-lg shadow-2xl relative">
+          <div class="flex items-center justify-between pb-space-md">
+            <div class="flex items-center gap-space-xs">
+              <span class="material-symbols-outlined text-secondary text-2xl">passkey</span>
+              <span class="font-label-lg text-label-lg font-bold text-primary">TRIPWAY DIGITAL PASS</span>
+            </div>
+            <span class="px-space-sm py-0.5 bg-secondary-container text-on-secondary-container rounded-full font-label-sm text-label-sm font-bold">PIONEER LEVEL</span>
+          </div>
+
+          <div class="space-y-space-md py-space-sm">
+            <div class="flex justify-between items-center bg-surface-container-low p-space-md rounded-xl">
+              <div>
+                <span class="font-label-sm text-label-sm text-on-surface-variant block">MEMBER ID</span>
+                <span class="font-headline-sm text-headline-sm font-bold text-primary">TW-9482-PIONEER</span>
+              </div>
+              <div class="text-right">
+                <span class="font-label-sm text-label-sm text-on-surface-variant block">TRAILCREDIT</span>
+                <span class="font-headline-sm text-headline-sm font-bold text-secondary">$340.00</span>
+              </div>
+            </div>
+            <div class="space-y-space-xs">
+              <div class="flex justify-between text-body-sm font-body-sm">
+                <span class="text-on-surface-variant">Annual Wilderness Quota</span>
+                <span class="font-bold text-primary">4 / 6 Expeditions Completed</span>
+              </div>
+              <div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+                <div class="progress-fill h-full bg-secondary rounded-full"></div>
+              </div>
+            </div>
+            <div class="pt-space-xs flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+              <span>Apple Wallet Auto-Sync</span>
+              <span class="material-symbols-outlined text-secondary">check_circle</span>
+            </div>
+          </div>
+
+          <div class="pt-space-md mt-space-md flex items-center justify-between">
+            <span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Zero Plastic Digital Card</span>
+            <span class="font-label-sm text-label-sm text-secondary font-semibold">Valid Worldwide</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURATED COLLECTIONS -->
+<section class="w-full py-space-2xl bg-surface-container-low">
+  <div class="max-w-[1280px] mx-auto px-margin">
+    <div class="text-center max-w-2xl mx-auto mb-space-xl">
+      <span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold block mb-space-xs">Catering to Every Habitat</span>
+      <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Curated Wilderness Archetypes</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+        Hand-vetted properties categorized by microclimate, architectural sensitivity, and terrain immersion.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-space-xs mb-space-xl">
+      <button class="px-space-md py-space-xs rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm" type="button">All Habitats</button>
+      <button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-colors" type="button">Mountain Lodges</button>
+      <button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-colors" type="button">Coastal Refuges</button>
+      <button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-colors" type="button">Glamping &amp; Geodesic Domes</button>
+      <button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-colors" type="button">Solo High-Trek Basecamps</button>
+      <button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-colors" type="button">Northern Lights Hideaways</button>
+      <button class="px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-colors" type="button">Sustainable Safari Sanctuaries</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+        <div class="h-56 relative overflow-hidden">
+          <img class="w-full h-full object-cover" data-alt="High elevation Scandinavian cedar wood sauna perched on a dramatic cliff with floor-to-ceiling glass looking over misty evergreen fjords." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVKFN9FSSxLXbnGJMkbZZ2rdKNbgwGK_PMXAgRM0mTmqVn3UTvygvKHc4OOjM4HxATfPJE4sjBxbwsNiUm_pmlu2fo5PphNEONIWOcDGRCa8OZsUkeCH2goXeRhkdsgq1i8Xkxg1hFNIAxXl4P0XL3Gof-BbNV8WVSxLy_bS40Jq2C5DUGKQXUvZ3xjvBiKHKU18Elsaj1yGdUvxnHfDLoK5WxAdIqGCdtT972HQeC"/>
+          <div class="absolute top-space-md right-space-md bg-surface-container-lowest/90 px-space-sm py-1 rounded-full font-label-sm text-label-sm text-primary font-bold">
+            Instant Reserve
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm mb-space-xs">
+              <span class="material-symbols-outlined text-sm">hot_tub</span>
+              <span>ALPINE SPA &amp; RESTORATION</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Scandinavian Timber Sanctuaries</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Wood-fired Finnish saunas, natural plunge pools, and silent forest contemplation decks.</p>
+            <div class="flex flex-wrap gap-space-xs mt-space-md">
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Private Cedar Sauna</span>
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Thermal Springs</span>
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Zero Light Pollution</span>
+            </div>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-secondary font-semibold">42 Stays Available</span>
+            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="#">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+        <div class="h-56 relative overflow-hidden">
+          <img class="w-full h-full object-cover" data-alt="Geodesic eco-glamping glass dome under starlit night skies in the red sandstone desert of Utah with a warm crackling stone firepit." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBp1mxiA1Pcn9QEbdqL53cdre7awLC9TRlbwgySbkMI2N4BekaNKpJPvq053MQtA_j-fU92uEYMl--pOGEIljJD5iw3OMM8xTLOIUPgdsQ4caUJfn5mym1cWzo1fztq9RGYpbUGLyzCgRINZEEucjqksGptqSE2tTLwTTXPer6c0cplWF8JjHA9KokwgHDFLux20uuarGpd24O00skqXCYE1TiNtA0BNVgCaU8BWsdg"/>
+          <div class="absolute top-space-md right-space-md bg-surface-container-lowest/90 px-space-sm py-1 rounded-full font-label-sm text-label-sm text-primary font-bold">
+            Dark Sky Reserve
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm mb-space-xs">
+              <span class="material-symbols-outlined text-sm">wb_sunny</span>
+              <span>DESERT &amp; CANYON RETREATS</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Off-Grid Geodesic Stays</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Solar micro-grid domes with 360-degree night sky skylights and private outdoor firepits.</p>
+            <div class="flex flex-wrap gap-space-xs mt-space-md">
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">100% Solar Powered</span>
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Stone Firepit</span>
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Star-Mapping Guide</span>
+            </div>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-secondary font-semibold">28 Stays Available</span>
+            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="#">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col">
+        <div class="h-56 relative overflow-hidden">
+          <img class="w-full h-full object-cover" data-alt="Remote modern architectural refuge perched on rugged coastal granite boulders with stormy Atlantic waves crashing below and warm wooden interior." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzZEyWqofgSNxD5rW_t1Ui4rM1zsI76G1tbGxCNDDTD687vlcYi12iiT8JnRNKesd44COy0zUiKYv8mdNnjKay-sbnofeelGzi4T7lIENVq1lk10eeK8vyNHoub1DWyucw0cMUrHfIueysYWvzUSlW_aUMgOySCr44Md7OC3_-ospE8NNYNLdVY7CNKdVDCoVy0Xg1w_vPcaaCp-LtNVWdVPoh1Czle9h5fFgaA-46"/>
+          <div class="absolute top-space-md right-space-md bg-surface-container-lowest/90 px-space-sm py-1 rounded-full font-label-sm text-label-sm text-primary font-bold">
+            Wild Coastlines
+          </div>
+        </div>
+        <div class="p-space-lg flex flex-col flex-1 justify-between">
+          <div>
+            <div class="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm mb-space-xs">
+              <span class="material-symbols-outlined text-sm">waves</span>
+              <span>ISLAND &amp; FJORD HABITATS</span>
+            </div>
+            <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Coastal Cliffside Cabins</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">Architect-designed storm watching sanctuaries hovering above tidal swells and ocean mist.</p>
+            <div class="flex flex-wrap gap-space-xs mt-space-md">
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Tidal Sea Views</span>
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Wood Pellet Fire</span>
+              <span class="px-space-sm py-0.5 rounded-md bg-surface-container-low text-on-surface font-label-sm text-label-sm">Kayaks Provided</span>
+            </div>
+          </div>
+          <div class="pt-space-md flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-secondary font-semibold">35 Stays Available</span>
+            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="#">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOBILE APP / OFFLINE GPS -->
+<section class="w-full py-space-2xl bg-surface overflow-hidden">
+  <div class="max-w-[1280px] mx-auto px-margin">
+    <div class="bg-gradient-to-br from-primary-container to-primary text-on-primary rounded-3xl p-space-xl md:p-space-2xl shadow-xl relative">
+      <div class="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center relative z-10">
+        <div class="lg:col-span-7">
+          <span class="px-space-md py-space-xs rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold uppercase tracking-wider inline-block mb-space-sm">
+            Zero Signal Connectivity
+          </span>
+          <h2 class="font-display text-headline-lg lg:text-display text-on-primary font-extrabold tracking-tight mb-space-md leading-tight">
+            Your Wilderness Co-Pilot in Your Pocket
+          </h2>
+          <p class="font-body-lg text-body-lg text-inverse-on-surface/85 max-w-xl mb-space-lg">
+            Never get stranded off the grid. Pre-cache high-resolution vector contours, trail telemetry, weather alerts, and unlock lodge doors without cell reception.
+          </p>
+
+          <div class="space-y-space-sm mb-space-xl">
+            <div class="flex items-center gap-space-sm">
+              <span class="w-8 h-8 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center text-secondary-container">
+                <span class="material-symbols-outlined text-lg">downloading</span>
+              </span>
+              <span class="font-body-md text-body-md text-on-primary font-semibold">Vector Topo Maps with 1-Meter Contour Elevation</span>
+            </div>
+            <div class="flex items-center gap-space-sm">
+              <span class="w-8 h-8 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center text-secondary-container">
+                <span class="material-symbols-outlined text-lg">sos</span>
+              </span>
+              <span class="font-body-md text-body-md text-on-primary font-semibold">1-Tap Satellite SOS Ping to Regional Backcountry Search &amp; Rescue</span>
+            </div>
+            <div class="flex items-center gap-space-sm">
+              <span class="w-8 h-8 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center text-secondary-container">
+                <span class="material-symbols-outlined text-lg">nfc</span>
+              </span>
+              <span class="font-body-md text-body-md text-on-primary font-semibold">Offline Bluetooth Sanctuary Keycards &amp; Waypoint Check-ins</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-space-lg">
+            <div class="flex items-center gap-space-sm">
+              <a class="px-space-lg py-space-sm rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-all shadow-md flex items-center gap-space-xs" href="#">
+                <span class="material-symbols-outlined text-2xl text-primary">file_download</span>
+                <div class="text-left">
+                  <span class="font-label-sm text-label-sm block text-on-surface-variant leading-none">Download on the</span>
+                  <span class="font-label-md text-label-md font-bold text-primary leading-none">Apple App Store</span>
+                </div>
+              </a>
+              <a class="px-space-lg py-space-sm rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-all shadow-md flex items-center gap-space-xs" href="#">
+                <span class="material-symbols-outlined text-2xl text-primary">android</span>
+                <div class="text-left">
+                  <span class="font-label-sm text-label-sm block text-on-surface-variant leading-none">Get it on</span>
+                  <span class="font-label-md text-label-md font-bold text-primary leading-none">Google Play</span>
+                </div>
+              </a>
+            </div>
+
+            <div class="flex items-center gap-space-sm bg-surface-container-lowest/10 backdrop-blur-md p-space-xs pr-space-md rounded-xl">
+              <div class="w-12 h-12 bg-surface-container-lowest rounded-lg p-1 flex items-center justify-center">
+                <svg class="w-full h-full text-primary" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v3h-3v-3zm-5 5h3v3h-3v-3zm5 0h3v3h-3v-3zm-5-5h3v3h-3v-3z"></path>
+                </svg>
+              </div>
+              <div class="text-left">
+                <span class="font-label-sm text-label-sm text-secondary-container font-bold block">Scan QR Code</span>
+                <span class="font-body-sm text-body-sm text-inverse-on-surface/80">Direct mobile download</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="w-72 sm:w-80 bg-inverse-surface rounded-[40px] p-3 shadow-2xl relative">
+            <div class="bg-surface-container-lowest rounded-[32px] overflow-hidden p-space-md text-on-surface relative">
+              <div class="flex items-center justify-between mb-space-md">
+                <div class="flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                  <span class="font-label-sm text-label-sm font-bold text-secondary">OFFLINE GPS: ACTIVE</span>
+                </div>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Battery: 94%</span>
+              </div>
+
+              <div class="map-preview w-full h-44 rounded-2xl bg-surface-container-high relative overflow-hidden mb-space-md flex flex-col justify-end p-space-sm" data-location="Banff National Park, Canada">
+                <div class="bg-primary/85 backdrop-blur-md text-on-primary p-space-xs rounded-xl flex items-center justify-between">
+                  <div>
+                    <span class="font-label-sm text-label-sm block text-primary-fixed">SENTINEL PASS</span>
+                    <span class="font-body-sm text-body-sm font-bold">2,611m Altitude</span>
+                  </div>
+                  <span class="material-symbols-outlined text-secondary-container">navigation</span>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-low p-space-sm rounded-xl mb-space-sm">
+                <span class="font-label-sm text-label-sm text-secondary font-bold block">NEXT WAYPOINT</span>
+                <div class="flex justify-between items-center mt-1">
+                  <span class="font-label-md text-label-md font-bold text-primary">Moraine Lake Lodge</span>
+                  <span class="font-label-sm text-label-sm text-on-surface-variant">3.4 km • 1h 12m</span>
+                </div>
+              </div>
+
+              <button class="w-full py-space-sm rounded-xl bg-error text-on-error font-label-md text-label-md font-bold flex items-center justify-center gap-space-xs shadow-sm" type="button">
+                <span class="material-symbols-outlined text-sm">emergency</span>
+                <span>Satellite Beacon Ready</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="w-full py-space-2xl bg-surface-container-low">
+  <div class="max-w-[1280px] mx-auto px-margin">
+    <div class="text-center max-w-2xl mx-auto mb-space-xl">
+      <span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold block mb-space-xs">Trail Dispatches</span>
+      <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Words From the Backcountry</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+        Over 140,000 nights booked with a 99.4% safety &amp; satisfaction index across five continents.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg mb-space-2xl">
+      <div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-1 text-amber-500 mb-space-md">
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+          </div>
+          <p class="font-body-md text-body-md text-on-surface italic mb-space-md leading-relaxed">
+            "Booking our Torres del Paine trek through Tripway eliminated weeks of permit friction. When an early snow squall hit the pass, their offline GPS guide re-routed us effortlessly to the refugio."
+          </p>
+        </div>
+        <div class="flex items-center gap-space-sm pt-space-md">
+          <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center font-headline-sm text-headline-sm text-primary font-bold">EC</div>
+          <div>
+            <span class="font-label-md text-label-md font-bold text-primary block">Elena &amp; Christopher Vance</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Traversed Patagonia • Verified Explorer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-1 text-amber-500 mb-space-md">
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+          </div>
+          <p class="font-body-md text-body-md text-on-surface italic mb-space-md leading-relaxed">
+            "The 100% carbon neutral pledge isn't greenwashing—Tripway gave us exact coordinates for the native beech grove planted for our Swiss expedition. The accommodations were peerless."
+          </p>
+        </div>
+        <div class="flex items-center gap-space-sm pt-space-md">
+          <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center font-headline-sm text-headline-sm text-primary font-bold">MK</div>
+          <div>
+            <span class="font-label-md text-label-md font-bold text-primary block">Dr. Marcus Thorne</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Stayed in Zermatt • Verified Explorer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-1 text-amber-500 mb-space-md">
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+            <span class="material-symbols-outlined text-base fill-current">star</span>
+          </div>
+          <p class="font-body-md text-body-md text-on-surface italic mb-space-md leading-relaxed">
+            "Arashiyama's Bamboo Sanctuary was the quietest place I've been on Earth. Everything from the electric airport transfer to the kaiseki breakfast was coordinated without a single piece of paper."
+          </p>
+        </div>
+        <div class="flex items-center gap-space-sm pt-space-md">
+          <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center font-headline-sm text-headline-sm text-primary font-bold">SL</div>
+          <div>
+            <span class="font-label-md text-label-md font-bold text-primary block">Soraia Lindqvist</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Visited Kyoto • Verified Explorer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-space-xl flex flex-col items-center text-center">
+      <span class="font-label-sm text-label-sm uppercase tracking-widest text-outline font-bold mb-space-md block">
+        Recognized by Leading Environmental &amp; Travel Editorial
+      </span>
+      <div class="flex flex-wrap items-center justify-center gap-space-xl opacity-75 grayscale hover:grayscale-0 transition-all">
+        <span class="font-headline-sm text-headline-sm font-extrabold tracking-tighter text-primary">NATIONAL GEOGRAPHIC TRAVELER</span>
+        <span class="font-headline-sm text-headline-sm font-serif italic text-primary">CONDÉ NAST TRAVELER</span>
+        <span class="font-headline-sm text-headline-sm font-black tracking-wide text-primary">OUTSIDE MAGAZINE</span>
+        <span class="font-headline-sm text-headline-sm font-bold uppercase tracking-widest text-primary">BBC WILDLIFE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+{% include 'partials/global_footer.html' %}
+
+<!-- Unified Home search: one shared destination state, one category controller, results handoff. -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('booking-console');
+    const fieldsEl = document.getElementById('search-fields');
+    const hiddenCategory = document.getElementById('search-category-state');
+    const tabButtons = Array.prototype.slice.call(document.querySelectorAll('#search-tabs .tab-btn'));
+    const heroInput = document.getElementById('hero-destination-input');
+    const heroClear = document.getElementById('hero-destination-clear');
+    const suggestionsEl = document.getElementById('destination-suggestions');
+    const shortcutEl = document.getElementById('hero-search-shortcut');
+    if (!form || !fieldsEl || !heroInput) return;
+
+    const DESTINATION_CATEGORIES = ['stay', 'adventure', 'trek'];
+
+    const CATEGORY_FIELDS = {
+      stay: [
+        { name: 'destination', label: 'Destination', icon: 'location_on', type: 'text', placeholder: 'City, lodge or expedition', destination: true },
+        { name: 'check_in', label: 'Check-in', icon: 'date_range', type: 'date' },
+        { name: 'check_out', label: 'Check-out', icon: 'event', type: 'date' },
+        { name: 'guests_rooms', label: 'Guests & Rooms', icon: 'group', type: 'guests_rooms', defaults: { guests: '2', rooms: '1' } }
+      ],
+      flight: [
+        { name: 'from', label: 'From', icon: 'flight_takeoff', type: 'text', placeholder: 'From city or airport' },
+        { name: 'to', label: 'To', icon: 'flight_land', type: 'text', placeholder: 'To city or airport' },
+        { name: 'departure', label: 'Departure', icon: 'date_range', type: 'date' },
+        { name: 'return', label: 'Return', icon: 'event', type: 'date' },
+        { name: 'passengers', label: 'Passengers', icon: 'group', type: 'number', value: '2', min: '1', max: '20' }
+      ],
+      adventure: [
+        { name: 'destination', label: 'Destination', icon: 'location_on', type: 'text', placeholder: 'Where to?', destination: true },
+        { name: 'travel_dates', label: 'Travel Dates', icon: 'date_range', type: 'travel_dates' },
+        { name: 'guests', label: 'Guests', icon: 'group', type: 'number', value: '2', min: '1', max: '20' }
+      ],
+      car_rental: [
+        { name: 'pickup_location', label: 'Pickup Location', icon: 'location_on', type: 'text', placeholder: 'Pickup city or airport' },
+        { name: 'dropoff_location', label: 'Drop-off Location', icon: 'wrong_location', type: 'text', placeholder: 'Drop-off city or airport' },
+        { name: 'pickup_date', label: 'Pickup Date', icon: 'date_range', type: 'date' },
+        { name: 'return_date', label: 'Return Date', icon: 'event', type: 'date' }
+      ],
+      multi_city: [],
+      train: [
+        { name: 'from', label: 'From Station', icon: 'train', type: 'text', placeholder: 'From station or city' },
+        { name: 'to', label: 'To Station', icon: 'place', type: 'text', placeholder: 'To station or city' },
+        { name: 'travel_date', label: 'Travel Date', icon: 'date_range', type: 'date' },
+        { name: 'passengers', label: 'Passengers', icon: 'group', type: 'number', value: '2', min: '1', max: '20' }
+      ],
+      bus: [
+        { name: 'from', label: 'From Station', icon: 'directions_bus', type: 'text', placeholder: 'From city or stop' },
+        { name: 'to', label: 'To Station', icon: 'place', type: 'text', placeholder: 'To city or stop' },
+        { name: 'travel_date', label: 'Travel Date', icon: 'date_range', type: 'date' },
+        { name: 'passengers', label: 'Passengers', icon: 'group', type: 'number', value: '2', min: '1', max: '20' }
+      ]
+    };
+
+    // Switching categories keeps each category's own values until the page reloads.
+    const memory = {};
+    let activeCategory = 'stay';
+    let rendered = false;
+    let destinationState = { value: '', searchValue: '' };
+
+    let suggestionTimer = null;
+    let suggestionController = null;
+    let suggestionSeq = 0;
+    let suggestionItems = [];
+    let activeSuggestion = -1;
+    let suggestionTarget = null;
+    let suppressNextDestinationFocus = false;
+
+    function escapeAttr(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function todayIso() {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return now.toISOString().slice(0, 10);
+    }
+
+    /* ------------------------------------------------------------------
+       Shared destination state (hero pill + category destination field)
+       ------------------------------------------------------------------ */
+    function supportsDestinationSearch(category) {
+      return DESTINATION_CATEGORIES.indexOf(category) !== -1;
+    }
+
+    function categoryIcon(category) {
+      const icons = {
+        stay: 'cabin', adventure: 'hiking', trek: 'hiking', car_rental: 'electric_car',
+        multi_city: 'alt_route', flight: 'flight', train: 'train', bus: 'directions_bus'
+      };
+      return icons[category] || 'place';
+    }
+
+    function destinationInputs() {
+      return Array.prototype.slice.call(form.querySelectorAll('[data-destination-input]'));
+    }
+
+    function currentDestination() {
+      return String(destinationState.searchValue || destinationState.value || '').trim();
+    }
+
+    function updateDestinationClear() {
+      if (!heroClear) return;
+      const hasValue = destinationState.value.trim().length > 0;
+      heroClear.classList.toggle('hidden', !hasValue);
+      heroClear.classList.toggle('inline-flex', hasValue);
+    }
+
+    function syncDestinationInputs() {
+      const open = suggestionsEl && !suggestionsEl.classList.contains('hidden');
+      destinationInputs().forEach((input) => {
+        if (input.value !== destinationState.value) input.value = destinationState.value;
+        if (destinationState.searchValue) input.dataset.searchValue = destinationState.searchValue;
+        else delete input.dataset.searchValue;
+        input.setAttribute('aria-expanded', open && input === suggestionTarget ? 'true' : 'false');
+      });
+      updateDestinationClear();
+    }
+
+    function setDestination(value, searchValue) {
+      destinationState.value = value || '';
+      destinationState.searchValue = searchValue || '';
+      syncDestinationInputs();
+    }
+
+    /* ------------------------------------------------------------------
+       Autocomplete (one dropdown, one request at a time)
+       ------------------------------------------------------------------ */
+    function closeSuggestions() {
+      if (suggestionTimer) {
+        window.clearTimeout(suggestionTimer);
+        suggestionTimer = null;
+      }
+      suggestionSeq += 1;
+      if (suggestionController) {
+        suggestionController.abort();
+        suggestionController = null;
+      }
+      if (suggestionsEl) {
+        suggestionsEl.classList.add('hidden');
+        suggestionsEl.innerHTML = '';
+      }
+      if (suggestionTarget) suggestionTarget.setAttribute('aria-expanded', 'false');
+      suggestionTarget = null;
+      suggestionItems = [];
+      activeSuggestion = -1;
+    }
+
+    function positionSuggestions() {
+      if (!suggestionTarget || !suggestionsEl || suggestionsEl.classList.contains('hidden')) return;
+      const rect = suggestionTarget.getBoundingClientRect();
+      const desiredWidth = Math.max(rect.width, 320);
+      const width = Math.min(desiredWidth, window.innerWidth - 24);
+      const left = Math.min(Math.max(12, rect.left + (rect.width - width) / 2), window.innerWidth - width - 12);
+      const height = suggestionsEl.offsetHeight || 0;
+      let top = rect.bottom + 8;
+      if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - height - 8);
+      suggestionsEl.style.width = width + 'px';
+      suggestionsEl.style.left = left + 'px';
+      suggestionsEl.style.top = top + 'px';
+    }
+
+    function renderSuggestions(data) {
+      if (!suggestionsEl || !suggestionTarget) return;
+      const destinations = (data && data.destinations) || [];
+      const properties = (data && data.properties) || [];
+
+      if (!destinations.length && !properties.length) {
+        suggestionsEl.innerHTML = '<div class="px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">No destinations or properties found.</div>';
+      } else {
+        let html = '';
+        if (destinations.length) {
+          html += '<div class="px-4 pt-3 pb-1 font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Destinations</div>';
+          html += destinations.map((row) => {
+            const count = Number(row.count || 0);
+            return '<button class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low text-left transition-colors" data-label="' + escapeAttr(row.label) + '" data-suggestion="destination" data-value="' + escapeAttr(row.value) + '" role="option" type="button">' +
+                '<span class="material-symbols-outlined text-secondary text-xl">location_on</span>' +
+                '<span class="min-w-0 flex-1">' +
+                  '<span class="block font-body-md text-body-md text-on-surface font-semibold truncate">' + escapeAttr(row.label) + '</span>' +
+                  '<span class="block font-label-sm text-label-sm text-on-surface-variant">' + count + ' ' + (count === 1 ? 'property' : 'properties') + ' available</span>' +
+                '</span>' +
+                '<span class="material-symbols-outlined text-on-surface-variant text-lg">north_east</span>' +
+              '</button>';
+          }).join('');
+        }
+        if (properties.length) {
+          html += '<div class="px-4 pt-3 pb-1 font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold border-t border-surface-container mt-1">Lodges &amp; experiences</div>';
+          html += properties.map((row) => {
+            const meta = [row.location, row.category_label].filter(Boolean).join(' · ');
+            return '<button class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low text-left transition-colors" data-suggestion="property" data-value="' + escapeAttr(row.name) + '" role="option" type="button">' +
+                '<span class="material-symbols-outlined text-secondary text-xl">' + categoryIcon(row.category) + '</span>' +
+                '<span class="min-w-0 flex-1">' +
+                  '<span class="block font-body-md text-body-md text-on-surface font-semibold truncate">' + escapeAttr(row.name) + '</span>' +
+                  '<span class="block font-label-sm text-label-sm text-on-surface-variant truncate">' + escapeAttr(meta) + '</span>' +
+                '</span>' +
+                '<span class="material-symbols-outlined text-on-surface-variant text-lg">arrow_forward</span>' +
+              '</button>';
+          }).join('');
+        }
+        suggestionsEl.innerHTML = html;
+      }
+
+      suggestionsEl.classList.remove('hidden');
+      suggestionTarget.setAttribute('aria-expanded', 'true');
+      suggestionItems = Array.prototype.slice.call(suggestionsEl.querySelectorAll('[data-suggestion]'));
+      activeSuggestion = -1;
+      positionSuggestions();
+    }
+
+    function requestSuggestions(term, input) {
+      const query = String(term || '').trim();
+      if (!input || query.length < 2) {
+        closeSuggestions();
+        return;
+      }
+      if (suggestionController) suggestionController.abort();
+      suggestionController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      suggestionTarget = input;
+      const seq = ++suggestionSeq;
+      const requestCategory = supportsDestinationSearch(activeCategory) ? activeCategory : '';
+      const url = '/api/search/suggestions/?q=' + encodeURIComponent(query) +
+        (requestCategory ? '&category=' + encodeURIComponent(requestCategory) : '');
+
+      fetch(url, {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        signal: suggestionController ? suggestionController.signal : undefined
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error('Suggestion service returned ' + res.status);
+          return res.json();
+        })
+        .then((data) => {
+          if (seq !== suggestionSeq || !input.isConnected || input !== suggestionTarget) return;
+          renderSuggestions(data);
+        })
+        .catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          if (seq === suggestionSeq) closeSuggestions();
+        });
+    }
+
+    function scheduleSuggestions(input, term) {
+      if (suggestionTimer) window.clearTimeout(suggestionTimer);
+      const query = String(term || '').trim();
+      if (query.length < 2) {
+        closeSuggestions();
+        return;
+      }
+      suggestionTimer = window.setTimeout(() => {
+        suggestionTimer = null;
+        requestSuggestions(query, input);
+      }, 220);
+    }
+
+    function highlightSuggestion(index) {
+      if (!suggestionItems.length) return;
+      activeSuggestion = Math.max(0, Math.min(index, suggestionItems.length - 1));
+      suggestionItems.forEach((item, itemIndex) => {
+        const selected = itemIndex === activeSuggestion;
+        item.classList.toggle('bg-surface-container-low', selected);
+        item.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+      suggestionItems[activeSuggestion].scrollIntoView({ block: 'nearest' });
+    }
+
+    function applySuggestion(button) {
+      if (!button) return;
+      const target = suggestionTarget || heroInput;
+      const kind = button.dataset.suggestion;
+      const value = button.dataset.value || '';
+      if (kind === 'destination') setDestination(button.dataset.label || value, value);
+      else setDestination(value, value);
+      closeSuggestions();
+      if (target && target.isConnected && document.activeElement !== target) {
+        suppressNextDestinationFocus = true;
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       Category fields
+       ------------------------------------------------------------------ */
+    function fieldControl(field, value) {
+      const base = 'w-full min-w-0 bg-transparent font-headline-sm text-headline-sm text-on-surface outline-none placeholder:text-on-surface-variant/45 mt-1 font-semibold';
+      if (field.type === 'select') {
+        const options = (field.options || []).map((option) => {
+          const optValue = option[0];
+          const optLabel = option[1];
+          return '<option value="' + escapeAttr(optValue) + '"' + (String(value) === String(optValue) ? ' selected' : '') + '>' + escapeAttr(optLabel) + '</option>';
+        }).join('');
+        return '<select class="' + base + '" data-field="' + field.name + '">' + options + '</select>';
+      }
+      const attrs = [
+        'class="' + base + '"',
+        'data-field="' + field.name + '"',
+        'type="' + field.type + '"',
+        'value="' + escapeAttr(value) + '"'
+      ];
+      if (field.placeholder) attrs.push('placeholder="' + escapeAttr(field.placeholder) + '"');
+      if (field.min) attrs.push('min="' + field.min + '"');
+      if (field.max) attrs.push('max="' + field.max + '"');
+      if (field.type === 'date') attrs.push('min="' + todayIso() + '"');
+      if (field.type === 'text') attrs.push('autocomplete="off"');
+      if (field.destination) {
+        attrs.push('data-destination-input');
+        attrs.push('aria-autocomplete="list"');
+        attrs.push('aria-controls="destination-suggestions"');
+        attrs.push('aria-expanded="false"');
+        attrs.push('role="combobox"');
+      }
+      return '<input ' + attrs.join(' ') + '/>';
+    }
+
+    function fieldTileStart(field) {
+      return '<div class="flex min-h-[82px] flex-col justify-center rounded-2xl bg-[#eef7ef] px-4 py-3 transition-colors focus-within:ring-2 focus-within:ring-secondary/30">' +
+          '<span class="flex items-center gap-1.5 font-label-sm text-label-sm uppercase tracking-[0.07em] text-on-surface-variant">' +
+            '<span class="material-symbols-outlined text-[16px] text-secondary">' + field.icon + '</span>' +
+            '<span>' + field.label + '</span>' +
+          '</span>';
+    }
+
+    function guestsRoomsMarkup(field, values) {
+      return fieldTileStart(field) +
+          '<div class="mt-1 flex items-center gap-1.5 font-headline-sm text-headline-sm font-semibold text-on-surface">' +
+            '<input aria-label="Guests" class="w-8 bg-transparent text-center outline-none" data-field="guests" max="20" min="1" type="number" value="' + escapeAttr(values.guests || '2') + '"/>' +
+            '<span class="font-body-sm text-body-sm font-normal text-on-surface-variant">guests</span>' +
+            '<span class="text-outline">·</span>' +
+            '<input aria-label="Rooms" class="w-8 bg-transparent text-center outline-none" data-field="rooms" max="20" min="1" type="number" value="' + escapeAttr(values.rooms || '1') + '"/>' +
+            '<span class="font-body-sm text-body-sm font-normal text-on-surface-variant">rooms</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function travelDatesMarkup(field, values) {
+      return fieldTileStart(field) +
+          '<div class="mt-1 grid grid-cols-2 gap-1.5">' +
+            '<input aria-label="Travel start date" class="min-w-0 w-full bg-transparent font-body-sm text-body-sm font-semibold text-on-surface outline-none" data-field="check_in" min="' + todayIso() + '" type="date" value="' + escapeAttr(values.check_in || '') + '"/>' +
+            '<input aria-label="Travel end date" class="min-w-0 w-full bg-transparent font-body-sm text-body-sm font-semibold text-on-surface outline-none" data-field="check_out" min="' + todayIso() + '" type="date" value="' + escapeAttr(values.check_out || '') + '"/>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function fieldMarkup(field, values) {
+      if (field.type === 'guests_rooms') return guestsRoomsMarkup(field, values);
+      if (field.type === 'travel_dates') return travelDatesMarkup(field, values);
+      const value = field.destination ? destinationState.value : values[field.name];
+      return fieldTileStart(field) +
+          fieldControl(field, value) +
+        '</div>';
+    }
+
+    function legsMarkup(legs) {
+      const rows = legs.map((leg, index) => legRowMarkup(leg, index)).join('');
+      return '<div class="col-span-full rounded-2xl bg-[#eef7ef] p-3 sm:p-4" data-legs-block>' +
+          '<div class="flex items-center justify-between gap-3">' +
+            '<span class="flex items-center gap-1.5 font-label-sm text-label-sm uppercase tracking-[0.07em] text-on-surface-variant">' +
+              '<span class="material-symbols-outlined text-[16px] text-secondary">alt_route</span>' +
+              '<span>Multi-city route</span>' +
+            '</span>' +
+            '<button class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 font-label-sm text-label-sm font-semibold text-primary shadow-sm transition-colors hover:bg-secondary-container" data-add-leg type="button">' +
+              '<span class="material-symbols-outlined text-sm">add</span><span>Add city</span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="mt-3 space-y-2" data-leg-list>' + rows + '</div>' +
+        '</div>';
+    }
+
+    function legRowMarkup(leg, index) {
+      return '<div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-center" data-leg-row>' +
+          '<label class="flex items-center gap-2 rounded-xl bg-white px-3 py-2">' +
+            '<span class="font-label-sm text-label-sm font-bold text-secondary">' + (index + 1) + '</span>' +
+            '<input autocomplete="off" class="min-w-0 flex-1 bg-transparent font-body-md text-body-md text-on-surface outline-none placeholder:text-on-surface-variant/50" data-leg-city placeholder="City (e.g. Tokyo)" type="text" value="' + escapeAttr(leg.city) + '"/>' +
+          '</label>' +
+          '<input aria-label="Travel date for city ' + (index + 1) + '" class="rounded-xl bg-white px-3 py-2 font-body-md text-body-md text-on-surface outline-none" data-leg-date min="' + todayIso() + '" type="date" value="' + escapeAttr(leg.date) + '"/>' +
+          '<button aria-label="Remove city ' + (index + 1) + '" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-white hover:text-error" data-remove-leg type="button">' +
+            '<span class="material-symbols-outlined text-lg">close</span>' +
+          '</button>' +
+        '</div>';
+    }
+
+    function defaultLegs() {
+      return [{ city: '', date: '' }, { city: '', date: '' }];
+    }
+
+    function valuesFor(category) {
+      if (memory[category]) return memory[category];
+      const values = {};
+      (CATEGORY_FIELDS[category] || []).forEach((field) => {
+        values[field.name] = field.value || '';
+        if (field.defaults) {
+          Object.keys(field.defaults).forEach((key) => { values[key] = field.defaults[key]; });
+        }
+      });
+      if (category === 'multi_city') values.legs = defaultLegs();
+      return values;
+    }
+
+    function applyDateMins() {
+      const pairs = [['check_in', 'check_out'], ['pickup_date', 'return_date'], ['departure', 'return']];
+      pairs.forEach((pair) => {
+        const start = fieldsEl.querySelector('[data-field="' + pair[0] + '"]');
+        const end = fieldsEl.querySelector('[data-field="' + pair[1] + '"]');
+        if (!start || !end) return;
+        end.min = start.value || todayIso();
+        if (start.value && end.value && end.value <= start.value) end.value = '';
+      });
+    }
+
+    function updateTabs() {
+      tabButtons.forEach((btn) => {
+        const selected = btn.dataset.category === activeCategory;
+        btn.classList.toggle('bg-primary-container', selected);
+        btn.classList.toggle('text-on-primary', selected);
+        btn.classList.toggle('font-bold', selected);
+        btn.classList.toggle('active-tab', selected);
+        btn.classList.toggle('bg-transparent', !selected);
+        btn.classList.toggle('text-on-surface-variant', !selected);
+        btn.classList.toggle('hover:bg-surface-container-low', !selected);
+        btn.classList.toggle('hover:text-on-surface', !selected);
+        btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+    }
+
+    function renderFields() {
+      const columns = {
+        stay: 'xl:grid-cols-4',
+        flight: 'xl:grid-cols-5',
+        adventure: 'xl:grid-cols-3',
+        car_rental: 'xl:grid-cols-4',
+        multi_city: 'xl:grid-cols-1',
+        train: 'xl:grid-cols-4',
+        bus: 'xl:grid-cols-4'
+      };
+      const values = valuesFor(activeCategory);
+      fieldsEl.className = 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 ' + (columns[activeCategory] || 'xl:grid-cols-4');
+      if (activeCategory === 'multi_city') {
+        fieldsEl.innerHTML = legsMarkup(values.legs && values.legs.length ? values.legs : defaultLegs());
+      } else {
+        fieldsEl.innerHTML = (CATEGORY_FIELDS[activeCategory] || []).map((field) => {
+          return fieldMarkup(field, values);
+        }).join('');
+      }
+      applyDateMins();
+      syncAddLegState();
+      syncDestinationInputs();
+      rendered = true;
+    }
+
+    function collectValues() {
+      const values = {};
+      fieldsEl.querySelectorAll('[data-field]').forEach((el) => {
+        values[el.dataset.field] = el.value;
+      });
+      if (activeCategory === 'multi_city') {
+        values.legs = Array.prototype.slice.call(fieldsEl.querySelectorAll('[data-leg-row]')).map((row) => ({
+          city: (row.querySelector('[data-leg-city]') || {}).value || '',
+          date: (row.querySelector('[data-leg-date]') || {}).value || ''
+        }));
+      }
+      return values;
+    }
+
+    function selectCategory(category) {
+      if (!CATEGORY_FIELDS[category]) category = 'stay';
+      if (rendered) memory[activeCategory] = collectValues();
+      activeCategory = category;
+      if (hiddenCategory) hiddenCategory.value = activeCategory;
+      updateTabs();
+      renderFields();
+      closeSuggestions();
+    }
+
+    function syncAddLegState() {
+      const addBtn = fieldsEl.querySelector('[data-add-leg]');
+      const rows = fieldsEl.querySelectorAll('[data-leg-row]');
+      if (!addBtn) return;
+      addBtn.disabled = rows.length >= 5;
+      addBtn.classList.toggle('opacity-50', rows.length >= 5);
+      addBtn.classList.toggle('cursor-not-allowed', rows.length >= 5);
+    }
+
+    function primaryInput() {
+      return heroInput;
+    }
+
+    function submitSearch() {
+      if (rendered) memory[activeCategory] = collectValues();
+      const params = new URLSearchParams();
+      params.set('category', activeCategory);
+      const values = memory[activeCategory] || collectValues();
+
+      if (activeCategory === 'multi_city') {
+        const legs = (values.legs || []).filter((leg) => leg.city || leg.date);
+        legs.forEach((leg) => {
+          if (leg.city) params.append('leg_destination', leg.city);
+          if (leg.date) params.append('leg_date', leg.date);
+        });
+        const firstCity = legs.filter((leg) => leg.city)[0];
+        if (firstCity) params.set('destination', firstCity.city);
+      } else {
+        Object.keys(values).forEach((name) => {
+          if (name === 'destination') return;
+          const value = String(values[name] || '').trim();
+          if (value) params.set(name, value);
+        });
+        if (supportsDestinationSearch(activeCategory)) {
+          params.delete('destination');
+          const destination = currentDestination();
+          if (destination) params.set('destination', destination);
+        }
+        if (activeCategory === 'stay') {
+          if (!params.get('rooms')) params.set('rooms', '1');
+          if (!params.get('guests')) params.set('guests', '2');
+        }
+        if (activeCategory === 'adventure' && !params.get('guests')) params.set('guests', '2');
+        if ((activeCategory === 'flight' || activeCategory === 'train' || activeCategory === 'bus') && !params.get('passengers')) {
+          params.set('passengers', '2');
+        }
+      }
+
+      window.location.href = '/search-results/' + (params.toString() ? '?' + params.toString() : '');
+    }
+
+    /* ------------------------------------------------------------------
+       Event wiring
+       ------------------------------------------------------------------ */
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => selectCategory(btn.dataset.category || 'stay'));
+    });
+
+    fieldsEl.addEventListener('change', (event) => {
+      const target = event.target;
+      if (!target) return;
+      const isRangeStart = target.dataset.field === 'check_in' || target.dataset.field === 'pickup_date' || target.dataset.field === 'departure';
+      if (isRangeStart) applyDateMins();
+    });
+
+    fieldsEl.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!target) return;
+      if (target.closest('[data-add-leg]')) {
+        const rows = fieldsEl.querySelectorAll('[data-leg-row]');
+        if (rows.length >= 5) return;
+        const list = fieldsEl.querySelector('[data-leg-list]');
+        if (list) list.insertAdjacentHTML('beforeend', legRowMarkup({ city: '', date: '' }, rows.length));
+        syncAddLegState();
+      } else if (target.closest('[data-remove-leg]')) {
+        const rows = fieldsEl.querySelectorAll('[data-leg-row]');
+        if (rows.length <= 2) return;
+        const row = target.closest('[data-leg-row]');
+        if (row) row.remove();
+        fieldsEl.querySelectorAll('[data-leg-row]').forEach((item, index) => {
+          const badge = item.querySelector('.font-label-sm.text-secondary');
+          if (badge) badge.textContent = String(index + 1);
+        });
+        syncAddLegState();
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitSearch();
+    });
+
+    // Typing in either destination input updates the shared state and the other input.
+    form.addEventListener('input', (event) => {
+      const input = event.target && event.target.closest ? event.target.closest('[data-destination-input]') : null;
+      if (!input) return;
+      setDestination(input.value, '');
+      scheduleSuggestions(input, input.value);
+    });
+
+    form.addEventListener('focusin', (event) => {
+      const input = event.target && event.target.closest ? event.target.closest('[data-destination-input]') : null;
+      if (!input) return;
+      if (suppressNextDestinationFocus) {
+        suppressNextDestinationFocus = false;
+        return;
+      }
+      const term = input.value.trim();
+      if (term.length >= 2) requestSuggestions(term, input);
+    });
+
+    form.addEventListener('keydown', (event) => {
+      const input = event.target && event.target.closest ? event.target.closest('[data-destination-input]') : null;
+      if (!input || !suggestionItems.length) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        highlightSuggestion(activeSuggestion < 0 ? 0 : activeSuggestion + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        highlightSuggestion(activeSuggestion <= 0 ? suggestionItems.length - 1 : activeSuggestion - 1);
+      } else if (event.key === 'Enter') {
+        if (activeSuggestion >= 0) {
+          event.preventDefault();
+          applySuggestion(suggestionItems[activeSuggestion]);
+        }
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSuggestions();
+      }
+    });
+
+    if (suggestionsEl) {
+      suggestionsEl.addEventListener('mousedown', (event) => event.preventDefault());
+      suggestionsEl.addEventListener('click', (event) => {
+        const button = event.target && event.target.closest ? event.target.closest('[data-suggestion]') : null;
+        if (button) applySuggestion(button);
+      });
+    }
+
+    if (heroClear) {
+      heroClear.addEventListener('click', () => {
+        setDestination('', '');
+        closeSuggestions();
+        heroInput.focus({ preventScroll: true });
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!suggestionsEl) return;
+      if (suggestionsEl.contains(event.target)) return;
+      if (event.target && event.target.closest && event.target.closest('[data-destination-input]')) return;
+      closeSuggestions();
+    });
+
+    window.addEventListener('scroll', () => {
+      if (!suggestionsEl || suggestionsEl.classList.contains('hidden')) return;
+      positionSuggestions();
+    }, true);
+    window.addEventListener('resize', () => {
+      if (!suggestionsEl || suggestionsEl.classList.contains('hidden')) return;
+      positionSuggestions();
+    });
+
+    // Popular chips fill the destination input; they do not auto-submit.
+    document.querySelectorAll('[data-search-term]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const term = chip.dataset.searchTerm || '';
+        setDestination(term, term);
+        if (activeCategory === 'multi_city') {
+          const firstCity = fieldsEl.querySelector('[data-leg-city]');
+          if (firstCity) firstCity.value = term;
+        }
+        closeSuggestions();
+      });
+    });
+
+    function focusHeroSearch() {
+      heroInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => heroInput.focus({ preventScroll: true }), 350);
+    }
+
+    const headerSearch = document.getElementById('header-search-toggle');
+    if (headerSearch) headerSearch.addEventListener('click', focusHeroSearch);
+
+    const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
+    if (shortcutEl) shortcutEl.textContent = isMac ? '⌘ K' : 'Ctrl K';
+
+    document.addEventListener('keydown', (event) => {
+      const typing = event.target && (
+        event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA' ||
+        event.target.tagName === 'SELECT' || event.target.isContentEditable
+      );
+      const commandK = (event.metaKey || event.ctrlKey) && (event.key === 'k' || event.key === 'K');
+      const slash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !typing;
+      if (!commandK && !slash) return;
+      event.preventDefault();
+      focusHeroSearch();
+    });
+
+    // Default category: Stays & Lodges with 1 room and 2 guests.
+    selectCategory('stay');
+  });
+</script>
+
+<script>
+  /* ============================================================
+     FEATURED APPROVED LISTINGS — a six-card preview of the live
+     /api/properties/ feed. All real searches happen on
+     /search-results/ so this section never filters in place.
+     ============================================================ */
+  (function () {
+    var grid = document.getElementById('properties-grid');
+    var countEl = document.getElementById('properties-count');
+    var emptyEl = document.getElementById('properties-empty');
+    var errorEl = document.getElementById('properties-error');
+    var errorMsg = document.getElementById('properties-error-message');
+    var refreshBtn = document.getElementById('properties-refresh');
+    if (!grid || !countEl) return;
+
+    var PREVIEW_SIZE = 6;
+
+    var CATEGORY_ICONS = {
+      stay: 'cabin',
+      trek: 'hiking',
+      adventure: 'paragliding',
+      car_rental: 'electric_car',
+      multi_city: 'alt_route',
+      flight: 'flight'
+    };
+
+    var CATEGORY_LABELS = {
+      stay: 'Stay & Lodge',
+      trek: 'Guided Trek',
+      adventure: 'Adventure Tour',
+      car_rental: 'Car Rental',
+      multi_city: 'Multi-City Circuit',
+      flight: 'Flight'
+    };
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function money(value) {
+      var number = Number(value);
+      if (!isFinite(number)) return '';
+      return '$' + number.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function priceSuffix(category) {
+      if (category === 'stay') return ' / night';
+      if (category === 'car_rental') return ' / day';
+      if (category === 'adventure' || category === 'trek' || category === 'multi_city') return ' / person';
+      return '';
+    }
+
+    function cardImage(item) {
+      var image = item.image || (item.images && item.images[0]) || '';
+      var icon = CATEGORY_ICONS[item.category] || 'travel_explore';
+      if (image) {
+        return '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display=\'none\'"/>';
+      }
+      return '<div class="w-full h-full bg-surface-container-high flex flex-col items-center justify-center text-secondary">' +
+        '<span class="material-symbols-outlined text-4xl">' + icon + '</span>' +
+        '<span class="font-label-sm text-label-sm mt-1">' + escapeHtml(CATEGORY_LABELS[item.category] || 'Tripway listing') + '</span>' +
+        '</div>';
+    }
+
+    function renderCard(item) {
+      var amenities = (item.amenities || []).slice(0, 4).map(function (amenity) {
+        return '<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold">' + escapeHtml(amenity) + '</span>';
+      }).join('');
+      var rating = item.rating
+        ? '<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-bold"><span class="material-symbols-outlined text-sm text-amber-500">star</span>' + escapeHtml(item.rating) + '</span>'
+        : '';
+      var price = item.price ? money(item.price) + '<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">' + escapeHtml(priceSuffix(item.category)) + '</span>' : '';
+
+      return '<article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">' +
+          '<div class="h-44 relative overflow-hidden bg-surface-container-low">' +
+            cardImage(item) +
+            '<div class="absolute top-space-sm left-space-sm flex flex-wrap gap-1.5">' +
+              '<span class="px-space-sm py-0.5 rounded-full bg-primary/85 backdrop-blur-md text-on-primary font-label-sm text-[11px] font-semibold">' + escapeHtml(CATEGORY_LABELS[item.category] || 'Listing') + '</span>' +
+            '</div>' +
+            (rating ? '<div class="absolute bottom-space-sm left-space-sm bg-surface-container-lowest/90 backdrop-blur-md px-space-sm py-0.5 rounded-lg">' + rating + '</div>' : '') +
+          '</div>' +
+          '<div class="p-space-lg flex flex-col flex-1 justify-between gap-space-sm">' +
+            '<div>' +
+              '<h3 class="font-headline-sm text-headline-sm text-primary font-bold leading-tight">' + escapeHtml(item.name) + '</h3>' +
+              '<p class="font-body-sm text-body-sm text-on-surface-variant mt-1"><span class="material-symbols-outlined text-sm align-middle mr-1">location_on</span>' + escapeHtml(item.location || 'Location not provided') + '</p>' +
+              (item.description ? '<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs line-clamp-2">' + escapeHtml(item.description) + '</p>' : '') +
+              (amenities ? '<div class="flex flex-wrap gap-1.5 mt-space-sm">' + amenities + '</div>' : '') +
+              (item.vendor ? '<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm"><span class="material-symbols-outlined text-sm align-middle mr-1">storefront</span>' + escapeHtml(item.vendor) + '</p>' : '') +
+            '</div>' +
+            '<div class="pt-space-sm border-t border-surface-container flex items-center justify-between gap-2">' +
+              '<div class="font-headline-sm text-headline-sm text-primary font-extrabold">' + (price || 'Price on request') + '</div>' +
+              '<a class="inline-flex items-center gap-1 px-space-md py-space-sm bg-primary text-on-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary-container transition-colors" href="/property/' + encodeURIComponent(item.id) + '/">' +
+                'View details<span class="material-symbols-outlined text-sm">arrow_forward</span>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    function loadPreview() {
+      var requestSeq = (loadPreview.seq = (loadPreview.seq || 0) + 1);
+      countEl.textContent = 'Loading approved listings…';
+      errorEl.classList.add('hidden');
+
+      fetch('/api/properties/?limit=' + PREVIEW_SIZE + '&sort=popularity', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin'
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('Listing service returned ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (requestSeq !== loadPreview.seq) return;
+          var results = (data && data.results) || [];
+          var total = data && typeof data.count === 'number' ? data.count : results.length;
+          grid.innerHTML = results.map(renderCard).join('');
+          emptyEl.classList.toggle('hidden', results.length !== 0);
+          if (!results.length) {
+            countEl.textContent = 'No approved listings are published yet.';
+          } else {
+            countEl.textContent = 'Showing ' + results.length + ' of ' + total + ' approved, published ' + (total === 1 ? 'listing' : 'listings') + '.';
+          }
+        })
+        .catch(function (err) {
+          if (requestSeq !== loadPreview.seq) return;
+          grid.innerHTML = '';
+          emptyEl.classList.add('hidden');
+          errorEl.classList.remove('hidden');
+          if (errorMsg) errorMsg.textContent = err && err.message ? err.message : 'Please try again in a moment.';
+          countEl.textContent = 'Listings unavailable.';
+        });
+    }
+
+    if (refreshBtn) refreshBtn.addEventListener('click', loadPreview);
+    loadPreview();
+  })();
+</script>
+
+<script>
+  /* Reflect the signed-in traveller in the header instead of a hard-coded name. */
+  (function () {
+    var menu = document.getElementById('home-user-menu');
+    var nameEl = document.getElementById('home-username');
+    var avatarEl = document.getElementById('home-avatar');
+    if (!menu || !window.TripwayAuth) return;
+
+    var user = TripwayAuth.currentUser();
+
+    if (!TripwayAuth.isAuthenticated() || !user) {
+      menu.setAttribute('href', '/login/');
+      if (nameEl) nameEl.textContent = 'Sign in';
+      return;
+    }
+
+    var first = (user.first_name || '').trim();
+    var last = (user.last_name || '').trim();
+    var full = (first + ' ' + last).trim() || (user.email || '').split('@')[0] || 'Traveller';
+    var label = last ? first + ' ' + last.charAt(0) + '.' : full;
+    var initials = ((first.charAt(0) || '') + (last.charAt(0) || '')).toUpperCase() ||
+                   full.charAt(0).toUpperCase();
+
+    if (nameEl) nameEl.textContent = label;
+    if (avatarEl) avatarEl.textContent = initials || 'T';
+  })();
+</script>
+
+<script>
+  /* Legacy links such as /home/?q=stay or /home/?q=Goa are translated into
+     the dedicated results page. Results are never rendered inside the Home
+     Page, and a signed-in traveller/vendor identity is never re-used as a
+     destination keyword. */
+  (function () {
+    var CATEGORY_TOKENS = {
+      stay: 'stay', stays: 'stay', hotel: 'stay', hotels: 'stay', lodge: 'stay', lodges: 'stay',
+      flight: 'flight', flights: 'flight',
+      adventure: 'adventure', adventures: 'adventure', tour: 'adventure', tours: 'adventure',
+      trek: 'trek', treks: 'trek', hiking: 'trek',
+      rental: 'car_rental', rentals: 'car_rental', car: 'car_rental', cars: 'car_rental',
+      'car-rental': 'car_rental', car_rental: 'car_rental',
+      'multi-city': 'multi_city', multi_city: 'multi_city', circuit: 'multi_city', circuits: 'multi_city',
+      train: 'train', trains: 'train', bus: 'bus', buses: 'bus'
+    };
+
+    function identityTokens() {
+      var tokens = [];
+      try {
+        var raw = JSON.parse(localStorage.getItem('tripway_user') || '{}') || {};
+        ['username', 'email', 'business_name', 'vendor_username', 'first_name', 'last_name', 'full_name']
+          .forEach(function (key) {
+            var value = String(raw[key] || '').trim().toLowerCase();
+            if (!value) return;
+            tokens.push(value);
+            if (value.indexOf('@') > 0) tokens.push(value.split('@')[0]);
+            var parts = value.split(/\s+/).filter(Boolean);
+            if (parts.length > 1) tokens.push(parts.join(' '));
+          });
+      } catch (error) { /* ignore malformed storage */ }
+      return tokens;
+    }
+
+    function isUserIdentity(value) {
+      var needle = String(value || '').trim().toLowerCase();
+      if (!needle) return false;
+      return identityTokens().indexOf(needle) !== -1;
+    }
+
+    /* The login payload only stores the owner's name/email, not the vendor's
+       public business name (e.g. "lighting44"). Resolve it once so a stale
+       ?q=<business name> deep link can never re-enter the customer search. */
+    async function vendorBusinessName() {
+      var user;
+      try { user = JSON.parse(localStorage.getItem('tripway_user') || '{}') || {}; } catch (error) { return ''; }
+      if (String(user.role || '').toLowerCase() !== 'vendor') return '';
+      var token = '';
+      try { token = localStorage.getItem('access_token') || ''; } catch (error) { return ''; }
+      if (!token) return '';
+      try {
+        var res = await fetch('/api/vendor/me/', {
+          headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' },
+          credentials: 'same-origin'
+        });
+        if (!res.ok) return '';
+        var data = await res.json();
+        return String(data.business_name || '').trim().toLowerCase();
+      } catch (error) {
+        return '';
+      }
+    }
+
+    (async function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var q = (params.get('q') || '').trim();
+        var destination = (params.get('destination') || params.get('location') || '').trim();
+        var category = (params.get('category') || params.get('service_type') || '').trim();
+        if (!q && !destination && !category) return;
+
+        var vendorName = (q || destination) ? await vendorBusinessName() : '';
+        var term = q || destination;
+        if (term && (isUserIdentity(term) || (vendorName && term.toLowerCase() === vendorName))) {
+          term = '';
+        }
+
+        var resolvedCategory = category || CATEGORY_TOKENS[q.toLowerCase()] || '';
+        var next = new URLSearchParams();
+        if (term) next.set('destination', term);
+        if (resolvedCategory) next.set('category', resolvedCategory);
+        ['check_in', 'check_out', 'guests', 'sort', 'min_price', 'max_price', 'min_rating', 'property_type', 'amenity']
+          .forEach(function (key) {
+            params.getAll(key).filter(Boolean).forEach(function (value) { next.append(key, value); });
+          });
+
+        window.location.replace('/search-results/' + (next.toString() ? '?' + next.toString() : ''));
+      } catch (error) { /* ignore */ }
+    })();
+  })();
+</script>
+
+<script>
+  /* Book Stay / Reserve Trek -> dedicated booking page */
+  (function () {
+    document.querySelectorAll('.book-stay-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var params = new URLSearchParams();
+        params.set('type', button.getAttribute('data-book-type') || 'stay');
+        params.set('item', button.getAttribute('data-book-name') || '');
+        params.set('location', button.getAttribute('data-book-location') || '');
+        params.set('price', button.getAttribute('data-book-price') || '0');
+        var image = button.getAttribute('data-book-image');
+        if (image) params.set('image', image);
+        window.location.href = '/booking/?' + params.toString();
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

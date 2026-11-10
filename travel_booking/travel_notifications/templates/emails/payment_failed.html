@@ -1,0 +1,32 @@
+{% extends "emails/base_email.html" %}
+{% block title %}Payment failed — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Payment unsuccessful{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">Payment could not be completed</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, your payment for booking {{ booking_reference }} was not successful. No confirmation has been issued and your booking remains pending.</p>
+
+<div style="background:#fdecea;border-left:4px solid #b42318;padding:12px 14px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;color:#6b1a12;margin:0 0 16px 0;">
+  <strong>Booking ID:</strong> {{ booking_reference }}<br/>
+  <strong>Amount still due:</strong> {{ total_display }}<br/>
+  <strong>Payment status:</strong> {{ booking.payment_status }}
+</div>
+
+{% include "emails/_summary.html" %}
+
+<p style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#00261a;">What happens next?</p>
+<ol style="margin:0 0 16px 18px;padding:0;font-size:12px;line-height:1.8;color:#414944;">
+  <li>Your reservation is held while you retry payment.</li>
+  <li>Use the secure booking page to complete payment.</li>
+  <li>If your card was charged, contact us and we will investigate with the payment provider.</li>
+</ol>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+  <tr>
+    <td style="border:1px solid #c0c8c3;border-radius:6px;">
+      <a href="{{ verification_url }}" style="display:inline-block;padding:12px 20px;font-size:13px;font-weight:700;color:#00261a;text-decoration:none;">Retry payment</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">Need help? Email <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a> or call {{ support_phone }}.</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% load static %}
+{# Global Tripway notification system — include once in <head> of every page. #}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}?v=20261104">
+<link rel="stylesheet" href="{% static 'css/loading.css' %}?v=20261104">
+<script src="{% static 'js/notifications.js' %}?v=20261107"></script>
+<script src="{% static 'js/loading.js' %}?v=20261104"></script>
+{% if messages %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    {% for message in messages %}
+    showNotification("{{ message|escapejs }}", "{{ message.tags|default:'info'|escapejs }}");
+    {% endfor %}
+  });
+</script>
+{% endif %}

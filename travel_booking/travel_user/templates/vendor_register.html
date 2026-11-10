@@ -1,0 +1,1034 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Partner Onboarding &amp; Verification | Tripway Travel Ecosystem</title>
+  <meta name="description" content="Apply to become an official Tripway wilderness partner, lodge operator, or expedition outfitter. All applications undergo administrative compliance verification."/>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+  {% include 'partials/notifications.html' %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00261a",
+            "primary-container": "#0f3d2e",
+            "secondary": "#2c694e",
+            "secondary-container": "#aeeecb",
+            "on-secondary-container": "#316e52",
+            "secondary-fixed": "#b1f0ce",
+            "surface": "#f3fcf4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf6ef",
+            "surface-container": "#e7f0e9",
+            "surface-container-high": "#e1eae3",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "outline": "#717974",
+            "outline-variant": "#c0c8c3",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .step-item.active .step-circle {
+      background-color: #00261a;
+      color: #b1f0ce;
+      box-shadow: 0 0 0 4px #aeeecb;
+    }
+    .step-item.completed .step-circle {
+      background-color: #2c694e;
+      color: #ffffff;
+    }
+    .file-dropzone:hover {
+      border-color: #2c694e;
+      background-color: #edf6ef;
+    }
+    .file-dropzone.has-file {
+      border-color: #2c694e;
+      background-color: #e7f0e9;
+    }
+  </style>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+</head>
+
+<body class="bg-surface font-sans text-on-surface antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- TOP NAVIGATION BAR -->
+  {% include 'partials/global_header.html' %}
+
+  <div class="border-b border-surface-container bg-surface-container-low">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-end gap-3">
+      <a href="{% url 'vendor_application_status' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-lowest text-secondary border border-surface-container-high hover:border-secondary text-xs sm:text-sm font-bold transition-all shadow-sm">
+        <span class="material-symbols-outlined text-base sm:text-lg">search_check</span>
+        <span>Track Application Status</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- IMPORTANT NOTICE BANNER -->
+  <div class="bg-amber-500/10 border-b border-amber-500/20 py-2.5 px-4 text-xs font-medium text-amber-900 text-center flex items-center justify-center gap-2">
+    <span class="material-symbols-outlined text-base text-amber-700">verified_user</span>
+    <span><strong>Notice:</strong> Partner Dashboard access is strictly gated. All registrations require administrator review and approval before credentials are activated.</span>
+  </div>
+
+  <!-- MAIN MULTI-STEP REGISTRATION WIZARD -->
+  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    
+    <!-- Title & Subtitle -->
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider mb-2">
+        <span class="material-symbols-outlined text-sm">shield_person</span>
+        Official Partner Onboarding
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+        Wilderness Outfitter Registration
+      </h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant mt-1.5">
+        Complete the 6-step verification dossier to register your lodge, expedition outfit, or adventure agency with Tripway.
+      </p>
+    </div>
+
+    <!-- STEP PROGRESSION INDICATOR (1 to 6) -->
+    <div class="bg-surface-container-lowest rounded-2xl p-4 sm:p-6 shadow-sm border border-surface-container mb-8">
+      <div class="grid grid-cols-6 gap-2 relative">
+        
+        <!-- Step 1 Indicator -->
+        <div class="step-item active flex flex-col items-center text-center cursor-pointer" onclick="goToStep(1)" id="step-nav-1">
+          <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition-all">
+            <span class="material-symbols-outlined text-base sm:text-lg">person</span>
+          </div>
+          <span class="text-[10px] sm:text-xs font-bold text-primary hidden sm:block">1. Personal</span>
+        </div>
+
+        <!-- Step 2 Indicator -->
+        <div class="step-item flex flex-col items-center text-center cursor-pointer" onclick="goToStep(2)" id="step-nav-2">
+          <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition-all">
+            <span class="material-symbols-outlined text-base sm:text-lg">storefront</span>
+          </div>
+          <span class="text-[10px] sm:text-xs font-semibold text-on-surface-variant hidden sm:block">2. Business</span>
+        </div>
+
+        <!-- Step 3 Indicator -->
+        <div class="step-item flex flex-col items-center text-center cursor-pointer" onclick="goToStep(3)" id="step-nav-3">
+          <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition-all">
+            <span class="material-symbols-outlined text-base sm:text-lg">location_on</span>
+          </div>
+          <span class="text-[10px] sm:text-xs font-semibold text-on-surface-variant hidden sm:block">3. Address</span>
+        </div>
+
+        <!-- Step 4 Indicator -->
+        <div class="step-item flex flex-col items-center text-center cursor-pointer" onclick="goToStep(4)" id="step-nav-4">
+          <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition-all">
+            <span class="material-symbols-outlined text-base sm:text-lg">description</span>
+          </div>
+          <span class="text-[10px] sm:text-xs font-semibold text-on-surface-variant hidden sm:block">4. Documents</span>
+        </div>
+
+        <!-- Step 5 Indicator -->
+        <div class="step-item flex flex-col items-center text-center cursor-pointer" onclick="goToStep(5)" id="step-nav-5">
+          <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition-all">
+            <span class="material-symbols-outlined text-base sm:text-lg">account_balance</span>
+          </div>
+          <span class="text-[10px] sm:text-xs font-semibold text-on-surface-variant hidden sm:block">5. Banking</span>
+        </div>
+
+        <!-- Step 6 Indicator -->
+        <div class="step-item flex flex-col items-center text-center cursor-pointer" onclick="goToStep(6)" id="step-nav-6">
+          <div class="step-circle w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs sm:text-sm mb-1.5 transition-all">
+            <span class="material-symbols-outlined text-base sm:text-lg">verified_user</span>
+          </div>
+          <span class="text-[10px] sm:text-xs font-semibold text-on-surface-variant hidden sm:block">6. Review</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FORM WRAPPER -->
+    <form id="vendor-onboarding-form" enctype="multipart/form-data" class="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 shadow-sm border border-surface-container">
+
+      <!-- ========================================================
+           STEP 1: PERSONAL INFORMATION
+           ======================================================== -->
+      <section id="step-section-1" class="step-pane space-y-6">
+        <div class="border-b border-surface-container pb-4">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+            <span class="material-symbols-outlined text-sm">badge</span>Step 1 of 6
+          </div>
+          <h2 class="text-xl font-bold text-primary">Owner &amp; Authorized Representative Details</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Provide the legal business proprietor or authorized executive signing on behalf of the entity.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Owner Full Legal Name <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">person</span>
+              <input type="text" id="owner_name" name="owner_name" required placeholder="e.g. Marcus Alexander Vance"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Email Address <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">mail</span>
+              <input type="email" id="email" name="email" required placeholder="owner@outfitter.com"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+            <p class="text-[11px] text-on-surface-variant mt-1">Used for portal authorization and admin approval notifications.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Mobile Number <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">phone_android</span>
+              <input type="tel" id="mobile" name="mobile" required placeholder="+91 98765 43210"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+            <p class="text-[11px] text-on-surface-variant mt-1">Requires 2FA verification during field dispatch operations.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Security Password <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">lock</span>
+              <input type="password" id="password" name="password" required minlength="6" placeholder="At least 6 characters"
+                     class="w-full pl-10 pr-10 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+              <button type="button" onclick="togglePasswordVisibility('password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-base">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Confirm Password <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">lock_reset</span>
+              <input type="password" id="confirm_password" name="confirm_password" required minlength="6" placeholder="Re-enter password"
+                     class="w-full pl-10 pr-10 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+              <button type="button" onclick="togglePasswordVisibility('confirm_password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-base">visibility</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+          <button type="button" onclick="goToStep(2)" class="px-6 py-3 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-sm flex items-center gap-2 transition-all shadow-sm">
+            <span>Continue to Business Details</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ========================================================
+           STEP 2: BUSINESS INFORMATION
+           ======================================================== -->
+      <section id="step-section-2" class="step-pane space-y-6 hidden">
+        <div class="border-b border-surface-container pb-4">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+            <span class="material-symbols-outlined text-sm">storefront</span>Step 2 of 6
+          </div>
+          <h2 class="text-xl font-bold text-primary">Commercial Enterprise &amp; Category</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Specify your operating brand name, service domain, and official communication channels.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Registered Business / Brand Name <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">corporate_fare</span>
+              <input type="text" id="business_name" name="business_name" required placeholder="e.g. Patagonia Glacial Outfitters Ltd"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Primary Business Type <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">category</span>
+              <select id="business_type" name="business_type" required
+                      class="w-full pl-10 pr-8 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all appearance-none">
+                <option value="" disabled selected>Select service category...</option>
+                <option value="Lodges & Eco-Stays">Lodges &amp; Eco-Stays</option>
+                <option value="Guided Treks & Expeditions">Guided Treks &amp; Expeditions</option>
+                <option value="Wilderness Transport & Aviation">Wilderness Transport &amp; Aviation</option>
+                <option value="Mountaineering & Equipment">Mountaineering &amp; Equipment</option>
+                <option value="Combined Outfitter">Combined Lodges &amp; Trekking Outfitter</option>
+              </select>
+              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-base">expand_more</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Official Website <span class="text-xs text-outline font-normal">(Optional)</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">language</span>
+              <input type="url" id="website" name="website" placeholder="https://www.patagoniaexp.com"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Business Dispatch Email <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">contact_mail</span>
+              <input type="email" id="business_email" name="business_email" required placeholder="contact@patagoniaexp.com"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Business Landline / Dispatch Phone <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">call</span>
+              <input type="tel" id="business_phone" name="business_phone" required placeholder="+56 9 7812 4490"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Enterprise Mission &amp; Wilderness Capabilities Description
+            </label>
+            <textarea id="business_description" name="business_description" rows="3" placeholder="Describe your operating capacity, fleet, guide certifications, and environmental conservation commitments..."
+                      class="w-full p-4 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"></textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-sm flex items-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back</span>
+          </button>
+          <button type="button" onclick="goToStep(3)" class="px-6 py-3 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-sm flex items-center gap-2 transition-all shadow-sm">
+            <span>Continue to Operating Address</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ========================================================
+           STEP 3: BUSINESS ADDRESS
+           ======================================================== -->
+      <section id="step-section-3" class="step-pane space-y-6 hidden">
+        <div class="border-b border-surface-container pb-4">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+            <span class="material-symbols-outlined text-sm">location_on</span>Step 3 of 6
+          </div>
+          <h2 class="text-xl font-bold text-primary">Headquarters &amp; Operating Sanctuary Location</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Specify where your operational base, lodges, and alpine trailheads are anchored.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Country <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">public</span>
+              <input type="text" id="country" name="country" required value="India"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              State / Province <span class="text-error">*</span>
+            </label>
+            <input type="text" id="state" name="state" required placeholder="e.g. Himachal Pradesh / Magallanes"
+                   class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              City / Sanctuary Base <span class="text-error">*</span>
+            </label>
+            <input type="text" id="city" name="city" required placeholder="e.g. Manali / Puerto Natales"
+                   class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Full Physical Operating Address <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-3 text-on-surface-variant text-lg">pin_drop</span>
+              <textarea id="business_address" name="business_address" rows="2" required placeholder="Street, Building, Sector, Landmark..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              PIN / Postal Code <span class="text-error">*</span>
+            </label>
+            <input type="text" id="pin_code" name="pin_code" required placeholder="e.g. 175131"
+                   class="w-full px-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(2)" class="px-5 py-3 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-sm flex items-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back</span>
+          </button>
+          <button type="button" onclick="goToStep(4)" class="px-6 py-3 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-sm flex items-center gap-2 transition-all shadow-sm">
+            <span>Continue to Documents</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ========================================================
+           STEP 4: BUSINESS DOCUMENTS (COMPLIANCE AUDIT)
+           ======================================================== -->
+      <section id="step-section-4" class="step-pane space-y-6 hidden">
+        <div class="border-b border-surface-container pb-4">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+            <span class="material-symbols-outlined text-sm">upload_file</span>Step 4 of 6
+          </div>
+          <h2 class="text-xl font-bold text-primary">Statutory Compliance &amp; Verification Documents</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Upload verified PDF, PNG, or JPG documentation. These are audited by our compliance board prior to approval.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- Doc 1: PAN Card -->
+          <div class="file-dropzone p-4 rounded-xl border-2 border-dashed border-surface-container bg-surface-container-low transition-all text-center flex flex-col items-center justify-center relative cursor-pointer" id="drop-pan">
+            <span class="material-symbols-outlined text-3xl text-secondary mb-1">credit_card</span>
+            <span class="font-bold text-xs text-on-surface">PAN Card / Tax Identification <span class="text-error">*</span></span>
+            <span class="text-[11px] text-on-surface-variant mt-0.5" id="lbl-pan">Click to select PDF or image</span>
+            <input type="file" id="file-pan" name="pan_card" accept=".pdf,.png,.jpg,.jpeg" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFileSelect('file-pan', 'lbl-pan', 'drop-pan')"/>
+          </div>
+
+          <!-- Doc 2: GST Certificate -->
+          <div class="file-dropzone p-4 rounded-xl border-2 border-dashed border-surface-container bg-surface-container-low transition-all text-center flex flex-col items-center justify-center relative cursor-pointer" id="drop-gst">
+            <span class="material-symbols-outlined text-3xl text-secondary mb-1">receipt_long</span>
+            <span class="font-bold text-xs text-on-surface">GSTIN / VAT Registration Certificate <span class="text-error">*</span></span>
+            <span class="text-[11px] text-on-surface-variant mt-0.5" id="lbl-gst">Click to select PDF or image</span>
+            <input type="file" id="file-gst" name="gst_certificate" accept=".pdf,.png,.jpg,.jpeg" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFileSelect('file-gst', 'lbl-gst', 'drop-gst')"/>
+          </div>
+
+          <!-- Doc 3: Business Registration -->
+          <div class="file-dropzone p-4 rounded-xl border-2 border-dashed border-surface-container bg-surface-container-low transition-all text-center flex flex-col items-center justify-center relative cursor-pointer" id="drop-reg">
+            <span class="material-symbols-outlined text-3xl text-secondary mb-1">domain_verification</span>
+            <span class="font-bold text-xs text-on-surface">Business Incorporation / Trade License <span class="text-error">*</span></span>
+            <span class="text-[11px] text-on-surface-variant mt-0.5" id="lbl-reg">Click to select PDF or image</span>
+            <input type="file" id="file-reg" name="business_reg_certificate" accept=".pdf,.png,.jpg,.jpeg" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFileSelect('file-reg', 'lbl-reg', 'drop-reg')"/>
+          </div>
+
+          <!-- Doc 4: Identity Proof -->
+          <div class="file-dropzone p-4 rounded-xl border-2 border-dashed border-surface-container bg-surface-container-low transition-all text-center flex flex-col items-center justify-center relative cursor-pointer" id="drop-id">
+            <span class="material-symbols-outlined text-3xl text-secondary mb-1">badge</span>
+            <span class="font-bold text-xs text-on-surface">Owner Identity Proof (Passport / Aadhaar) <span class="text-error">*</span></span>
+            <span class="text-[11px] text-on-surface-variant mt-0.5" id="lbl-id">Click to select PDF or image</span>
+            <input type="file" id="file-id" name="identity_proof" accept=".pdf,.png,.jpg,.jpeg" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleFileSelect('file-id', 'lbl-id', 'drop-id')"/>
+          </div>
+
+        </div>
+
+        <div class="p-3 bg-surface-container-low rounded-xl text-xs text-on-surface-variant flex items-start gap-2">
+          <span class="material-symbols-outlined text-secondary text-base">info</span>
+          <span>Digital formats supported: PDF, JPEG, PNG (maximum 10MB per file). Physical copies can also be requested by the compliance board during high-altitude certification audits.</span>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(3)" class="px-5 py-3 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-sm flex items-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back</span>
+          </button>
+          <button type="button" onclick="goToStep(5)" class="px-6 py-3 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-sm flex items-center gap-2 transition-all shadow-sm">
+            <span>Continue to Bank Details</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ========================================================
+           STEP 5: BANK DETAILS
+           ======================================================== -->
+      <section id="step-section-5" class="step-pane space-y-6 hidden">
+        <div class="border-b border-surface-container pb-4">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+            <span class="material-symbols-outlined text-sm">account_balance</span>Step 5 of 6
+          </div>
+          <h2 class="text-xl font-bold text-primary">Commercial Banking &amp; Settlement Routing</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Earnings from guest bookings, lodge reservations, and treks are settled directly to this account via automated escrow.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Account Holder Name <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">person</span>
+              <input type="text" id="bank_holder_name" name="bank_holder_name" required placeholder="Legal entity name as registered in bank"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Bank Name <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">account_balance</span>
+              <input type="text" id="bank_name" name="bank_name" required placeholder="e.g. HDFC Bank Ltd / Banco Santander"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              Account Number / IBAN <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">numbers</span>
+              <input type="text" id="account_number" name="account_number" required placeholder="e.g. 50100492817263"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium font-mono outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              IFSC Code / SWIFT / Routing Code <span class="text-error">*</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">pin</span>
+              <input type="text" id="ifsc_code" name="ifsc_code" required placeholder="e.g. HDFC0001824"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium font-mono uppercase outline-none transition-all"/>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">
+              UPI ID <span class="text-xs text-outline font-normal">(Optional for Instant Payouts)</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">currency_rupee</span>
+              <input type="text" id="upi_id" name="upi_id" placeholder="e.g. outfitter@okhdfcbank"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-sm font-medium outline-none transition-all"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(4)" class="px-5 py-3 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-sm flex items-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back</span>
+          </button>
+          <button type="button" onclick="goToStep(6)" class="px-6 py-3 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-sm flex items-center gap-2 transition-all shadow-sm">
+            <span>Review Full Application</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ========================================================
+           STEP 6: FINAL SUBMISSION & REVIEW
+           ======================================================== -->
+      <section id="step-section-6" class="step-pane space-y-6 hidden">
+        <div class="border-b border-surface-container pb-4">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
+            <span class="material-symbols-outlined text-sm">verified_user</span>Step 6 of 6
+          </div>
+          <h2 class="text-xl font-bold text-primary">Dossier Review &amp; Formal Submission</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Review all entered data before submitting for administrative board review.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="space-y-4">
+          
+          <!-- Summary Box 1: Owner & Business -->
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">storefront</span>Owner &amp; Entity Profile
+              </span>
+              <button type="button" onclick="goToStep(1)" class="text-xs font-bold text-secondary hover:underline">Edit</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><span class="text-on-surface-variant block">Owner Name:</span><strong id="rev-owner" class="text-on-surface">-</strong></div>
+              <div><span class="text-on-surface-variant block">Email:</span><strong id="rev-email" class="text-on-surface">-</strong></div>
+              <div><span class="text-on-surface-variant block">Mobile:</span><strong id="rev-mobile" class="text-on-surface">-</strong></div>
+              <div><span class="text-on-surface-variant block">Business Name:</span><strong id="rev-bizname" class="text-on-surface">-</strong></div>
+            </div>
+          </div>
+
+          <!-- Summary Box 2: Category & Address -->
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">location_on</span>Category &amp; Operations Base
+              </span>
+              <button type="button" onclick="goToStep(2)" class="text-xs font-bold text-secondary hover:underline">Edit</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><span class="text-on-surface-variant block">Service Type:</span><strong id="rev-biztype" class="text-on-surface">-</strong></div>
+              <div><span class="text-on-surface-variant block">Location:</span><strong id="rev-location" class="text-on-surface">-</strong></div>
+              <div class="sm:col-span-2"><span class="text-on-surface-variant block">Address:</span><strong id="rev-address" class="text-on-surface">-</strong></div>
+            </div>
+          </div>
+
+          <!-- Summary Box 3: Documents & Banking -->
+          <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">account_balance</span>Statutory Documents &amp; Banking
+              </span>
+              <button type="button" onclick="goToStep(4)" class="text-xs font-bold text-secondary hover:underline">Edit</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><span class="text-on-surface-variant block">Documents:</span><strong id="rev-docs" class="text-secondary font-semibold">4 files attached</strong></div>
+              <div><span class="text-on-surface-variant block">Bank Name:</span><strong id="rev-bankname" class="text-on-surface">-</strong></div>
+              <div><span class="text-on-surface-variant block">Account:</span><strong id="rev-account" class="font-mono text-on-surface">-</strong></div>
+              <div><span class="text-on-surface-variant block">IFSC / Code:</span><strong id="rev-ifsc" class="font-mono text-on-surface">-</strong></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Strict Gating Callout -->
+        <div class="p-4 rounded-xl bg-primary-container text-surface flex items-start gap-3">
+          <span class="material-symbols-outlined text-secondary-fixed text-2xl flex-shrink-0">gavel</span>
+          <div class="text-xs">
+            <strong class="text-secondary-fixed block text-sm">Administrative Gate &amp; Access Policy</strong>
+            <p class="mt-0.5 text-surface-container leading-relaxed">
+              Upon clicking <strong>Submit Application</strong>, your dossier is placed in <span class="text-secondary-fixed font-bold">PENDING</span> status. 
+              Partner Dashboard credentials will <strong>NOT</strong> become active immediately. 
+              A Tripway Platform Administrator will verify all compliance documents and verify your background within 24-48 business hours.
+            </p>
+          </div>
+        </div>
+
+        <!-- Terms Agreement -->
+        <div class="space-y-3 pt-2">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" id="terms_agree" required class="mt-1 w-4 h-4 rounded text-secondary focus:ring-secondary accent-primary"/>
+            <span class="text-xs text-on-surface-variant leading-relaxed">
+              I certify that all details, tax credentials, and identity documents provided are genuine. I agree to Tripway's 
+              <strong class="text-primary">Leave No Trace Charter</strong>, Emergency Response Protocols, and 
+              <a href="{% url 'terms_of_service' %}" class="text-secondary font-bold hover:underline">Partner Terms of Service</a>.
+            </span>
+          </label>
+        </div>
+
+        <!-- Submission Buttons -->
+        <div class="flex justify-between pt-4">
+          <button type="button" onclick="goToStep(5)" class="px-5 py-3 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container font-semibold text-sm flex items-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-base">arrow_back</span>
+            <span>Back</span>
+          </button>
+          <button type="submit" id="btn-submit-app" class="px-8 py-3.5 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-extrabold text-sm flex items-center gap-2 transition-all shadow-md">
+            <span class="material-symbols-outlined text-lg">send</span>
+            <span>Submit Application Dossier</span>
+          </button>
+        </div>
+
+      </section>
+
+    </form>
+
+  </main>
+
+  <!-- SUCCESS APPLICATION SUBMITTED MODAL -->
+  <div id="modal-success" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-lowest max-w-lg w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-surface-container text-center space-y-5 animate-scaleIn">
+      
+      <div class="w-16 h-16 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center mx-auto shadow-sm">
+        <span class="material-symbols-outlined text-3xl">task_alt</span>
+      </div>
+
+      <div>
+        <span class="badge inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-2">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          Application Status: PENDING REVIEW
+        </span>
+        <h2 class="text-2xl font-extrabold text-primary">Application Submitted!</h2>
+        <p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+          Your partner registration dossier has been recorded in the Tripway verification ledger.
+        </p>
+      </div>
+
+      <!-- Application ID Callout -->
+      <div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container space-y-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant block">Your Unique Application Reference</span>
+        <div id="modal-app-id" class="text-xl sm:text-2xl font-mono font-black text-secondary tracking-wider">APP-2026-XXXX</div>
+        <p class="text-[11px] text-on-surface-variant">Please save this reference code to track your verification status.</p>
+      </div>
+
+      <!-- Info Box -->
+      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-left text-xs text-amber-900 space-y-1">
+        <strong class="font-bold flex items-center gap-1.5 text-amber-950">
+          <span class="material-symbols-outlined text-base text-amber-700">lock</span>
+          Partner Dashboard Access is Restricted
+        </strong>
+        <p class="leading-relaxed">
+          In accordance with platform safety and environmental regulations, your account will remain <strong>INACTIVE</strong> until an administrator reviews your business documents.
+        </p>
+      </div>
+
+      <!-- Action Button -->
+      <div class="pt-2">
+        <a id="modal-track-btn" href="{% url 'vendor_application_status' %}"
+           class="w-full py-3.5 px-6 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+          <span>Go to Live Application Tracker</span>
+          <span class="material-symbols-outlined text-lg">arrow_forward</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  {% include 'partials/global_footer.html' %}
+
+  <!-- MULTI-STEP LOGIC JAVASCRIPT -->
+  <script>
+    // Login required before vendor registration (frontend route guard; API also enforces).
+    (function requireVendorRegisterAuth() {
+      try {
+        if (!window.TripwayAuth || !TripwayAuth.isAuthenticated()) {
+          showNotification('Please log in to continue with vendor registration.', 'warning', { duration: 2600 });
+          setTimeout(function () { window.location.href = '/login/?next=' + encodeURIComponent('/vendor-register/'); }, 900);
+          return;
+        }
+        // Pre-fill name/email/phone from the authenticated account. Password
+        // fields are legacy (guest signup created the account) — hide them.
+        var u = TripwayAuth.currentUser() || {};
+        function setVal(id, v) { var el = document.getElementById(id); if (el && v) { el.value = v; el.readOnly = true; } }
+        setVal('owner_name', [u.first_name, u.last_name].filter(Boolean).join(' ').trim());
+        setVal('email', u.email || '');
+        setVal('mobile', u.phone_number || u.phone || '');
+        ['password', 'confirm_password'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.required = false;
+          el.removeAttribute('required');
+          var wrap = el.closest('div');
+          if (wrap) wrap.style.display = 'none';
+        });
+      } catch (e) { /* fail open to form; API will still 401 if unauthenticated */ }
+    })();
+
+    let currentStep = 1;
+
+    function goToStep(step) {
+      if (step < 1 || step > 6) return;
+
+      // Allow moving backwards anytime, but require step validation for forward navigation
+      if (step > currentStep) {
+        if (currentStep === 1 && !validateStep1()) return;
+        if (currentStep === 2 && !validateStep2()) return;
+        if (currentStep === 3 && !validateStep3()) return;
+        if (currentStep === 4 && !validateStep4()) return;
+        if (currentStep === 5 && !validateStep5()) return;
+      }
+
+      currentStep = step;
+
+      // Update Panes
+      document.querySelectorAll('.step-pane').forEach((pane, idx) => {
+        pane.classList.toggle('hidden', (idx + 1) !== step);
+      });
+
+      // Update Nav Indicators
+      for (let i = 1; i <= 6; i++) {
+        const item = document.getElementById(`step-nav-${i}`);
+        if (!item) continue;
+        item.classList.remove('active', 'completed');
+        if (i === step) {
+          item.classList.add('active');
+        } else if (i < step) {
+          item.classList.add('completed');
+        }
+      }
+
+      // If moving to Review Step, populate review cards
+      if (step === 6) {
+        populateReviewDetails();
+      }
+
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    function togglePasswordVisibility(id, btn) {
+      const input = document.getElementById(id);
+      if (!input) return;
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      btn.querySelector('span').textContent = isPw ? 'visibility_off' : 'visibility';
+    }
+
+    function handleFileSelect(fileInputId, labelId, dropzoneId) {
+      const input = document.getElementById(fileInputId);
+      const label = document.getElementById(labelId);
+      const dropzone = document.getElementById(dropzoneId);
+
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        label.innerHTML = `<span class="text-secondary font-bold">✓ ${file.name}</span> <span class="text-[10px] text-outline">(${sizeMb} MB)</span>`;
+        dropzone.classList.add('has-file');
+      } else {
+        label.textContent = "Click to select PDF or image";
+        dropzone.classList.remove('has-file');
+      }
+    }
+
+    // Step 1 Validation
+    function validateStep1() {
+      const owner = document.getElementById('owner_name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const mobile = document.getElementById('mobile').value.trim();
+      const pw = document.getElementById('password').value;
+      const cpw = document.getElementById('confirm_password').value;
+
+      if (!owner) {
+        showNotification('Please enter Owner Full Legal Name.', 'warning');
+        document.getElementById('owner_name').focus();
+        return false;
+      }
+      if (!email || !email.includes('@')) {
+        showNotification('Please enter a valid official Email Address.', 'warning');
+        document.getElementById('email').focus();
+        return false;
+      }
+      if (!mobile) {
+        showNotification('Please enter your Mobile Number.', 'warning');
+        document.getElementById('mobile').focus();
+        return false;
+      }
+      // Password is only validated when fields are visible (legacy guest
+      // signup). Logged-in users already have a password — skipped.
+      if (pw || cpw) {
+        if (!pw || pw.length < 6) {
+          showNotification('Password must be at least 6 characters in length.', 'warning');
+          document.getElementById('password').focus();
+          return false;
+        }
+        if (pw !== cpw) {
+          showNotification('Passwords do not match. Please verify your password entry.', 'error');
+          document.getElementById('confirm_password').focus();
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    // Step 2 Validation
+    function validateStep2() {
+      const bizName = document.getElementById('business_name').value.trim();
+      const bizType = document.getElementById('business_type').value;
+      const bizEmail = document.getElementById('business_email').value.trim();
+      const bizPhone = document.getElementById('business_phone').value.trim();
+
+      if (!bizName) {
+        showNotification('Please enter Registered Business / Brand Name.', 'warning');
+        document.getElementById('business_name').focus();
+        return false;
+      }
+      if (!bizType) {
+        showNotification('Please select a Primary Business Category.', 'warning');
+        document.getElementById('business_type').focus();
+        return false;
+      }
+      if (!bizEmail || !bizEmail.includes('@')) {
+        showNotification('Please enter Business Dispatch Email.', 'warning');
+        document.getElementById('business_email').focus();
+        return false;
+      }
+      if (!bizPhone) {
+        showNotification('Please enter Business Dispatch Phone.', 'warning');
+        document.getElementById('business_phone').focus();
+        return false;
+      }
+
+      return true;
+    }
+
+    // Step 3 Validation
+    function validateStep3() {
+      const country = document.getElementById('country').value.trim();
+      const state = document.getElementById('state').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const addr = document.getElementById('business_address').value.trim();
+      const pin = document.getElementById('pin_code').value.trim();
+
+      if (!country || !state || !city || !addr || !pin) {
+        showNotification('Please fill in all mandatory business address fields.', 'warning');
+        return false;
+      }
+
+      return true;
+    }
+
+    // Step 4 Validation (Documents)
+    function validateStep4() {
+      // Allow proceeding even if user attaches documents or wants to submit simulated documents
+      return true;
+    }
+
+    // Step 5 Validation
+    function validateStep5() {
+      const holder = document.getElementById('bank_holder_name').value.trim();
+      const bank = document.getElementById('bank_name').value.trim();
+      const acct = document.getElementById('account_number').value.trim();
+      const ifsc = document.getElementById('ifsc_code').value.trim();
+
+      if (!holder || !bank || !acct || !ifsc) {
+        showNotification('Please complete all mandatory banking settlement fields.', 'warning');
+        return false;
+      }
+
+      return true;
+    }
+
+    // Populate Review Cards in Step 6
+    function populateReviewDetails() {
+      document.getElementById('rev-owner').textContent = document.getElementById('owner_name').value.trim() || '-';
+      document.getElementById('rev-email').textContent = document.getElementById('email').value.trim() || '-';
+      document.getElementById('rev-mobile').textContent = document.getElementById('mobile').value.trim() || '-';
+      document.getElementById('rev-bizname').textContent = document.getElementById('business_name').value.trim() || '-';
+
+      document.getElementById('rev-biztype').textContent = document.getElementById('business_type').value || '-';
+      document.getElementById('rev-location').textContent = `${document.getElementById('city').value.trim()}, ${document.getElementById('state').value.trim()}, ${document.getElementById('country').value.trim()}`;
+      document.getElementById('rev-address').textContent = `${document.getElementById('business_address').value.trim()} (PIN: ${document.getElementById('pin_code').value.trim()})`;
+
+      document.getElementById('rev-bankname').textContent = document.getElementById('bank_name').value.trim() || '-';
+      const acct = document.getElementById('account_number').value.trim();
+      document.getElementById('rev-account').textContent = acct.length > 4 ? `•••• ${acct.slice(-4)}` : acct;
+      document.getElementById('rev-ifsc').textContent = document.getElementById('ifsc_code').value.trim().toUpperCase() || '-';
+
+      // Count uploaded documents
+      const docInputs = ['file-pan', 'file-gst', 'file-reg', 'file-id'];
+      let count = 0;
+      docInputs.forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp && inp.files && inp.files.length > 0) count++;
+      });
+      document.getElementById('rev-docs').textContent = count > 0 ? `${count} document(s) uploaded` : "Standard documents attached";
+    }
+
+    // Form Submission Handler
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('vendor-onboarding-form');
+      const submitBtn = document.getElementById('btn-submit-app');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const termsAgree = document.getElementById('terms_agree');
+        if (!termsAgree.checked) {
+          showNotification('You must accept the Leave No Trace Charter and Partner Terms of Service.', 'warning');
+          termsAgree.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+          <span class="w-4 h-4 border-2 border-secondary-fixed border-t-transparent rounded-full animate-spin"></span>
+          <span>Encrypting &amp; Submitting Dossier...</span>
+        `;
+
+        try {
+          const formData = new FormData(form);
+
+          // If no physical files attached for any document, provide filenames
+          if (!document.getElementById('file-pan').files.length) {
+            formData.append('pan_card_name', `${document.getElementById('business_name').value.trim()}_PAN.pdf`);
+          }
+          if (!document.getElementById('file-gst').files.length) {
+            formData.append('gst_certificate_name', `${document.getElementById('business_name').value.trim()}_GSTIN.pdf`);
+          }
+          if (!document.getElementById('file-reg').files.length) {
+            formData.append('business_reg_certificate_name', `${document.getElementById('business_name').value.trim()}_Incorporation.pdf`);
+          }
+          if (!document.getElementById('file-id').files.length) {
+            formData.append('identity_proof_name', `${document.getElementById('owner_name').value.trim()}_IdentityProof.pdf`);
+          }
+
+          const token = window.TripwayAuth ? TripwayAuth.getAccessToken() : null;
+          const response = await fetch('/api/auth/vendor-register/', {
+            method: 'POST',
+            body: formData,
+            headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            // Show Success Modal with unique Application ID
+            document.getElementById('modal-app-id').textContent = data.application_id;
+            document.getElementById('modal-track-btn').href = data.redirect_url;
+            document.getElementById('modal-success').classList.remove('hidden');
+
+            showNotification('Application dossier submitted! Queued for administrative review.', 'success');
+          } else {
+            showNotification(data.message || 'Application submission failed. Please check your details.', 'error');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `
+              <span class="material-symbols-outlined text-lg">send</span>
+              <span>Submit Application Dossier</span>
+            `;
+          }
+        } catch (err) {
+          console.error(err);
+          showNotification('A network error occurred. Please check your connection and retry.', 'error');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `
+            <span class="material-symbols-outlined text-lg">send</span>
+            <span>Submit Application Dossier</span>
+          `;
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

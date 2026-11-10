@@ -1,0 +1,315 @@
+/* ============================================================
+   Tripway Global Design System
+   Premium travel SaaS — Dark Forest Green / Light Mint / White
+   ============================================================ */
+:root {
+  --tw-primary: #00261a;
+  --tw-primary-soft: #0f3d2e;
+  --tw-accent: #2c694e;
+  --tw-mint: #aeeecb;
+  --tw-mint-light: #edf6ef;
+  --tw-surface: #f3fcf4;
+  --tw-ink: #151d19;
+  --tw-muted: #414944;
+  --tw-line: #c0c8c3;
+  --tw-white: #ffffff;
+  --tw-radius: 14px;
+  --tw-shadow-sm: 0 1px 2px rgba(15, 61, 46, 0.06), 0 4px 16px rgba(15, 61, 46, 0.05);
+  --tw-shadow-md: 0 8px 32px rgba(15, 61, 46, 0.10);
+  --global-header-height: 64px;
+}
+
+/* ---------- Material Symbols (icon font) ----------
+   Must be explicit so icons render as glyphs, not ligature text.
+   Page stylesheets must not override font-family/font-size here. */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* ---------- Global Header ---------- */
+.tw-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--tw-line);
+  box-shadow: 0 1px 8px rgba(15, 61, 46, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.tw-header__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+  min-height: var(--global-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tw-header__logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: opacity 0.15s ease;
+}
+.tw-header__logo:hover { opacity: 0.85; }
+.tw-header__logo img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.tw-header__portal {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--tw-mint-light);
+  border: 1px solid var(--tw-line);
+  color: var(--tw-primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tw-header__role {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tw-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tw-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.tw-header__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tw-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tw-header__link:hover {
+  background: var(--tw-mint-light);
+  color: var(--tw-primary);
+}
+.tw-header__link--active {
+  background: var(--tw-mint-light);
+  color: var(--tw-primary);
+}
+
+.tw-header__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.tw-header__cta--primary { background: var(--tw-primary); color: #fff; }
+.tw-header__cta--primary:hover { background: var(--tw-primary-soft); }
+.tw-header__cta--primary:active { transform: translateY(1px); }
+.tw-header__cta--ghost { background: var(--tw-mint-light); color: var(--tw-primary); }
+.tw-header__cta--ghost:hover { background: #dbe9df; }
+
+.tw-header__search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--tw-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tw-header__search-btn:hover { background: var(--tw-mint-light); color: var(--tw-primary); }
+
+/* Header icons: fixed box, no layout shift when font swaps in. */
+.tw-header__search-btn .material-symbols-outlined,
+.tw-header__menu-btn .material-symbols-outlined,
+.tw-header__cta .material-symbols-outlined {
+  flex: none;
+  line-height: 1;
+}
+.tw-header__cta .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.tw-header__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0f3d2e 0%, #2c694e 55%, #4bb082 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  overflow: hidden;
+  flex: none;
+  position: relative;
+}
+
+.tw-header__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+  display: block;
+}
+
+/* Mobile menu */
+.tw-header__menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--tw-line);
+  background: #fff;
+  color: var(--tw-primary);
+  cursor: pointer;
+}
+
+.tw-header__mobile {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(192, 200, 195, 0.5);
+  background: #fff;
+}
+.tw-header__mobile.open { display: flex; }
+.tw-header__mobile .tw-header__link {
+  padding: 11px 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  .tw-header__nav--desktop { display: none; }
+  .tw-header__menu-btn { display: inline-flex; }
+}
+
+@media (max-width: 640px) {
+  .tw-header__inner { padding: 0 14px; }
+  .tw-header__logo img { height: 36px; }
+}
+
+/* ---------- Global Footer ---------- */
+.tw-footer {
+  background: var(--tw-mint-light);
+  border-top: 1px solid var(--tw-line);
+  color: var(--tw-muted);
+  margin-top: auto;
+}
+
+.tw-footer__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tw-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--tw-primary);
+}
+.tw-footer__brand img { height: 30px; width: auto; }
+
+.tw-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+}
+
+.tw-footer__link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tw-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.tw-footer__link:hover { color: var(--tw-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+.tw-footer__copy {
+  font-size: 12.5px;
+  color: #5a6660;
+}
+
+@media (max-width: 640px) {
+  .tw-footer__inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .tw-footer__links { justify-content: center; }
+}
+
+/* ---------- Utility: card / button consistency for pages that include global.css ---------- */
+.tw-card {
+  background: var(--tw-white);
+  border: 1px solid rgba(192, 200, 195, 0.45);
+  border-radius: var(--tw-radius);
+  box-shadow: var(--tw-shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+.tw-card:hover { box-shadow: var(--tw-shadow-md); }
+
+img { max-width: 100%; }
+*, *::before, *::after { box-sizing: border-box; }

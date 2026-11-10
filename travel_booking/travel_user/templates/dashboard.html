@@ -1,0 +1,274 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Dashboard | Tripway</title>
+  <meta name="description" content="Your Tripway traveller dashboard — bookings, tickets and quick actions."/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  {% include 'partials/notifications.html' %}
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}"/>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#0f3d2e",
+            surface: "#f3fcf4",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "surface-container": "#e7f0e9",
+            "surface-container-low": "#edf6ef",
+            "on-secondary-container": "#2c694e",
+            "outline-variant": "#c0c8c3",
+          },
+          fontFamily: { body: ["Plus Jakarta Sans", "system-ui", "sans-serif"] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .stat-num { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+    .booking-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 16px 20px; border-top: 1px solid rgba(192,200,195,0.45); }
+    .booking-row:first-of-type { border-top: none; }
+    .booking-ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #414944; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.03em; }
+    .status-confirmed { background: #aeeecb; color: #0e5138; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-cancelled { background: #ffdad6; color: #93000a; }
+    .ticket-link { font-size: 12px; font-weight: 700; color: #0f3d2e; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .ticket-link:hover { text-decoration: underline; }
+    .empty-icon { font-size: 48px; color: #c0c8c3; }
+  </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased auth-pending">
+
+{% include 'partials/global_header.html' %}
+
+<main class="pt-20 pb-16">
+  <div class="max-w-[1120px] mx-auto px-6">
+
+    <div class="pt-10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold tracking-[0.14em] uppercase text-on-secondary-container mb-2">Traveller dashboard</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Welcome back, <span id="greeting-name">Traveller</span></h1>
+        <p class="text-sm sm:text-base text-on-surface-variant mt-2">Your upcoming trips, bookings and tickets at a glance.</p>
+      </div>
+      <a class="btn-primary" href="{% url 'home' %}">
+        <span class="material-symbols-outlined text-lg">add</span> Plan a new trip
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="card p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total bookings</p>
+        <p class="stat-num mt-2" id="stat-total">—</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Confirmed trips</p>
+        <p class="stat-num mt-2" id="stat-confirmed">—</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Pending payment</p>
+        <p class="stat-num mt-2" id="stat-pending">—</p>
+      </div>
+    </div>
+
+    <section class="card overflow-hidden">
+      <div class="px-6 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3">
+        <h2 class="font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-on-secondary-container">luggage</span>
+          My bookings
+        </h2>
+        <button id="refresh-bookings" class="btn-secondary text-xs" type="button">
+          <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+        </button>
+      </div>
+
+      <div id="bookings-loading" class="px-6 py-10 text-center text-sm text-on-surface-variant">Loading your bookings…</div>
+
+      <div id="bookings-empty" class="px-6 py-12 text-center" hidden>
+        <div class="empty-icon material-symbols-outlined">travel_explore</div>
+        <p class="font-bold mt-3">No bookings yet</p>
+        <p class="text-sm text-on-surface-variant mt-1">Explore stays, treks, flights, car rentals and multi-city trips.</p>
+        <a class="btn-primary mt-5" href="{% url 'home' %}">
+          <span class="material-symbols-outlined text-lg">explore</span> Explore trips
+        </a>
+      </div>
+
+      <div id="bookings-list"></div>
+    </section>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+      <a class="card p-5 flex items-center gap-4 hover:bg-surface-container-low transition" href="{% url 'home' %}">
+        <span class="badge">Explore</span>
+        <span class="text-sm font-semibold">Find your next trip</span>
+      </a>
+      <a class="card p-5 flex items-center gap-4 hover:bg-surface-container-low transition" href="{% url 'profile' %}">
+        <span class="badge">Profile</span>
+        <span class="text-sm font-semibold">Update traveller details</span>
+      </a>
+      <a class="card p-5 flex items-center gap-4 hover:bg-surface-container-low transition" href="{% url 'visa' %}">
+        <span class="badge">Visa</span>
+        <span class="text-sm font-semibold">Check entry requirements</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  if (!window.TripwayAuth || !TripwayAuth.requireAuth()) {
+    return;
+  }
+  document.body.classList.remove('auth-pending');
+
+  function renderUser(user) {
+    if (!user) return;
+    var displayName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || (user.email || '').split('@')[0] || 'Traveller';
+    var initials = [user.first_name, user.last_name].filter(Boolean).map(function (n) { return n.charAt(0); }).join('').toUpperCase() || 'T';
+    document.getElementById('greeting-name').textContent = displayName;
+    var hn = document.getElementById('header-name');
+    if (hn) hn.textContent = displayName;
+    if (window.TripwayAuth && TripwayAuth.renderHeaderUser) TripwayAuth.renderHeaderUser(user);
+    else {
+      var ha = document.getElementById('header-avatar');
+      if (ha) ha.textContent = initials;
+    }
+  }
+
+  var user = {};
+  try { user = TripwayAuth.currentUser() || {}; } catch (e) { user = {}; }
+  renderUser(user);
+
+  window.addEventListener('tripway:user-updated', function (event) {
+    var fresh = (event.detail && event.detail.user) || TripwayAuth.currentUser();
+    renderUser(fresh);
+  });
+  // Header already refreshed from DB on page load (syncAuth(true)).
+  // dashboard's syncProfile is throttled by the 30s cooldown in
+  // notifications.js, so this is a no-op within the same page load.
+  if (TripwayAuth.syncProfile) {
+    TripwayAuth.syncProfile({ force: false }).then(function (fresh) { if (fresh) renderUser(fresh); });
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function money(value) {
+    var n = Number(value || 0);
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function dateLabel(b) {
+    var start = b.travel_date || b.check_in || '—';
+    var end = b.return_date || b.check_out;
+    if (end) return start + ' → ' + end;
+    return start;
+  }
+
+  function statusClass(b) {
+    if (b.status === 'cancelled') return 'status-cancelled';
+    if (b.status === 'confirmed') return 'status-confirmed';
+    return 'status-pending';
+  }
+
+  function statusLabel(b) {
+    if (b.status === 'cancelled') return 'Cancelled';
+    if (b.status === 'confirmed') return 'Confirmed · ' + (b.payment_status || '');
+    return 'Pending · ' + (b.payment_status || 'PENDING');
+  }
+
+  function renderBookings(bookings) {
+    var list = document.getElementById('bookings-list');
+    var loading = document.getElementById('bookings-loading');
+    var empty = document.getElementById('bookings-empty');
+    loading.hidden = true;
+
+    if (!bookings || !bookings.length) {
+      empty.hidden = false;
+      list.innerHTML = '';
+      document.getElementById('stat-total').textContent = '0';
+      document.getElementById('stat-confirmed').textContent = '0';
+      document.getElementById('stat-pending').textContent = '0';
+      return;
+    }
+
+    empty.hidden = true;
+
+    var confirmed = bookings.filter(function (b) { return b.status === 'confirmed'; }).length;
+    var pending = bookings.filter(function (b) { return b.status === 'pending' || b.payment_status === 'PENDING'; }).length;
+    document.getElementById('stat-total').textContent = bookings.length;
+    document.getElementById('stat-confirmed').textContent = confirmed;
+    document.getElementById('stat-pending').textContent = pending;
+
+    list.innerHTML = bookings.map(function (b) {
+      var ticketUrl = b.ticket_url || b.ticket_download_url || '';
+      var ticketLink = ticketUrl
+        ? '<a class="ticket-link" href="' + escapeHtml(ticketUrl) + '"><span class="material-symbols-outlined text-sm">download</span>Ticket PDF</a>'
+        : '<span class="text-xs text-on-surface-variant">Ticket available after payment</span>';
+      return '<div class="booking-row">'
+        + '<div class="min-w-0">'
+        + '<p class="font-bold truncate">' + escapeHtml(b.item_name || 'Tripway booking') + '</p>'
+        + '<p class="text-sm text-on-surface-variant truncate">' + escapeHtml(b.destination || b.location || '') + ' · ' + escapeHtml(dateLabel(b)) + ' · ' + (b.guests || 1) + ' guest' + (b.guests === 1 ? '' : 's') + '</p>'
+        + '<p class="booking-ref mt-1">Booking ID: ' + escapeHtml(b.booking_reference || ('#' + b.booking_id)) + '</p>'
+        + '</div>'
+        + '<div class="text-right space-y-2">'
+        + '<div><span class="status-pill ' + statusClass(b) + '">' + escapeHtml(statusLabel(b)) + '</span></div>'
+        + '<div class="font-bold">' + escapeHtml(money(b.total_amount)) + '</div>'
+        + '<div>' + ticketLink + '</div>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function loadBookings() {
+    var loading = document.getElementById('bookings-loading');
+    var empty = document.getElementById('bookings-empty');
+    var list = document.getElementById('bookings-list');
+    loading.hidden = false;
+    empty.hidden = true;
+    list.innerHTML = '';
+
+    TripwayApi.request('/api/bookings/', {
+      method: 'GET',
+      auth: true,
+      notifySuccess: false,
+      loading: false
+    }).then(function (data) {
+      renderBookings((data && data.bookings) || []);
+    }).catch(function () {
+      loading.hidden = true;
+      list.innerHTML = '<div class="px-6 py-10 text-center text-sm text-on-surface-variant">Could not load your bookings. <button type="button" class="font-bold underline" onclick="location.reload()">Refresh</button></div>';
+    });
+  }
+
+  document.getElementById('refresh-bookings').addEventListener('click', loadBookings);
+
+  function signOut() {
+    TripwayAuth.logout({ message: 'Signed out successfully.' });
+  }
+  var logoutBtn = document.getElementById('header-logout');
+  if (logoutBtn) logoutBtn.addEventListener('click', signOut);
+
+  loadBookings();
+})();
+</script>
+{% include 'partials/global_footer.html' %}
+</body>
+</html>

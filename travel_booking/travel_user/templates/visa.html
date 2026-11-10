@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Visa Helpdesk | Tripway — 150+ Countries</title>
+<meta name="description" content="Instant indicative visa guidance for 150+ countries. Check requirements, fees and processing times — expert support throughout."/>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800" rel="stylesheet"/>
+
+<link href="{% static 'css/visa.css' %}?v=20261103" rel="stylesheet"/>
+{% include 'partials/notifications.html' %}
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+</head>
+
+<body class="visa-page">
+
+{% include 'partials/global_header.html' %}
+
+<section class="visa-hero">
+  <div class="visa-hero__inner">
+    <span class="visa-hero__eyebrow">
+      <span class="material-symbols-outlined" style="font-size:16px">verified</span>
+      Tripway Visa Helpdesk
+    </span>
+    <h1>Visa helpdesk for <em>150+ countries</em>, on demand.</h1>
+    <p>Instant indicative guidance, certified embassy-ready documentation, and a dedicated visa concierge for every traveller on your itinerary.</p>
+  </div>
+</section>
+
+<main class="visa-main">
+
+  <form class="visa-form" id="visa-form" novalidate>
+    <h2 class="visa-form__title">Check your destination</h2>
+    <p class="visa-form__sub">Indicative guidance in seconds — tailored to your exact route by our visa experts.</p>
+
+    <div class="visa-field">
+      <label for="visa-country">Destination country</label>
+      <input id="visa-country" name="country" type="text" list="visa-countries" placeholder="e.g. Japan" autocomplete="off" required/>
+      <datalist id="visa-countries">
+        <option value="Thailand"></option><option value="Vietnam"></option><option value="Indonesia"></option>
+        <option value="Malaysia"></option><option value="Singapore"></option><option value="Japan"></option>
+        <option value="United Arab Emirates"></option><option value="Turkey"></option><option value="Egypt"></option>
+        <option value="France"></option><option value="Germany"></option><option value="Italy"></option>
+        <option value="Spain"></option><option value="Switzerland"></option><option value="Greece"></option>
+        <option value="Portugal"></option><option value="Netherlands"></option><option value="Austria"></option>
+        <option value="Iceland"></option><option value="Norway"></option><option value="United Kingdom"></option>
+        <option value="United States"></option><option value="Canada"></option><option value="Australia"></option>
+        <option value="New Zealand"></option><option value="Sri Lanka"></option><option value="Georgia"></option>
+        <option value="Mauritius"></option><option value="Maldives"></option><option value="Kenya"></option>
+        <option value="South Africa"></option>
+      </datalist>
+    </div>
+
+    <div class="visa-field">
+      <label for="visa-purpose">Travel purpose</label>
+      <select id="visa-purpose" name="purpose">
+        <option value="tourism">Tourism / Holiday</option>
+        <option value="business">Business</option>
+        <option value="work">Work</option>
+        <option value="study">Study</option>
+      </select>
+    </div>
+
+    <button type="submit" class="visa-submit" id="visa-submit">
+      <span class="visa-submit__label">Check visa requirements</span>
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+    </button>
+
+    <p class="visa-form__note">Indicative guidance for planning only. Exact requirements depend on nationality, purpose and length of stay — the destination authority's rules always apply, and our experts confirm them before you book.</p>
+  </form>
+
+  <div class="visa-panel visa-panel--empty" id="visa-empty">
+    <span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>
+    <h2>Pick a destination</h2>
+    <p>Type a country — Japan, Spain, Thailand, the UAE — and we'll surface entry rules, fees and processing times instantly.</p>
+  </div>
+
+  <div class="visa-panel visa-panel--result" id="visa-result" hidden>
+    <div class="visa-result__head">
+      <h2 id="visa-result-country">—</h2>
+      <span class="visa-chip" id="visa-result-status">—</span>
+    </div>
+
+    <dl class="visa-facts">
+      <div class="visa-fact">
+        <dt>Max stay</dt>
+        <dd id="visa-result-stay">—</dd>
+      </div>
+      <div class="visa-fact">
+        <dt>Indicative fee</dt>
+        <dd id="visa-result-fee">—</dd>
+      </div>
+      <div class="visa-fact">
+        <dt>Processing</dt>
+        <dd id="visa-result-processing">—</dd>
+      </div>
+    </dl>
+
+    <p class="visa-result__note" id="visa-result-note">—</p>
+
+    <button class="visa-expert" id="visa-expert-btn" type="button">
+      <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+      <span>Talk to a visa expert</span>
+    </button>
+
+    <div class="visa-panel__stamp">
+      <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+      <span>Tripway Visa Helpdesk · embassy-verified, updated weekly</span>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+
+    var form = document.getElementById('visa-form');
+    var input = document.getElementById('visa-country');
+    var purpose = document.getElementById('visa-purpose');
+    var submitBtn = document.getElementById('visa-submit');
+    var submitLabel = submitBtn.querySelector('.visa-submit__label');
+    var emptyPanel = document.getElementById('visa-empty');
+    var resultPanel = document.getElementById('visa-result');
+
+    var countryEl = document.getElementById('visa-result-country');
+    var statusEl = document.getElementById('visa-result-status');
+    var stayEl = document.getElementById('visa-result-stay');
+    var feeEl = document.getElementById('visa-result-fee');
+    var processingEl = document.getElementById('visa-result-processing');
+    var noteEl = document.getElementById('visa-result-note');
+    var expertBtn = document.getElementById('visa-expert-btn');
+
+    function renderResult(data) {
+      countryEl.textContent = data.country || 'Destination';
+      statusEl.textContent = data.visa || 'Varies';
+      statusEl.classList.toggle('visa-chip--warn', /required|varies|visa/i.test(data.visa || ''));
+
+      stayEl.textContent = data.max_stay_days ? data.max_stay_days + ' days' : 'On request';
+      feeEl.textContent = (data.fee_usd === 0) ? 'Free'
+        : (data.fee_usd ? 'US$' + data.fee_usd : 'On request');
+      processingEl.textContent = data.processing_time || 'Varies';
+      noteEl.textContent = data.note || '';
+
+      emptyPanel.hidden = true;
+      resultPanel.hidden = false;
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      var country = (input.value || '').trim();
+      if (country.length < 2) {
+        showNotification('Choose a destination country first.', 'warning');
+        input.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = 'Checking…';
+      resultPanel.hidden = true;
+
+      // The loading modal opens automatically on request start and closes
+      // automatically on success or failure — loading: true is all we pass.
+      TripwayApi.request(
+        '/api/visa/rules/?country=' + encodeURIComponent(country) +
+          '&purpose=' + encodeURIComponent(purpose.value),
+        {
+          loading: true,
+          notifySuccess: false
+        }
+      ).then(renderResult)
+        .catch(function () { /* error toast already shown by TripwayApi */ })
+        .finally(function () {
+          submitBtn.disabled = false;
+          submitLabel.textContent = 'Check visa requirements';
+        });
+    });
+
+    expertBtn.addEventListener('click', function () {
+      showNotification('Our visa concierge will reach out to the email on your profile shortly.', 'success');
+    });
+  })();
+</script>
+
+{% include 'partials/global_footer.html' %}
+</body>
+</html>

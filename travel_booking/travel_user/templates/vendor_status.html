@@ -1,0 +1,600 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Application Status Tracker | Tripway Partner Portal</title>
+  <meta name="description" content="Check live verification status of your Tripway wilderness partner application, view admin compliance notes, and track portal activation."/>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+  {% include 'partials/notifications.html' %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00261a",
+            "primary-container": "#0f3d2e",
+            "secondary": "#2c694e",
+            "secondary-container": "#aeeecb",
+            "on-secondary-container": "#316e52",
+            "secondary-fixed": "#b1f0ce",
+            "surface": "#f3fcf4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf6ef",
+            "surface-container": "#e7f0e9",
+            "surface-container-high": "#e1eae3",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "outline": "#717974",
+            "outline-variant": "#c0c8c3",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+</head>
+
+<body class="bg-surface font-sans text-on-surface antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- TOP NAVIGATION BAR -->
+  {% include 'partials/global_header.html' %}
+
+  <div class="border-b border-surface-container bg-surface-container-low">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-end gap-3">
+      <a href="{% url 'vendor_register' %}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container text-xs sm:text-sm font-semibold transition-all border border-surface-container-high">
+        <span class="material-symbols-outlined text-base">person_add</span>
+        <span class="hidden sm:inline">New Application</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- MAIN STATUS CONTAINER -->
+  <main class="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    
+    <!-- Title & Tracker Search -->
+    <div class="text-center max-w-2xl mx-auto mb-6">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider mb-2">
+        <span class="material-symbols-outlined text-sm">satellite_alt</span>
+        Live Onboarding Telemetry
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+        Partner Application Status Tracker
+      </h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant mt-1.5">
+        Track real-time administrative review progress, compliance check notes, and portal dashboard activation.
+      </p>
+
+      <!-- Search Bar -->
+      <form id="search-status-form" class="mt-5 flex items-center gap-2 max-w-lg mx-auto bg-surface-container-lowest p-2 rounded-2xl shadow-sm border border-surface-container">
+        <span class="material-symbols-outlined text-secondary pl-2 text-xl">search</span>
+        <input type="text" id="input-app-id" required placeholder="Enter Application ID (e.g. APP-2026-1042) or Email"
+               class="flex-1 px-2 py-1.5 bg-transparent border-none text-xs sm:text-sm font-semibold text-on-surface outline-none placeholder:text-outline"/>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container text-xs font-bold transition-all shadow-sm">
+          Track
+        </button>
+      </form>
+    </div>
+
+    <!-- LOADING SPINNER (Hidden by default) -->
+    <div id="status-loading" class="hidden py-16 text-center">
+      <div class="w-10 h-10 border-4 border-secondary border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-xs font-bold text-on-surface-variant">Querying compliance ledger...</p>
+    </div>
+
+    <!-- NOT FOUND VIEW (Hidden by default) -->
+    <div id="status-not-found" class="hidden bg-surface-container-lowest rounded-3xl p-8 shadow-sm border border-surface-container text-center max-w-md mx-auto my-6 space-y-3">
+      <span class="material-symbols-outlined text-4xl text-error">search_off</span>
+      <h3 class="font-extrabold text-base text-primary">No Application Record Found</h3>
+      <p class="text-xs text-on-surface-variant" id="not-found-msg">
+        We couldn't locate any application matching that identifier. Please verify your reference number or register a new outfitter application.
+      </p>
+      <div class="pt-2">
+        <a href="{% url 'vendor_register' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-secondary-fixed font-bold text-xs">
+          <span>Apply to Become a Partner</span>
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ACTIVE DOSSIER STATUS VIEW -->
+    <div id="status-content" class="space-y-6 hidden">
+      
+      <!-- HERO STATUS CARD -->
+      <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container relative overflow-hidden">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-container pb-5">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-mono text-xs font-bold text-secondary tracking-wider" id="disp-app-id">APP-2026-XXXX</span>
+              <span class="text-xs text-outline">•</span>
+              <span class="text-xs text-on-surface-variant" id="disp-submitted-date">Submitted on -</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-primary" id="disp-biz-name">Patagonia Glacial Outfitters</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5" id="disp-owner-type">Marcus Vance · Guided Treks &amp; Expeditions</p>
+          </div>
+
+          <!-- Dynamic Status Badge -->
+          <div id="disp-status-badge">
+            <span class="badge inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              PENDING REVIEW
+            </span>
+          </div>
+        </div>
+
+        <!-- CONTEXTUAL NOTIFICATION BANNER -->
+        <div id="disp-context-banner" class="my-5 p-4 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+          <!-- Dynamic banner inserted by JS -->
+        </div>
+
+        <!-- 4-STEP LIVE PROGRESSION TIMELINE -->
+        <div class="pt-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-4">Verification Lifecycle Stages</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4" id="disp-timeline">
+            <!-- Dynamic 4 steps inserted by JS -->
+          </div>
+        </div>
+
+        <!-- ADMIN REVIEW NOTES BOX -->
+        <div id="disp-admin-notes-box" class="mt-6 p-4 rounded-2xl bg-surface-container-low border border-surface-container">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary mb-1">
+            <span class="material-symbols-outlined text-secondary text-base">rate_review</span>
+            <span>Administrative Board Audit Feedback</span>
+          </div>
+          <p class="text-xs text-on-surface leading-relaxed mt-1" id="disp-admin-comments">
+            Application dossier received and placed into the compliance audit queue.
+          </p>
+        </div>
+
+        <!-- ACTIONS ROW -->
+        <div class="mt-6 pt-5 border-t border-surface-container flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-secondary text-base">verified</span>
+            <span>Identity checks backed by Tripway Trust Registry</span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="refreshCurrentStatus()" class="px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <span class="material-symbols-outlined text-base">refresh</span>
+              <span>Refresh</span>
+            </button>
+
+            <!-- Resubmit Button (Only shown if ACTION_REQUIRED or REJECTED) -->
+            <button type="button" id="btn-open-resubmit" onclick="openResubmitModal()" class="hidden px-4 py-2 rounded-xl bg-amber-600 text-white hover:bg-amber-700 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-base">edit_document</span>
+              <span>Update &amp; Resubmit</span>
+            </button>
+
+            <!-- Dashboard Button (Only shown if APPROVED) -->
+            <a href="{% url 'vendor_dashboard' %}" id="btn-launch-dashboard" class="hidden px-5 py-2.5 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-extrabold text-xs flex items-center gap-2 transition-all shadow-md">
+              <span class="material-symbols-outlined text-base">rocket_launch</span>
+              <span>Launch Partner Dashboard</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DETAILED DOSSIER CARD (DOCUMENTS & BANKING) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        
+        <!-- Documents Audit Card -->
+        <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-surface-container">
+          <div class="flex items-center justify-between mb-3 border-b border-surface-container pb-2">
+            <h3 class="font-bold text-sm text-primary flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-secondary text-base">description</span>
+              Statutory Documents
+            </h3>
+            <span class="text-xs text-on-surface-variant" id="disp-docs-count">4 files</span>
+          </div>
+          <div class="space-y-2.5 text-xs" id="disp-docs-list">
+            <!-- Dynamic documents inserted by JS -->
+          </div>
+        </div>
+
+        <!-- Enterprise & Settlement Card -->
+        <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-sm border border-surface-container">
+          <div class="flex items-center justify-between mb-3 border-b border-surface-container pb-2">
+            <h3 class="font-bold text-sm text-primary flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-secondary text-base">account_balance</span>
+              Enterprise &amp; Settlement Profile
+            </h3>
+            <span class="text-xs text-secondary font-bold" id="disp-verified-tag">Unverified</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between py-1 border-b border-surface-container-low"><span class="text-on-surface-variant">Operating Base:</span><strong id="disp-location" class="text-on-surface">-</strong></div>
+            <div class="flex justify-between py-1 border-b border-surface-container-low"><span class="text-on-surface-variant">Dispatch Email:</span><strong id="disp-email" class="text-on-surface">-</strong></div>
+            <div class="flex justify-between py-1 border-b border-surface-container-low"><span class="text-on-surface-variant">Dispatch Phone:</span><strong id="disp-phone" class="text-on-surface">-</strong></div>
+            <div class="flex justify-between py-1 border-b border-surface-container-low"><span class="text-on-surface-variant">Bank Destination:</span><strong id="disp-bank" class="text-on-surface">-</strong></div>
+            <div class="flex justify-between py-1"><span class="text-on-surface-variant">Settlement Routing:</span><strong id="disp-routing" class="font-mono text-secondary">-</strong></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- RESUBMIT APPLICATION MODAL -->
+  <div id="modal-resubmit" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-surface-container-lowest max-w-lg w-full rounded-3xl p-6 shadow-2xl border border-surface-container space-y-4">
+      
+      <div class="flex items-center justify-between border-b border-surface-container pb-3">
+        <div class="flex items-center gap-2 text-primary font-bold text-base">
+          <span class="material-symbols-outlined text-secondary">update</span>
+          <span>Update &amp; Resubmit Dossier</span>
+        </div>
+        <button type="button" onclick="closeResubmitModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <form id="resubmit-form" class="space-y-4 text-xs">
+        <input type="hidden" id="resubmit-app-id" name="application_id" value=""/>
+
+        <div>
+          <label class="block font-bold text-on-surface-variant uppercase tracking-wider mb-1">
+            Explanation / Response to Administrator <span class="text-error">*</span>
+          </label>
+          <textarea id="resubmit_notes" name="resubmit_notes" rows="3" required placeholder="Explain corrections made or details requested by the compliance board..."
+                    class="w-full p-3 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-xs font-medium outline-none transition-all"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-on-surface-variant uppercase tracking-wider mb-1">
+            Re-upload Documents (Optional if only updating information)
+          </label>
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low flex items-center justify-between">
+              <span class="font-semibold text-on-surface">Updated Registration / Permit</span>
+              <input type="file" name="business_reg_certificate" class="text-[11px] text-on-surface-variant"/>
+            </div>
+            <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low flex items-center justify-between">
+              <span class="font-semibold text-on-surface">Updated PAN / Tax Doc</span>
+              <input type="file" name="pan_card" class="text-[11px] text-on-surface-variant"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-surface-container">
+          <button type="button" onclick="closeResubmitModal()" class="px-4 py-2 rounded-xl bg-surface-container-low text-on-surface text-xs font-semibold">
+            Cancel
+          </button>
+          <button type="submit" id="btn-submit-resubmit" class="px-5 py-2 rounded-xl bg-primary text-secondary-fixed hover:bg-primary-container font-bold text-xs flex items-center gap-1.5 shadow-sm">
+            <span>Submit Revised Application</span>
+            <span class="material-symbols-outlined text-sm">send</span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  {% include 'partials/global_footer.html' %}
+
+  <!-- SCRIPT -->
+  <script>
+    let currentAppNumber = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check query parameter ?app_id=...
+      const urlParams = new URLSearchParams(window.location.search);
+      const appIdParam = urlParams.get('app_id') || urlParams.get('email');
+
+      if (appIdParam) {
+        document.getElementById('input-app-id').value = appIdParam;
+        fetchApplicationStatus(appIdParam);
+      } else {
+        // Check if there is a pending vendor in localStorage
+        const cachedApp = localStorage.getItem('tripway_last_app_id');
+        if (cachedApp) {
+          document.getElementById('input-app-id').value = cachedApp;
+          fetchApplicationStatus(cachedApp);
+        }
+      }
+
+      // Handle search form
+      document.getElementById('search-status-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const query = document.getElementById('input-app-id').value.trim();
+        if (query) {
+          fetchApplicationStatus(query);
+        }
+      });
+
+      // Handle resubmit form
+      document.getElementById('resubmit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('btn-submit-resubmit');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="w-3 h-3 border-2 border-secondary-fixed border-t-transparent rounded-full animate-spin"></span> Submitting...`;
+
+        try {
+          const form = document.getElementById('resubmit-form');
+          const formData = new FormData(form);
+
+          const res = await fetch('/api/vendor/application-resubmit/', {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            showNotification('Application resubmitted successfully! It is now queued for administrator re-review.', 'success');
+            closeResubmitModal();
+            fetchApplicationStatus(currentAppNumber);
+          } else {
+            showNotification(data.message || 'Resubmission failed.', 'error');
+          }
+        } catch (err) {
+          console.error(err);
+          showNotification('A network error occurred while resubmitting.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>Submit Revised Application</span> <span class="material-symbols-outlined text-sm">send</span>`;
+        }
+      });
+    });
+
+    async function fetchApplicationStatus(identifier) {
+      const loading = document.getElementById('status-loading');
+      const content = document.getElementById('status-content');
+      const notFound = document.getElementById('status-not-found');
+
+      loading.classList.remove('hidden');
+      content.classList.add('hidden');
+      notFound.classList.add('hidden');
+
+      try {
+        const isEmail = identifier.includes('@');
+        const url = isEmail ? `/api/vendor/application-status/?email=${encodeURIComponent(identifier)}` : `/api/vendor/application-status/?app_id=${encodeURIComponent(identifier)}`;
+        
+        const res = await fetch(url);
+        const data = await res.json();
+
+        loading.classList.add('hidden');
+
+        if (!res.ok) {
+          document.getElementById('not-found-msg').textContent = data.message || `No application found for '${identifier}'.`;
+          notFound.classList.remove('hidden');
+          return;
+        }
+
+        renderDossier(data);
+        content.classList.remove('hidden');
+
+        // Save last visited application
+        localStorage.setItem('tripway_last_app_id', data.application_id);
+      } catch (err) {
+        console.error(err);
+        loading.classList.add('hidden');
+        showNotification('Failed to fetch status from server. Check network connection.', 'error');
+      }
+    }
+
+    function renderDossier(data) {
+      currentAppNumber = data.application_id;
+      document.getElementById('resubmit-app-id').value = data.application_id;
+
+      document.getElementById('disp-app-id').textContent = data.application_id;
+      document.getElementById('disp-submitted-date').textContent = `Submitted: ${data.submitted_at || 'Recent'}`;
+      document.getElementById('disp-biz-name').textContent = data.business_name;
+      document.getElementById('disp-owner-type').textContent = `${data.owner_name} · ${data.business_type}`;
+
+      // Status Badge & Context Banner
+      const status = data.application_status;
+      const badgeContainer = document.getElementById('disp-status-badge');
+      const banner = document.getElementById('disp-context-banner');
+
+      const launchBtn = document.getElementById('btn-launch-dashboard');
+      const resubmitBtn = document.getElementById('btn-open-resubmit');
+
+      launchBtn.classList.add('hidden');
+      resubmitBtn.classList.add('hidden');
+
+      if (status === 'APPROVED') {
+        badgeContainer.innerHTML = `
+          <span class="badge inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-sm">verified</span>
+            APPROVED &amp; ACTIVE
+          </span>
+        `;
+        banner.className = "my-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3 text-xs leading-relaxed";
+        banner.innerHTML = `
+          <span class="material-symbols-outlined text-emerald-700 text-xl flex-shrink-0">check_circle</span>
+          <div>
+            <strong class="text-emerald-950 font-bold block text-sm">Congratulations! Partner Application Approved.</strong>
+            <span>Your wilderness enterprise has been fully audited and activated by ${data.approved_by || 'Tripway Administrator'}. You now have full access to your Lodges &amp; Stays inventory and Expedition booking engine.</span>
+          </div>
+        `;
+        launchBtn.classList.remove('hidden');
+
+      } else if (status === 'ACTION_REQUIRED') {
+        badgeContainer.innerHTML = `
+          <span class="badge inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-sm">warning</span>
+            ACTION REQUIRED
+          </span>
+        `;
+        banner.className = "my-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3 text-xs leading-relaxed";
+        banner.innerHTML = `
+          <span class="material-symbols-outlined text-amber-700 text-xl flex-shrink-0">assignment_late</span>
+          <div>
+            <strong class="text-amber-950 font-bold block text-sm">Action Required: Additional Documentation Requested</strong>
+            <span>The administrative review board has requested clarifications or updated documents before approval can proceed. Please check the feedback below and click <strong>Update &amp; Resubmit</strong>.</span>
+          </div>
+        `;
+        resubmitBtn.classList.remove('hidden');
+
+      } else if (status === 'REJECTED') {
+        badgeContainer.innerHTML = `
+          <span class="badge inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-red-100 text-red-800 text-xs font-extrabold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-sm">cancel</span>
+            APPLICATION REJECTED
+          </span>
+        `;
+        banner.className = "my-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 flex items-start gap-3 text-xs leading-relaxed";
+        banner.innerHTML = `
+          <span class="material-symbols-outlined text-red-700 text-xl flex-shrink-0">error</span>
+          <div>
+            <strong class="text-red-950 font-bold block text-sm">Application Not Approved</strong>
+            <span>${data.rejection_reason || 'Application did not meet statutory or safety requirements.'} You can correct your credentials and submit an updated dossier.</span>
+          </div>
+        `;
+        resubmitBtn.classList.remove('hidden');
+
+      } else if (status === 'SUSPENDED') {
+        badgeContainer.innerHTML = `
+          <span class="badge inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-red-100 text-red-800 text-xs font-extrabold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-sm">pause_circle</span>
+            ACCOUNT SUSPENDED
+          </span>
+        `;
+        banner.className = "my-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 flex items-start gap-3 text-xs leading-relaxed";
+        banner.innerHTML = `
+          <span class="material-symbols-outlined text-red-700 text-xl flex-shrink-0">lock</span>
+          <div>
+            <strong class="text-red-950 font-bold block text-sm">Partner Account Temporarily Suspended</strong>
+            <span>Portal access and payout processing are paused. Please contact platform compliance at safety@tripway.com.</span>
+          </div>
+        `;
+
+      } else {
+        // PENDING / UNDER_REVIEW
+        badgeContainer.innerHTML = `
+          <span class="badge inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            PENDING ADMINISTRATIVE REVIEW
+          </span>
+        `;
+        banner.className = "my-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-900 flex items-start gap-3 text-xs leading-relaxed";
+        banner.innerHTML = `
+          <span class="material-symbols-outlined text-amber-700 text-xl flex-shrink-0">hourglass_top</span>
+          <div>
+            <strong class="text-amber-950 font-bold block text-sm">Application Queued for Review</strong>
+            <span>Your application dossier is safe in our verification queue. In accordance with safety policies, <strong>Partner Dashboard access remains gated</strong> until a platform administrator confirms compliance. Expected turnaround: 24-48 business hours.</span>
+          </div>
+        `;
+      }
+
+      // Render 4-step Timeline
+      const timelineContainer = document.getElementById('disp-timeline');
+      if (data.timeline && data.timeline.length) {
+        timelineContainer.innerHTML = data.timeline.map(step => {
+          let circleBg = 'bg-surface-container text-on-surface-variant';
+          let borderCls = 'border-surface-container';
+          let icon = 'schedule';
+
+          if (step.state === 'completed') {
+            circleBg = 'bg-emerald-600 text-white';
+            borderCls = 'border-emerald-200 bg-emerald-50/40';
+            icon = 'check';
+          } else if (step.state === 'active') {
+            circleBg = 'bg-primary text-secondary-fixed animate-pulse';
+            borderCls = 'border-primary/20 bg-surface-container-low';
+            icon = 'sync';
+          } else if (step.state === 'warning') {
+            circleBg = 'bg-amber-600 text-white';
+            borderCls = 'border-amber-300 bg-amber-50';
+            icon = 'priority_high';
+          } else if (step.state === 'failed') {
+            circleBg = 'bg-red-600 text-white';
+            borderCls = 'border-red-300 bg-red-50';
+            icon = 'close';
+          }
+
+          return `
+            <div class="p-3.5 rounded-2xl border ${borderCls} flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-6 h-6 rounded-full ${circleBg} flex items-center justify-center text-xs font-bold shadow-sm">
+                    <span class="material-symbols-outlined text-sm">${icon}</span>
+                  </span>
+                  <span class="text-[10px] font-mono text-on-surface-variant">${step.date}</span>
+                </div>
+                <h5 class="font-bold text-xs text-primary">${step.title}</h5>
+                <p class="text-[11px] text-on-surface-variant mt-0.5">${step.desc}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Admin comments
+      document.getElementById('disp-admin-comments').textContent = data.rejection_reason || data.admin_comments || "Application dossier is pending initial document review.";
+
+      // Render Documents
+      const docsContainer = document.getElementById('disp-docs-list');
+      document.getElementById('disp-docs-count').textContent = `${data.documents.length} verified item(s)`;
+      if (data.documents && data.documents.length) {
+        docsContainer.innerHTML = data.documents.map(d => {
+          let stBadge = `<span class="badge px-2 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800">Pending</span>`;
+          if (d.status === 'VERIFIED') stBadge = `<span class="badge px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold">Verified</span>`;
+          else if (d.status === 'REJECTED') stBadge = `<span class="badge px-2 py-0.5 rounded text-[10px] bg-red-100 text-red-800">Action Required</span>`;
+
+          return `
+            <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low flex items-center justify-between">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="material-symbols-outlined text-secondary text-base flex-shrink-0">description</span>
+                <div class="truncate">
+                  <div class="font-semibold text-on-surface truncate">${d.type}</div>
+                  <div class="text-[10px] text-on-surface-variant truncate font-mono">${d.file_name}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                ${stBadge}
+                ${d.file_path ? `<a href="${d.file_path}" target="_blank" class="text-secondary hover:text-primary"><span class="material-symbols-outlined text-base">open_in_new</span></a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        docsContainer.innerHTML = `<div class="text-xs text-on-surface-variant italic">Standard statutory documents recorded in registry.</div>`;
+      }
+
+      // Profile Info
+      document.getElementById('disp-location').textContent = data.location || '-';
+      document.getElementById('disp-email').textContent = data.email || '-';
+      document.getElementById('disp-phone').textContent = data.phone || '-';
+      document.getElementById('disp-bank').textContent = `${data.bank_name || '-'} (${data.account_number || '-'})`;
+      document.getElementById('disp-routing').textContent = `IFSC: ${data.ifsc_code || 'COMPLIANT'}${data.upi_id ? ' · UPI: ' + data.upi_id : ''}`;
+      document.getElementById('disp-verified-tag').textContent = data.vendor_verified ? "✓ Verified Partner" : "Verification in Progress";
+      document.getElementById('disp-verified-tag').className = data.vendor_verified ? "text-xs text-emerald-700 font-bold" : "text-xs text-amber-700 font-semibold";
+    }
+
+    function refreshCurrentStatus() {
+      if (currentAppNumber) {
+        fetchApplicationStatus(currentAppNumber);
+        showNotification('Refreshing status from platform ledger...', 'info');
+      }
+    }
+
+    function openResubmitModal() {
+      document.getElementById('modal-resubmit').classList.remove('hidden');
+    }
+
+    function closeResubmitModal() {
+      document.getElementById('modal-resubmit').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>
+

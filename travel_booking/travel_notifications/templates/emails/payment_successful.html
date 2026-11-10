@@ -1,0 +1,25 @@
+{% extends "emails/base_email.html" %}
+{% block title %}Payment received — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Payment received{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">Payment successful</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, we received your payment of <strong>{{ total_display }}</strong>. Your booking is now confirmed.</p>
+
+<div style="background:#edf6ef;border-left:4px solid #2c694e;padding:12px 14px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;color:#00261a;margin:0 0 16px 0;">
+  <strong>Booking ID:</strong> {{ booking_reference }}<br/>
+  <strong>Payment reference:</strong> {{ booking.payment_reference|default:"—" }}<br/>
+  <strong>Paid on:</strong> {{ paid_at_display }}
+</div>
+
+{% include "emails/_summary.html" %}
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+  <tr>
+    <td style="background:#00261a;border-radius:6px;">
+      <a href="{{ ticket_url }}" style="display:inline-block;padding:12px 20px;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;">Download receipt &amp; ticket</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">Keep this email as your payment receipt. For help, contact <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a> or {{ support_phone }}.</p>
+{% endblock %}

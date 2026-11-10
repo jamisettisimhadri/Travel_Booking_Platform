@@ -1,0 +1,27 @@
+{% extends "emails/base_email.html" %}
+{% block title %}Your trip is coming up — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Trip reminder{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">Your trip is coming up</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, a friendly reminder that your Tripway experience starts soon.</p>
+
+{% include "emails/_summary.html" %}
+
+<div style="font-size:13px;font-weight:700;color:#00261a;margin:0 0 6px 0;">Before you go</div>
+<ul style="margin:0 0 16px 18px;padding:0;font-size:12px;line-height:1.8;color:#414944;">
+  <li>Carry a government-issued photo ID and your booking confirmation.</li>
+  <li>Check the weather and pack the gear recommended by your partner.</li>
+  <li>Arrive at least 20 minutes before the scheduled start.</li>
+  <li>Save our support number in case your plans change.</li>
+</ul>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+  <tr>
+    <td style="background:#00261a;border-radius:6px;">
+      <a href="{{ ticket_url }}" style="display:inline-block;padding:12px 20px;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;">Download ticket PDF</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">24/7 support: <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a> · {{ support_phone }}</p>
+{% endblock %}

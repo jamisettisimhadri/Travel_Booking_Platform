@@ -1,0 +1,109 @@
+{% load static %}
+<header class="tw-header" id="tw-header">
+  <div class="tw-header__inner">
+    <!-- Logo -->
+    <div style="display:flex;align-items:center;gap:10px;flex:none;">
+      <a class="tw-header__logo" href="{% url 'home' %}" aria-label="Tripway home">
+        <img src="{% static 'image/tripway-logo.png' %}" alt="Tripway" width="153" height="44"/>
+      </a>
+      <span class="tw-header__portal" aria-label="Tripway Travel">Travel</span>
+    </div>
+
+    <!-- Desktop nav -->
+    <nav class="tw-header__nav tw-header__nav--desktop" aria-label="Primary">
+      <a class="tw-header__link" href="{% url 'home' %}">Home</a>
+      <a class="tw-header__link" href="{% url 'search_results' %}">Explore Destinations</a>
+      <a class="tw-header__link" href="{% url 'search_results' %}?category=stay">Stays</a>
+      <a class="tw-header__link" href="{% url 'search_results' %}?category=flight">Flights</a>
+      <a class="tw-header__link" href="{% url 'search_results' %}?category=adventure">Adventures</a>
+      <a class="tw-header__link" href="{% url 'search_results' %}?category=car_rental">Car Rentals</a>
+      <a class="tw-header__link" href="{% url 'dashboard' %}">My Bookings</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:8px;flex:none;">
+      <button aria-label="Search destinations" class="tw-header__search-btn" id="header-search-toggle" type="button">
+        <span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">search</span>
+      </button>
+
+      <!-- Visible when signed out -->
+      <!-- <a class="tw-header__cta tw-header__cta--primary tw-header__auth-out" href="{% url 'login' %}" id="tw-auth-login">
+        <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">login</span>
+        <span>Login / Register</span>
+      </a> -->
+
+      <!-- Visible when signed in: dynamic photo/initials, name and role from profile DB -->
+      <a class="tw-header__cta tw-header__cta--ghost tw-header__auth-in" href="{% url 'profile' %}" id="tw-auth-profile" hidden>
+        <span class="tw-header__avatar" id="tw-auth-avatar" aria-hidden="true"><span class="tw-header__initials" data-initials>T</span></span>
+        <span id="tw-auth-name">Profile</span>
+        <span class="tw-header__role" id="tw-auth-role">Traveller</span>
+      </a>
+
+      <!-- Mobile toggle -->
+      <button class="tw-header__menu-btn" id="tw-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tw-mobile-nav">
+        <span class="material-symbols-outlined" style="font-size:22px" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="tw-header__mobile" id="tw-mobile-nav" aria-label="Mobile">
+    <a class="tw-header__link" href="{% url 'home' %}">Home</a>
+    <a class="tw-header__link" href="{% url 'search_results' %}">Explore Destinations</a>
+    <a class="tw-header__link" href="{% url 'search_results' %}?category=stay">Stays</a>
+    <a class="tw-header__link" href="{% url 'search_results' %}?category=flight">Flights</a>
+    <a class="tw-header__link" href="{% url 'search_results' %}?category=adventure">Adventures</a>
+    <a class="tw-header__link" href="{% url 'search_results' %}?category=car_rental">Car Rentals</a>
+    <a class="tw-header__link" href="{% url 'dashboard' %}">My Bookings</a>
+    <a class="tw-header__link tw-header__auth-out" href="{% url 'login' %}">Login / Register</a>
+    <a class="tw-header__link tw-header__auth-in" href="{% url 'profile' %}" hidden>User Profile</a>
+  </nav>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('tw-menu-btn');
+      var panel = document.getElementById('tw-mobile-nav');
+      if (btn && panel) {
+        btn.addEventListener('click', function () {
+          var open = panel.classList.toggle('open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          btn.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'menu';
+        });
+      }
+
+      function syncAuth(forceRefresh) {
+        var authed = false;
+        try {
+          if (window.TripwayAuth) {
+            authed = TripwayAuth.isAuthenticated();
+            if (authed && TripwayAuth.renderHeaderUser) {
+              TripwayAuth.renderHeaderUser(TripwayAuth.currentUser() || {});
+            }
+          }
+        } catch (e) { }
+        document.querySelectorAll('.tw-header__auth-in').forEach(function (el) { el.hidden = !authed; });
+        document.querySelectorAll('.tw-header__auth-out').forEach(function (el) { el.hidden = authed; });
+        // Refresh from DB only when explicitly asked (page load / profile save).
+        // Do NOT refetch on every tripway:user-updated — that emit is caused
+        // by syncProfile itself, so refetching there loops forever and burns
+        // through the profile rate limit (HTTP 429).
+        if (forceRefresh && authed && window.TripwayAuth && TripwayAuth.syncProfile) {
+          TripwayAuth.syncProfile().then(function () { syncAuth(false); });
+        }
+      }
+
+      function bind() {
+        syncAuth(false); // render cached user immediately without triggering fetch storm
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'tripway_user' || e.key === 'access_token') syncAuth(false);
+        });
+        window.addEventListener('tripway:user-updated', function () { syncAuth(false); });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bind);
+      } else {
+        bind();
+      }
+    })();
+  </script>
+</header>

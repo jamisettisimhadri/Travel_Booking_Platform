@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>Privacy Policy | Tripway</title>
+  <meta name="description" content="Tripway Privacy Policy — how we collect, use, protect, and share your information when you book expeditions, stays, and treks with us."/>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+  <link href="{% static 'css/home.css' %}" rel="stylesheet"/>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+  {% include 'partials/notifications.html' %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#00261a",
+            "primary-container": "#0f3d2e",
+            "secondary": "#2c694e",
+            "secondary-container": "#aeeecb",
+            "surface": "#f3fcf4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf6ef",
+            "surface-container": "#e7f0e9",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "on-primary": "#ffffff",
+            "outline": "#717974",
+            "outline-variant": "#c0c8c3"
+          },
+          "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          "spacing": { "space-xl": "2.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-lg": "1.5rem", "space-2xl": "4rem", "space-xs": "0.25rem" },
+          "fontFamily": { "body": ["Plus Jakarta Sans", "system-ui", "sans-serif"], "headline": ["Plus Jakarta Sans", "system-ui", "sans-serif"] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .legal-page { max-width: 880px; margin: 0 auto; padding: 0 1rem; }
+    .legal-article h2 { font-size: 1.5rem; font-weight: 800; color: #00261a; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 1px solid #c0c8c3; padding-bottom: 0.5rem; }
+    .legal-article h3 { font-size: 1.125rem; font-weight: 700; color: #00261a; margin-top: 1.75rem; margin-bottom: 0.75rem; }
+    .legal-article p { margin-bottom: 1rem; line-height: 1.7; color: #151d19; }
+    .legal-article ul, .legal-article ol { margin-bottom: 1rem; padding-left: 1.5rem; color: #151d19; }
+    .legal-article li { margin-bottom: 0.5rem; line-height: 1.6; }
+    .legal-article a { color: #2c694e; text-decoration: underline; }
+    .legal-toc { background: #edf6ef; border: 1px solid #c0c8c3; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 2rem; }
+    .legal-toc h3 { margin-top: 0; font-size: 1rem; color: #00261a; }
+    .legal-toc ul { list-style: none; padding-left: 0; margin: 0.75rem 0 0 0; }
+    .legal-toc li { margin-bottom: 0.5rem; }
+    .legal-toc a { color: #414944; text-decoration: none; }
+    .legal-toc a:hover { color: #00261a; text-decoration: underline; }
+    .legal-meta { font-size: 0.875rem; color: #414944; border-top: 1px solid #c0c8c3; border-bottom: 1px solid #c0c8c3; padding: 1rem 0; margin: 2rem 0; }
+    .legal-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: #ffdad6; color: #93000a; font-size: 0.8125rem; font-weight: 700; margin-bottom: 1rem; }
+  </style>
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased">
+
+<!-- HEADER -->
+{% include 'partials/global_header.html' %}
+
+<main class="w-full bg-surface">
+  <div class="legal-page py-space-2xl pb-space-2xl">
+
+    <!-- BREADCRUMB -->
+    <nav class="flex items-center gap-2 mb-space-lg font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+      <a href="{% url 'index' %}" class="hover:text-primary transition-colors">Home</a>
+      <span class="text-outline-variant">/</span>
+      <span class="text-primary font-semibold">Privacy Policy</span>
+    </nav>
+
+    <!-- REVIEW BADGE -->
+    <span class="legal-badge mb-space-lg">
+      <span class="material-symbols-outlined text-sm text-secondary">gavel</span>
+      Draft for Legal Review — Not Yet Published
+    </span>
+
+    <!-- HERO -->
+    <header class="mb-space-2xl">
+      <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold mb-space-sm">Privacy Policy</h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant">Your journey, your data — and how Tripway protects both.</p>
+    </header>
+
+    <!-- TABLE OF CONTENTS -->
+    <section class="legal-toc mb-space-xl">
+      <h3 class="font-label-lg text-label-lg text-primary uppercase tracking-wider mb-space-sm">Contents</h3>
+      <ul>
+        <li><a href="#introduction">1. Introduction</a></li>
+        <li><a href="#information-collected">2. Information We Collect</a></li>
+        <li><a href="#personal-information">3. Personal Information</a></li>
+        <li><a href="#account-information">4. Account Information</a></li>
+        <li><a href="#booking-payment">5. Booking and Payment Information</a></li>
+        <li><a href="#location-gps">6. Location and GPS Data</a></li>
+        <li><a href="#how-we-use">7. How We Use Your Information</a></li>
+        <li><a href="#cookies-tracking">8. Cookies and Tracking Technologies</a></li>
+        <li><a href="#third-party">9. Third-Party Services</a></li>
+        <li><a href="#sharing-partners">10. Sharing Information with Travel Partners</a></li>
+        <li><a href="#data-storage">11. Data Storage and Protection</a></li>
+        <li><a href="#data-retention">12. Data Retention</a></li>
+        <li><a href="#user-rights">13. User Privacy Rights</a></li>
+        <li><a href="#account-deletion">14. Account Deletion</a></li>
+        <li><a href="#childrens-privacy">15. Children's Privacy</a></li>
+        <li><a href="#policy-updates">16. Policy Updates</a></li>
+        <li><a href="#contact">17. Contact Information</a></li>
+      </ul>
+    </section>
+
+    <!-- ARTICLE -->
+    <article class="legal-article" id="content">
+
+      <h2 id="introduction">1. Introduction</h2>
+      <p>Tripway Inc. ("Tripway", "we", "us", "our") operates the Tripway Travel Booking Platform at tripway.example and related services (the "Platform"). This Privacy Policy explains how we collect, use, disclose, protect, and process your personal information when you use the Platform to book expeditions, eco-lodges, wilderness treks, and related travel experiences.</p>
+      <p>This policy applies to all users of the Platform, including individual travellers, partner vendors, and administrators. By using the Platform, you consent to the practices described in this policy.</p>
+
+      <h2 id="information-collected">2. Information We Collect</h2>
+      <p>We collect information you provide directly to us, information we collect automatically, and information we receive from third parties.</p>
+      <h3>Information You Provide</h3>
+      <ul>
+        <li>Full name, email address, phone number, and mailing address</li>
+        <li>Account credentials (hashed password)</li>
+        <li>Payment details processed through our payment gateway</li>
+        <li>Travel preferences, trip dates, guest counts, and accessibility needs</li>
+        <li>Government ID or passport details where required for border crossing or permits</li>
+        <li>Emergency contact information</li>
+      </ul>
+      <h3>Information Collected Automatically</h3>
+      <ul>
+        <li>IP address, browser type, and device information</li>
+        <li>Pages visited, links clicked, and search queries on the Platform</li>
+        <li>Date and time stamps of your interactions</li>
+        <li>Approximate location derived from your IP address</li>
+      </ul>
+
+      <h2 id="personal-information">3. Personal Information</h3>
+      <p>"Personal Information" means any information that identifies or relates to you. We collect Personal Information when you register an account, make a booking, contact customer support, or subscribe to our newsletter. We do not collect sensitive personal information (such as racial or ethnic origin, political opinions, or health data) unless you voluntarily provide it in connection with a specific booking request (for example, dietary restrictions or accessibility needs), and only with your consent.</p>
+
+      <h2 id="account-information">4. Account Information</h3>
+      <p>When you create a Tripway account, you provide your name, email address, phone number, and a password. We store your password in hashed form using industry-standard cryptographic hashing. Your account information is used to authenticate you, manage your bookings, and communicate with you about your trips.</p>
+
+      <h2 id="booking-payment">5. Booking and Payment Information</h3>
+      <p>When you book a stay, trek, or expedition, we collect booking details including destination, dates, number of travellers, and special requests. Payment processing is handled by our payment gateway partners; Tripway does not store full credit card numbers on its own systems. We retain only payment transaction references and billing information necessary to issue invoices and process refunds.</p>
+
+      <h2 id="location-gps">6. Location and GPS Data</h3>
+      <p>With your explicit consent, the Platform may collect precise location data from your mobile device to support features such as offline maps, trail navigation, and emergency dispatch. You may revoke location permissions at any time through your device settings. GPS traces recorded during active expeditions are retained only for the duration of the trip and for a short period afterward to support search-and-rescue coordination if needed.</p>
+
+      <h2 id="how-we-use">7. How We Use Your Information</h3>
+      <p>We use your information to:</p>
+      <ul>
+        <li>Create and manage your Tripway account</li>
+        <li>Process bookings and issue confirmations</li>
+        <li>Communicate with you about your trips, including itinerary changes and safety alerts</li>
+        <li>Process payments and refunds</li>
+        <li>Provide customer support and field concierge services</li>
+        <li>Send operational updates (you may opt out of marketing emails at any time)</li>
+        <li>Improve the Platform and develop new features</li>
+        <li>Detect and prevent fraud and unauthorized access</li>
+        <li>Comply with legal obligations</li>
+      </ul>
+
+      <h2 id="cookies-tracking">8. Cookies and Tracking Technologies</h3>
+      <p>The Platform uses cookies and similar technologies to recognize your device, remember your preferences, and analyze usage. You may control cookies through your browser settings. Disabling cookies may affect the functionality of some parts of the Platform, including the booking flow.</p>
+      <ul>
+        <li><strong>Essential cookies</strong>: Required for the Platform to function (session management, security)</li>
+        <li><strong>Analytics cookies</strong>: Help us understand how users interact with the Platform</li>
+        <li><strong>Preference cookies</strong>: Remember your language, currency, and search preferences</li>
+      </ul>
+
+      <h2 id="third-party">9. Third-Party Services</h3>
+      <p>Tripway integrates with third-party services to provide core Platform functions. These services may collect information in accordance with their own privacy policies:</p>
+      <ul>
+        <li><strong>Payment processors:</strong> For processing bookings and refunds</li>
+        <li><strong>SMS/OTP delivery:</strong> For sending verification codes</li>
+        <li><strong>Mapping and satellite services:</strong> For maps, GPS coordinates, and trail navigation</li>
+        <li><strong>Authentication:</strong> Google sign-in (where offered)</li>
+      </ul>
+      <p>We encourage you to review the privacy policies of these third-party providers.</p>
+
+      <h2 id="sharing-partners">10. Sharing Information with Travel Partners</h3>
+      <p>We share information with verified travel partners (lodges, outfitters, guides, transport providers) only as necessary to fulfill your bookings. Shared information may include your name, contact details, trip dates, and special requirements. Partners are contractually obligated to use your information solely for the purpose of delivering your booked experience and may not use it for marketing without your separate consent.</p>
+      <p>We do not sell your Personal Information to third parties.</p>
+
+      <h2 id="data-storage">11. Data Storage and Protection</h3>
+      <p>Your information is stored on secure servers with access controls and encryption in transit using TLS 1.2 or higher. Access to Personal Information is restricted to authorized personnel who need it to perform their job functions. We follow industry best practices for data security; however, no method of transmission over the internet or electronic storage is 100% secure.</p>
+
+      <h2 id="data-retention">12. Data Retention</h3>
+      <p>We retain your Personal Information for as long as necessary to fulfill the purposes for which it was collected, including for legal, tax, and accounting purposes. Booking records are retained for a minimum of seven (7) years to comply with financial record-keeping requirements. Account data is retained until you request deletion, subject to legal holds.</p>
+
+      <h2 id="user-rights">13. User Privacy Rights</h3>
+      <p>Depending on your location, you may have the right to:</p>
+      <ul>
+        <li>Request access to the Personal Information we hold about you</li>
+        <li>Request correction of inaccurate or incomplete information</li>
+        <li>Request deletion of your information (subject to legal retention requirements)</li>
+        <li>Object to or restrict certain processing activities</li>
+        <li>Request a copy of your data in a portable format</li>
+        <li>Withdraw consent where processing is based on consent</li>
+      </ul>
+      <p>To exercise these rights, contact us using the details below.</p>
+
+      <h2 id="account-deletion">14. Account Deletion</h3>
+      <p>You may request deletion of your Tripway account by contacting privacy@tripway.example. Upon verified request, we will delete your account profile and associated Personal Information, except where retention is required by law (for example, financial transaction records) or where there is a legitimate ongoing legal claim.</p>
+
+      <h2 id="childrens-privacy">15. Children's Privacy</h3>
+      <p>The Platform is not directed to children under the age of 13. We do not knowingly collect Personal Information from children under 13. If you believe a child under 13 has provided us with Personal Information, please contact us and we will take steps to delete such information.</p>
+
+      <h2 id="policy-updates">16. Policy Updates</h3>
+      <p>We may update this Privacy Policy from time to time to reflect changes in our practices or legal requirements. When we make material changes, we will post the updated policy on this page with a revised "Last Updated" date. Your continued use of the Platform after changes are posted constitutes acceptance of the updated policy.</p>
+
+      <h2 id="contact">17. Contact Information</h3>
+      <p>If you have questions about this Privacy Policy or your personal information, please contact:</p>
+      <p>
+        Tripway Privacy Team<br/>
+        Email: privacy@tripway.example<br/>
+        Address: Tripway Inc., Privacy Office, Wilderness Registry Division<br/>
+        Phone: +1 (800) 412-TREK
+      </p>
+      <p class="text-on-surface-variant font-label-sm text-label-sm mt-space-md">Last Updated: November 6, 2026</p>
+    </article>
+
+    <!-- BACK TO HOME -->
+    <div class="mt-space-2xl">
+      <a href="{% url 'index' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all shadow-sm">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+{% include 'partials/global_footer.html' %}
+
+</body>
+</html>

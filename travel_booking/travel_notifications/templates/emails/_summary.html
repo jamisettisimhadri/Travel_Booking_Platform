@@ -1,0 +1,67 @@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e7f0e9;border-radius:8px;margin:14px 0 18px 0;">
+  <tr>
+    <td style="padding:14px 16px;background:#edf6ef;border-bottom:1px solid #e7f0e9;">
+      <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#2c694e;font-weight:700;">Booking summary</div>
+      <div style="font-size:17px;font-weight:800;color:#00261a;margin-top:4px;">{{ booking_reference }}</div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:6px 16px 14px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;line-height:1.6;">
+        <tr>
+          <td style="padding:7px 0;color:#717974;width:42%;">Service</td>
+          <td style="padding:7px 0;color:#151d19;font-weight:600;">{{ service_label }}</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 0;color:#717974;">Experience</td>
+          <td style="padding:7px 0;color:#151d19;font-weight:600;">{{ booking.item_name }}</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 0;color:#717974;">Destination</td>
+          <td style="padding:7px 0;color:#151d19;">{{ destination }}</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 0;color:#717974;">Travel dates</td>
+          <td style="padding:7px 0;color:#151d19;">{{ display_dates }}</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 0;color:#717974;">Guests / travellers</td>
+          <td style="padding:7px 0;color:#151d19;">{{ booking.guests }}</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 0;color:#717974;">Partner</td>
+          <td style="padding:7px 0;color:#151d19;">{{ booking.partner_name|default:"Tripway verified partner" }}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+{% if passengers %}
+<div style="font-size:13px;font-weight:700;color:#00261a;margin:0 0 6px 0;">Passenger information</div>
+<ul style="margin:0 0 16px 18px;padding:0;font-size:12px;line-height:1.7;color:#414944;">
+  {% for passenger in passengers %}<li>{{ passenger }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e7f0e9;border-radius:8px;margin:0 0 18px 0;">
+  <tr>
+    <td style="padding:14px 16px;background:#f3fcf4;border-bottom:1px solid #e7f0e9;">
+      <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#2c694e;font-weight:700;">Payment</div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:10px 16px 14px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;line-height:1.6;">
+        <tr><td style="padding:5px 0;color:#717974;">Subtotal</td><td align="right" style="padding:5px 0;color:#151d19;">{{ subtotal_display }}</td></tr>
+        <tr><td style="padding:5px 0;color:#717974;">Taxes</td><td align="right" style="padding:5px 0;color:#151d19;">{{ taxes_display }}</td></tr>
+        <tr><td style="padding:5px 0;color:#717974;">Fees</td><td align="right" style="padding:5px 0;color:#151d19;">{{ fees_display }}</td></tr>
+        <tr><td style="padding:8px 0 5px 0;color:#00261a;font-weight:800;border-top:1px solid #e7f0e9;">Total</td><td align="right" style="padding:8px 0 5px 0;color:#00261a;font-weight:800;border-top:1px solid #e7f0e9;">{{ total_display }}</td></tr>
+        <tr><td style="padding:5px 0;color:#717974;">Payment status</td><td align="right" style="padding:5px 0;color:#151d19;font-weight:700;">{{ booking.payment_status }}</td></tr>
+        <tr><td style="padding:5px 0;color:#717974;">Payment reference</td><td align="right" style="padding:5px 0;color:#151d19;">{{ booking.payment_reference|default:"—" }}</td></tr>
+        <tr><td style="padding:5px 0;color:#717974;">Payment method</td><td align="right" style="padding:5px 0;color:#151d19;">{{ booking.payment_method|default:"—" }}</td></tr>
+        <tr><td style="padding:5px 0;color:#717974;">Paid on</td><td align="right" style="padding:5px 0;color:#151d19;">{{ paid_at_display }}</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>

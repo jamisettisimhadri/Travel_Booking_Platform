@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Tripway{% endblock %}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3fcf4;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#151d19;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3fcf4;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #c0c8c3;">
+          <tr>
+            <td style="background:#00261a;padding:26px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <div style="font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-0.02em;color:#ffffff;">TRIPWAY</div>
+                    <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#aeeecb;margin-top:6px;">Wilderness &amp; Stays</div>
+                  </td>
+                  <td align="right" style="font-size:11px;color:#aeeecb;line-height:1.5;">
+                    {% block eyebrow %}Booking update{% endblock %}<br/>
+                    {{ booking_reference }}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:30px 32px 8px 32px;">
+              {% block content %}{% endblock %}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 32px 30px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e7f0e9;">
+                <tr>
+                  <td style="padding-top:18px;font-size:12px;line-height:1.7;color:#414944;">
+                    <strong style="color:#00261a;">Tripway Support</strong><br/>
+                    <a href="mailto:{{ support_email }}" style="color:#2c694e;text-decoration:none;">{{ support_email }}</a>
+                    &nbsp;·&nbsp; {{ support_phone }}<br/>
+                    24/7 concierge for active travellers.
+                  </td>
+                  <td align="right" style="padding-top:18px;font-size:11px;line-height:1.6;color:#717974;">
+                    © {{ year }} Tripway Inc.<br/>
+                    <a href="{{ site_url }}" style="color:#2c694e;text-decoration:none;">{{ site_url }}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <div style="max-width:620px;margin:14px auto 0;font-size:10px;line-height:1.5;color:#717974;text-align:center;">
+          This is a transactional email about your Tripway booking. Please do not reply directly to this message.
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

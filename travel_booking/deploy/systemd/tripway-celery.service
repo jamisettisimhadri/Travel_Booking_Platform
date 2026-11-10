@@ -1,0 +1,16 @@
+[Unit]
+Description=Tripway Celery Worker
+After=network.target redis.service
+
+[Service]
+Type=simple
+User=tripway
+Group=tripway
+WorkingDirectory=/var/www/tripway/travel_booking
+EnvironmentFile=/var/www/tripway/travel_booking/.env.production
+ExecStart=/var/www/tripway/travel/bin/celery -A travel_booking worker --loglevel=INFO --concurrency=4 --queues=tripway
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

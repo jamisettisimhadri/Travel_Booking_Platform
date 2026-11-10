@@ -1,0 +1,81 @@
+# Tripway production stack (Linux): Django + MySQL + Redis + Celery
+# Usage: docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-travel_booking}
+      MYSQL_USER: ${DB_USER:-tripway}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-changeme}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-changeme}
+    command: >-
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --max_connections=200
+      --innodb_buffer_pool_size=1G
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/tripway.cnf
+    ports:
+      - "3307:3306"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+
+  web:
+    build: ../
+    restart: unless-stopped
+    env_file:
+      - ../.env.production
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      DB_HOST: db
+      DB_PORT: "3306"
+      CELERY_TASK_ALWAYS_EAGER: "false"
+    command: gunicorn -c deploy/gunicorn/gunicorn.conf.py travel_booking.wsgi:application
+    volumes:
+      - ../media:/var/www/tripway/media
+      - ../static:/var/www/tripway/static
+    ports:
+      - "8001:8001"
+    depends_on:
+      - db
+      - redis
+
+  celery:
+    build: ../
+    restart: unless-stopped
+    env_file:
+      - ../.env.production
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      DB_HOST: db
+      CELERY_TASK_ALWAYS_EAGER: "false"
+    command: celery -A travel_booking worker --loglevel=INFO --concurrency=4
+    depends_on:
+      - db
+      - redis
+
+  beat:
+    build: ../
+    restart: unless-stopped
+    env_file:
+      - ../.env.production
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      DB_HOST: db
+    command: celery -A travel_booking beat --loglevel=INFO
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  db_data:

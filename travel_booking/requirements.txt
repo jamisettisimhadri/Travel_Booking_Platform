@@ -1,0 +1,22 @@
+Django==5.2.18
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+mysqlclient==2.3.0
+pillow==13.0.0
+qrcode==8.2
+reportlab==5.1.0
+requests==2.34.2
+google-auth==2.62.0
+redis==8.1.0
+django-redis==7.0.0
+celery==5.7.0
+razorpay==2.0.1
+gunicorn==26.2.0
+psutil==7.2.2
+locust==2.47.0
+
+# ---------------------------------------------------------------------------
+# Optional (production extras — uncomment when deploying)
+# ---------------------------------------------------------------------------
+# django-storages[boto3]==1.14.4
+# sentry-sdk==2.3.0

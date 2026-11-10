@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>Terms of Service | Tripway</title>
+  <meta name="description" content="Tripway Terms of Service — governing the use of the Tripway Travel Booking Platform, bookings, payments, cancellations, and platform rules."/>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+  <link href="{% static 'css/home.css' %}" rel="stylesheet"/>
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+  {% include 'partials/notifications.html' %}
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#00261a",
+            "primary-container": "#0f3d2e",
+            "secondary": "#2c694e",
+            "secondary-container": "#aeeecb",
+            "surface": "#f3fcf4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf6ef",
+            "surface-container": "#e7f0e9",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "on-primary": "#ffffff",
+            "outline": "#717974",
+            "outline-variant": "#c0c8c3"
+          },
+          "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          "spacing": { "space-xl": "2.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-lg": "1.5rem", "space-2xl": "4rem", "space-xs": "0.25rem" },
+          "fontFamily": { "body": ["Plus Jakarta Sans", "system-ui", "sans-serif"], "headline": ["Plus Jakarta Sans", "system-ui", "sans-serif"] }
+        }
+      }
+    };
+  </script>
+  <style>
+    .legal-page { max-width: 880px; margin: 0 auto; padding: 0 1rem; }
+    .legal-article h2 { font-size: 1.5rem; font-weight: 800; color: #00261a; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 1px solid #c0c8c3; padding-bottom: 0.5rem; }
+    .legal-article h3 { font-size: 1.125rem; font-weight: 700; color: #00261a; margin-top: 1.75rem; margin-bottom: 0.75rem; }
+    .legal-article p { margin-bottom: 1rem; line-height: 1.7; color: #151d19; }
+    .legal-article ul, .legal-article ol { margin-bottom: 1rem; padding-left: 1.5rem; color: #151d19; }
+    .legal-article li { margin-bottom: 0.5rem; line-height: 1.6; }
+    .legal-article a { color: #2c694e; text-decoration: underline; }
+    .legal-toc { background: #edf6ef; border: 1px solid #c0c8c3; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 2rem; }
+    .legal-toc h3 { margin-top: 0; font-size: 1rem; color: #00261a; }
+    .legal-toc ul { list-style: none; padding-left: 0; margin: 0.75rem 0 0 0; }
+    .legal-toc li { margin-bottom: 0.5rem; }
+    .legal-toc a { color: #414944; text-decoration: none; }
+    .legal-toc a:hover { color: #00261a; text-decoration: underline; }
+    .legal-meta { font-size: 0.875rem; color: #414944; border-top: 1px solid #c0c8c3; border-bottom: 1px solid #c0c8c3; padding: 1rem 0; margin: 2rem 0; }
+    .legal-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: #ffdad6; color: #93000a; font-size: 0.8125rem; font-weight: 700; margin-bottom: 1rem; }
+  </style>
+</head>
+
+<body class="bg-surface font-body-md text-on-surface antialiased">
+
+<!-- HEADER -->
+{% include 'partials/global_header.html' %}
+
+<main class="w-full bg-surface">
+  <div class="legal-page py-space-2xl pb-space-2xl">
+
+    <!-- BREADCRUMB -->
+    <nav class="flex items-center gap-2 mb-space-lg font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+      <a href="{% url 'index' %}" class="hover:text-primary transition-colors">Home</a>
+      <span class="text-outline-variant">/</span>
+      <span class="text-primary font-semibold">Terms of Service</span>
+    </nav>
+
+    <!-- REVIEW BADGE -->
+    <span class="legal-badge mb-space-lg">
+      <span class="material-symbols-outlined text-sm text-secondary">gavel</span>
+      Draft for Legal Review — Not Yet Published
+    </span>
+
+    <!-- HERO -->
+    <header class="mb-space-2xl">
+      <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-extrabold">Terms of Service</h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant">The terms that govern your use of Tripway — read them before you book.</p>
+    </header>
+
+    <!-- TABLE OF CONTENTS -->
+    <section class="legal-toc mb-space-xl">
+      <h3 class="font-label-lg text-label-lg text-primary uppercase tracking-wider mb-space-sm">Contents</h3>
+      <ul>
+        <li><a href="#introduction">1. Introduction</a></li>
+        <li><a href="#acceptance">2. Acceptance of Terms</a></li>
+        <li><a href="#account-registration">3. Account Registration</a></li>
+        <li><a href="#customer-responsibilities">4. Customer Responsibilities</a></li>
+        <li><a href="#vendor-responsibilities">5. Vendor Responsibilities</a></li>
+        <li><a href="#booking-policies">6. Booking Policies</a></li>
+        <li><a href="#payment-terms">7. Payment Terms</a></li>
+        <li><a href="#cancellation-policy">8. Cancellation Policy</a></li>
+        <li><a href="#refund-policy">9. Refund Policy</a></li>
+        <li><a href="#property-booking-rules">10. Property Booking Rules</a></li>
+        <li><a href="#trekking-safety">11. Trekking and Adventure Safety</a></li>
+        <li><a href="#travel-requirements">12. Travel Requirements</a></li>
+        <li><a href="#prohibited-activities">13. Prohibited Activities</a></li>
+        <li><a href="#intellectual-property">14. Intellectual Property</a></li>
+        <li><a href="#limitation-of-liability">15. Limitation of Liability</a></li>
+        <li><a href="#account-termination">16. Account Termination</a></li>
+        <li><a href="#dispute-resolution">17. Dispute Resolution</a></li>
+        <li><a href="#governing-law">18. Governing Law</a></li>
+        <li><a href="#contact">19. Contact Information</a></li>
+      </ul>
+    </section>
+
+    <!-- ARTICLE -->
+    <article class="legal-article" id="content">
+
+      <h2 id="introduction">1. Introduction</h2>
+      <p>Welcome to Tripway. These Terms of Service ("Terms") form a binding agreement between you ("you", "User", "Customer") and Tripway Inc. ("Tripway", "we", "us", "our"). They govern your access to and use of the Tripway Travel Booking Platform (the "Platform"), including our website, mobile features, and related services.</p>
+      <p>By accessing or using the Platform, you agree to these Terms, our Privacy Policy, and any additional terms applicable to specific services. If you do not agree, you may not use the Platform.</p>
+
+      <h2 id="acceptance">2. Acceptance of Terms</h2>
+      <p>Creating an account, making a booking, or otherwise using the Platform constitutes your acceptance of these Terms. If you are using the Platform on behalf of an organization, you represent that you have authority to bind that organization to these Terms.</p>
+
+      <h2 id="account-registration">3. Account Registration</h3>
+      <p>To use certain features of the Platform, you must register for an account. You agree to provide accurate, current, and complete information during registration and to update it as it changes. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.</p>
+      <p>Tripway reserves the right to suspend or terminate accounts that violate these Terms or that are used for fraudulent or unlawful purposes.</p>
+
+      <h2 id="customer-responsibilities">4. Customer Responsibilities</h3>
+      <p>As a Customer, you agree to:</p>
+      <ul>
+        <li>Provide truthful information when making bookings</li>
+        <li>Comply with all applicable laws, regulations, and venue rules</li>
+        <li>Treat Tripway staff, guides, vendors, and other travellers with respect</li>
+        <li>Follow safety instructions provided by guides and property operators</li>
+        <li>Carry required travel documents, permits, and identification</li>
+      </ul>
+
+      <h2 id="vendor-responsibilities">5. Vendor Responsibilities</h3>
+      <p>Vendors (lodges, outfitters, guides, transport providers) listed on the Platform are independent contractors, not employees or agents of Tripway. Vendors are responsible for:</p>
+      <ul>
+        <li>The accuracy of their listings, pricing, and availability</li>
+        <li>The quality and safety of the services they provide</li>
+        <li>Compliance with local licensing, permitting, and environmental regulations</li>
+        <li>Maintaining appropriate insurance as required by law</li>
+      </ul>
+      <p>Tripway does not guarantee vendor performance and is not a party to the direct service contract between you and the vendor, except where Tripway acts as a payment or booking facilitator.</p>
+
+      <h2 id="booking-policies">6. Booking Policies</h3>
+      <p>All bookings made through the Platform are subject to availability and confirmation by the relevant vendor. A booking is confirmed only when you receive a booking confirmation from Tripway. Prices are displayed in the currency shown on the Platform and include applicable taxes unless otherwise stated.</p>
+
+      <h2 id="payment-terms">7. Payment Terms</h3>
+      <p>Payment is processed at the time of booking unless otherwise specified. Tripway accepts payment through its integrated payment gateway partners. You authorize Tripway or its payment partners to charge your chosen payment method for the booking amount, plus any applicable taxes and fees.</p>
+      <p>If a payment is declined or fails, your booking may be cancelled. Tripway is not responsible for delays or failures caused by your payment provider.</p>
+
+      <h2 id="cancellation-policy">8. Cancellation Policy</h3>
+      <p>Cancellation terms vary by vendor and experience type. Each listing displays its cancellation terms before you confirm a booking. Typical terms include:</p>
+      <ul>
+        <li><strong>Flexible:</strong> Full refund up to 48 hours before check-in or departure</li>
+        <li><strong>Moderate:</strong> Full refund up to 7 days before check-in or departure</li>
+        <li><strong>Strict:</strong> No refund within 14 days of check-in or departure</li>
+      </ul>
+      <p>To cancel, contact Tripway support or manage your booking through your account dashboard.</p>
+
+      <h2 id="refund-policy">9. Refund Policy</h3>
+      <p>Approved refunds are issued to the original payment method. Refund processing times depend on your payment provider and may take up to 10 business days to appear on your statement. Tripway does not issue cash refunds.</p>
+      <p>No-shows and late arrivals are not eligible for refunds unless the vendor's cancellation policy expressly provides otherwise.</p>
+
+      <h2 id="property-booking-rules">10. Property Booking Rules</h3>
+      <p>When booking a lodge or stay, you agree to:</p>
+      <ul>
+        <li>Observe check-in and check-out times</li>
+        <li>Respect maximum occupancy limits</li>
+        <li>Prohibit smoking, open flames, and pets unless expressly allowed by the property</li>
+        <li>Be responsible for damage to property caused by you or your guests</li>
+        <li>Follow quiet hours and property-specific rules</li>
+      </ul>
+
+      <h2 id="trekking-safety">11. Trekking and Adventure Safety</h3>
+      <p>Wilderness trekking and adventure activities involve inherent risks, including weather hazards, terrain dangers, wildlife encounters, and altitude-related illness. By booking a trek or expedition, you acknowledge these risks and agree to:</p>
+      <ul>
+        <li>Follow all instructions from your guide</li>
+        <li>Carry recommended gear and personal medication</li>
+        <li>Inform your guide of any medical conditions</li>
+        <li>Not deviate from the designated route without guide approval</li>
+      </ul>
+      <p>Tripway strongly recommends that all trekkers obtain travel insurance covering emergency evacuation and medical treatment.</p>
+
+      <h2 id="travel-requirements">12. Travel Requirements</h3>
+      <p>You are responsible for obtaining all required travel documents, including passports, visas, permits, and vaccinations, for your destination. Tripway provides visa guidance for informational purposes only and does not guarantee entry into any country.</p>
+
+      <h2 id="prohibited-activities">13. Prohibited Activities</h3>
+      <p>You may not use the Platform to:</p>
+      <ul>
+        <li>Post fraudulent or misleading listings or reviews</li>
+        <li>Attempt to bypass payment or booking systems</li>
+        <li>Harass, threaten, or abuse other users or Tripway staff</li>
+        <li>Engage in unlawful activities, including poaching, trafficking, or environmental damage</li>
+        <li>Reverse-engineer, scrape, or otherwise interfere with the Platform</li>
+      </ul>
+      <p>Violations may result in account termination and, where applicable, referral to law enforcement.</p>
+
+      <h2 id="intellectual-property">14. Intellectual Property</h3>
+      <p>All content on the Platform, including text, images, logos, designs, and software, is owned by Tripway or its licensors and is protected by copyright, trademark, and other laws. You may not reproduce, distribute, or create derivative works from Platform content without Tripway's express written permission.</p>
+
+      <h2 id="limitation-of-liability">15. Limitation of Liability</h3>
+      <p>To the fullest extent permitted by law, Tripway and its affiliates, officers, employees, and agents are not liable for indirect, incidental, consequential, special, or punitive damages arising from your use of the Platform or any booking made through it, including loss of data, loss of profits, or travel disruption.</p>
+      <p>Tripway's total aggregate liability for any claim arising under these Terms shall not exceed the amount you paid to Tripway for the specific booking or service giving rise to the claim.</p>
+      <p>Tripway is not a party to the direct contract between you and a vendor and is not responsible for vendor actions, omissions, or service quality.</p>
+
+      <h2 id="account-termination">16. Account Termination</h3>
+      <p>Tripway may suspend or terminate your account at any time, with or without notice, for violations of these Terms or for any other lawful reason. Upon termination, your right to use the Platform ceases immediately. Prepaid amounts may be refunded at Tripway's discretion, less any amounts owed to vendors.</p>
+
+      <h2 id="dispute-resolution">17. Dispute Resolution</h3>
+      <p>If you have a dispute with Tripway, please contact us first at support@tripway.example. We will attempt to resolve the issue informally. If informal resolution fails, disputes may be resolved through mediation or arbitration in accordance with applicable rules, or in a court of competent jurisdiction as described in the Governing Law section.</p>
+      <p>Disputes between you and a vendor should be directed to the vendor directly, though Tripway may assist in facilitating communication.</p>
+
+      <h2 id="governing-law">18. Governing Law</h3>
+      <p>These Terms are governed by and construed in accordance with the laws of the jurisdiction in which Tripway Inc. is incorporated, without regard to conflict-of-laws principles. Any legal action arising out of or relating to these Terms shall be brought in the courts located in that jurisdiction.</p>
+
+      <h2 id="contact">19. Contact Information</h3>
+      <p>If you have questions about these Terms, please contact:</p>
+      <p>
+        Tripway Legal Team<br/>
+        Email: legal@tripway.example<br/>
+        Address: Tripway Inc., Legal Division<br/>
+        Phone: +1 (800) 412-TREK
+      </p>
+      <p class="text-on-surface-variant font-label-sm text-label-sm mt-space-md">Last Updated: November 6, 2026</p>
+    </article>
+
+    <!-- BACK TO HOME -->
+    <div class="mt-space-2xl">
+      <a href="{% url 'index' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all shadow-sm">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+{% include 'partials/global_footer.html' %}
+
+</body>
+</html>

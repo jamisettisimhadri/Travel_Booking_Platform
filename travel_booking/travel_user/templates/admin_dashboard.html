@@ -1,0 +1,3306 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Portal | Tripway — Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  
+  <!-- CSS & Dependencies -->
+  <link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}?v=20261106"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00261a",
+            "primary-container": "#0f3d2e",
+            "secondary": "#2c694e",
+            "secondary-container": "#aeeecb",
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-primary-container": "#7ba894",
+            "on-secondary-container": "#0e5138",
+            "surface": "#f3fcf4",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#edf6ef",
+            "surface-container": "#e7f0e9",
+            "surface-container-high": "#e1eae3",
+            "surface-container-highest": "#dce5de",
+            "on-surface": "#151d19",
+            "on-surface-variant": "#414944",
+            "outline": "#717974",
+            "outline-variant": "#c0c8c3",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "secondary-fixed": "#b1f0ce"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <script>
+    /* Route guard: the Command Center is admin-only. This runs before the
+       dashboard body so a signed-out or non-admin visitor never sees it, and
+       re-checks on Back/forward-cache restores. */
+    (function () {
+      var ADMIN_ROLES = ['admin', 'super_admin', 'finance_admin', 'operations_admin', 'support_admin'];
+
+      function readUser() {
+        var raw = null;
+        try {
+          raw = localStorage.getItem('tripway_user') || localStorage.getItem('tripway_admin_user');
+        } catch (error) { return null; }
+        try { return raw ? JSON.parse(raw) : null; } catch (error) { return null; }
+      }
+
+      function hasToken() {
+        try {
+          return !!(
+            localStorage.getItem('access_token') ||
+            localStorage.getItem('refresh_token') ||
+            localStorage.getItem('tripway_admin_token') ||
+            localStorage.getItem('tripway_admin_refresh')
+          );
+        } catch (error) { return false; }
+      }
+
+      function enforce() {
+        var user = readUser();
+        var role = String((user && user.role) || '').toLowerCase();
+        if (hasToken() && ADMIN_ROLES.indexOf(role) !== -1) return true;
+        window.location.replace("{% url 'home' %}");
+        return false;
+      }
+
+      if (!enforce()) return;
+      window.addEventListener('pageshow', function (event) { if (event.persisted) enforce(); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) enforce(); });
+    })();
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- CONFIRMATION PROMPT MODAL -->
+<div id="confirm-dialog" class="modal-backdrop">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <span class="font-bold text-on-surface flex items-center gap-2 text-sm">
+        <span class="material-symbols-outlined text-error">warning</span>
+        <span id="confirm-title">Confirm Action</span>
+      </span>
+      <button onclick="closeConfirm()" class="btn-icon"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body"><p id="confirm-message" class="text-on-surface-variant text-xs leading-relaxed">Are you sure?</p></div>
+    <div class="modal-footer">
+      <button onclick="closeConfirm()" class="btn-secondary text-xs">Cancel</button>
+      <button id="confirm-ok" class="btn-danger text-xs"><span class="material-symbols-outlined text-sm">check</span>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SIDEBAR NAVIGATION (All 13 Modules)
+     ============================================================ -->
+<aside id="admin-sidebar" class="fixed left-0 top-0 h-full w-72 bg-white z-50 flex flex-col justify-between shadow-[1px_0_8px_rgba(15,61,46,0.06)] border-r border-surface-container">
+  <div class="flex flex-col h-full overflow-hidden">
+    <!-- Brand Logo -->
+    <div class="p-4 border-b border-surface-container flex items-center justify-between">
+      <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+        <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-secondary-fixed shadow-sm">
+          <span class="material-symbols-outlined text-2xl">explore</span>
+        </div>
+        <div>
+          <div class="text-base font-bold text-primary tracking-tight leading-none">Tripway</div>
+          <div class="text-[10px] font-bold text-secondary uppercase tracking-widest mt-0.5">Admin Portal</div>
+        </div>
+      </a>
+      <span id="sidebar-role-indicator" class="role-badge role-super text-[10px]">Super Admin</span>
+    </div>
+
+    <!-- Active Navigation List -->
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1" id="admin-sidebar-nav">
+      
+      <div class="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Core Operations</div>
+      
+      <button class="admin-nav-item active" data-mod="overview" onclick="switchAdminView('overview')">
+        <span class="material-symbols-outlined text-lg">dashboard</span>
+        <span class="flex-1">Overview Dashboard</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="partners" onclick="switchAdminView('partners')">
+        <span class="material-symbols-outlined text-lg">store</span>
+        <span class="flex-1">Partner Management</span>
+        <span class="badge badge-yellow text-[10px] font-mono px-1.5 py-0" id="badge-pending-partners">14</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="lodges" onclick="switchAdminView('lodges')">
+        <span class="material-symbols-outlined text-lg">cottage</span>
+        <span class="flex-1">Lodges &amp; Stays</span>
+        <span class="badge badge-grey text-[10px] font-mono px-1.5 py-0">48</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="treks" onclick="switchAdminView('treks')">
+        <span class="material-symbols-outlined text-lg">hiking</span>
+        <span class="flex-1">Guided Treks &amp; Expeditions</span>
+        <span class="badge badge-green text-[10px] font-mono px-1.5 py-0">32</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="bookings" onclick="switchAdminView('bookings')">
+        <span class="material-symbols-outlined text-lg">luggage</span>
+        <span class="flex-1">Bookings &amp; Guests</span>
+        <span class="badge badge-blue text-[10px] font-mono px-1.5 py-0" id="badge-total-bookings">148</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="gps" onclick="switchAdminView('gps')">
+        <span class="material-symbols-outlined text-lg">satellite_alt</span>
+        <span class="flex-1">Live Operations &amp; GPS</span>
+        <span class="w-2 h-2 rounded-full bg-secondary animate-pulse mr-1"></span>
+      </button>
+
+      <div class="px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Finance &amp; Sustainability</div>
+
+      <button class="admin-nav-item" data-mod="financials" onclick="switchAdminView('financials')">
+        <span class="material-symbols-outlined text-lg">account_balance_wallet</span>
+        <span class="flex-1">Financials &amp; Payouts</span>
+        <span class="badge badge-yellow text-[10px] font-mono px-1.5 py-0" id="badge-pending-payouts">5</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="eco" onclick="switchAdminView('eco')">
+        <span class="material-symbols-outlined text-lg">eco</span>
+        <span class="flex-1">Eco &amp; Carbon Ledger</span>
+        <span class="badge badge-green text-[10px] font-mono px-1.5 py-0">1.8k t</span>
+      </button>
+
+      <div class="px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Customer &amp; Quality</div>
+
+      <button class="admin-nav-item" data-mod="customers" onclick="switchAdminView('customers')">
+        <span class="material-symbols-outlined text-lg">group</span>
+        <span class="flex-1">Customer Management</span>
+        <span class="badge badge-grey text-[10px] font-mono px-1.5 py-0">1,420</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="reviews" onclick="switchAdminView('reviews')">
+        <span class="material-symbols-outlined text-lg">reviews</span>
+        <span class="flex-1">Reviews &amp; Complaints</span>
+        <span class="badge badge-red text-[10px] font-mono px-1.5 py-0" id="badge-complaints">3</span>
+      </button>
+
+      <div class="px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Intelligence &amp; System</div>
+
+      <button class="admin-nav-item" data-mod="reports" onclick="switchAdminView('reports')">
+        <span class="material-symbols-outlined text-lg">analytics</span>
+        <span class="flex-1">Reports &amp; Analytics</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="notifications" onclick="switchAdminView('notifications')">
+        <span class="material-symbols-outlined text-lg">cell_tower</span>
+        <span class="flex-1">Notifications &amp; Support</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="email_logs" onclick="switchAdminView('email_logs')">
+        <span class="material-symbols-outlined text-lg">outgoing_mail</span>
+        <span class="flex-1">Email Delivery Logs</span>
+        <span class="badge badge-red text-[10px] font-mono px-1.5 py-0" id="badge-email-failures" hidden>0</span>
+      </button>
+
+      <button class="admin-nav-item" data-mod="settings" onclick="switchAdminView('settings')">
+        <span class="material-symbols-outlined text-lg">settings</span>
+        <span class="flex-1">Admin Settings &amp; RBAC</span>
+      </button>
+
+      <div class="h-px bg-surface-container my-2"></div>
+
+      <button type="button" onclick="adminLogout()" class="admin-nav-item text-error hover:bg-error-container/30">
+        <span class="material-symbols-outlined text-lg text-error">logout</span>
+        <span class="flex-1">Log Out</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Bottom Status -->
+    <div class="p-3 bg-surface-container-low border-t border-surface-container">
+      <div class="flex items-center justify-between text-xs font-semibold text-on-surface mb-1">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-secondary"></span>Iridium LEO
+        </span>
+        <span class="font-mono text-secondary">99.98%</span>
+      </div>
+      <div class="text-[11px] text-on-surface-variant flex justify-between">
+        <span>Node: US-EAST-01</span>
+        <span>Mesh: Strict</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ============================================================
+     MAIN PORTAL VIEWPORT WRAPPER
+     ============================================================ -->
+<div class="pl-72 flex flex-col min-h-screen">
+
+  <!-- TOP HEADER -->
+  <header class="fixed top-0 left-72 right-0 h-16 bg-white/95 backdrop-blur-md z-40 border-b border-surface-container px-6 flex items-center justify-between gap-4">
+    <!-- Left: Mobile Toggle & Global Search -->
+    <div class="flex items-center gap-3 flex-1 max-w-xl">
+      <button class="btn-icon md:hidden" onclick="toggleAdminSidebar()">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="search-bar flex-1">
+        <span class="material-symbols-outlined text-secondary text-base">search</span>
+        <input id="admin-global-search" placeholder="Search partner applications, expedition codes, bookings, SAR logs..." oninput="adminGlobalSearch(this.value)" type="search"/>
+      </div>
+    </div>
+
+    <!-- Right Controls: Regional Scope, Role Switcher, Alerts, User Profile -->
+    <div class="flex items-center gap-3">
+      
+      <!-- Regional Scope Toggle -->
+      <div class="hidden xl:flex items-center bg-surface-container rounded-xl p-1 text-xs font-semibold">
+        <button class="px-2.5 py-1 rounded-lg bg-white text-on-surface shadow-xs" onclick="setAdminRegion('global', this)">Global</button>
+        <button class="px-2.5 py-1 rounded-lg text-on-surface-variant hover:text-on-surface" onclick="setAdminRegion('americas', this)">Americas</button>
+        <button class="px-2.5 py-1 rounded-lg text-on-surface-variant hover:text-on-surface" onclick="setAdminRegion('emea', this)">EMEA</button>
+        <button class="px-2.5 py-1 rounded-lg text-on-surface-variant hover:text-on-surface" onclick="setAdminRegion('apac', this)">APAC</button>
+      </div>
+
+      <!-- Quick Role Switcher (For testing RBAC access instantly) -->
+      <div class="relative">
+        <select id="role-switcher" onchange="switchAdminRole(this.value)" class="text-xs font-bold py-1.5 px-3 rounded-xl border border-surface-container-high bg-surface-container-low text-primary outline-none cursor-pointer hover:border-secondary">
+          <option value="super_admin">Role: Super Admin</option>
+          <option value="finance_admin">Role: Finance Admin</option>
+          <option value="operations_admin">Role: Operations Admin</option>
+          <option value="support_admin">Role: Support Admin</option>
+        </select>
+      </div>
+
+      <!-- Notifications Bell -->
+      <div class="relative">
+        <button class="btn-icon" onclick="toggleAdminNotifs()" title="System Alerts">
+          <span class="material-symbols-outlined text-lg">notifications</span>
+          <span class="absolute 1 top-1 right-1 w-2 h-2 rounded-full bg-error"></span>
+        </button>
+        <!-- Alerts dropdown -->
+        <div id="admin-notif-drawer" class="hidden absolute right-0 top-11 w-80 bg-white rounded-2xl shadow-xl border border-surface-container z-50 p-4 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container font-bold text-xs">
+            <span>Critical Operations Alerts</span>
+            <span class="badge badge-red">3 Urgent</span>
+          </div>
+          <div class="text-xs space-y-2">
+            <div class="p-2.5 rounded-xl bg-error-container/20 text-on-surface border border-error/20 flex gap-2">
+              <span class="material-symbols-outlined text-error text-base">emergency</span>
+              <div><strong>SOS Standby:</strong> EXP-2026-001 in John Gardner Pass pinged normal.</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-yellow-50 text-on-surface border border-yellow-200 flex gap-2">
+              <span class="material-symbols-outlined text-yellow-600 text-base">store</span>
+              <div><strong>Partner Queue:</strong> 14 outfitter registrations pending KYC approval.</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50 text-on-surface border border-blue-200 flex gap-2">
+              <span class="material-symbols-outlined text-blue-600 text-base">payments</span>
+              <div><strong>Payout Trigger:</strong> 5 disbursements ready for batch clearing.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-5 w-px bg-surface-container-high"></div>
+
+      <!-- User Info & Logout -->
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex flex-col text-right">
+          <span class="text-xs font-bold text-on-surface" id="admin-header-name">Marcus Vance</span>
+          <span class="text-[10px] text-secondary font-semibold" id="admin-header-title">Super Admin &amp; Security Director</span>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-primary text-secondary-fixed flex items-center justify-center font-bold text-xs" id="admin-header-avatar">
+          MV
+        </div>
+        <button class="btn-icon hover:bg-error-container hover:text-error text-on-surface-variant" onclick="adminLogout()" title="Log Out">
+          <span class="material-symbols-outlined text-lg">logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER BREADCRUMB BAR -->
+  <div class="fixed top-16 left-72 right-0 h-10 bg-surface-container-low/90 backdrop-blur-sm z-30 flex items-center justify-between px-6 border-b border-surface-container">
+    <div class="flex items-center gap-2 text-xs text-on-surface-variant font-medium">
+      <span>Command Center</span>
+      <span class="material-symbols-outlined text-xs">chevron_right</span>
+      <span class="font-bold text-primary" id="admin-breadcrumb-title">Overview Dashboard</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+      <span class="text-[11px] font-semibold text-secondary" id="admin-live-clock">2026-11-05 21:55:00 UTC</span>
+    </div>
+  </div>
+
+  <!-- MAIN SCROLLABLE VIEWPORT -->
+  <main class="flex-1 pt-[6.5rem] px-6 pb-8">
+
+<!-- ============================================================
+     ADMIN MODALS & ACTION DIALOGS
+     ============================================================ -->
+
+<!-- Modal: Partner Application Review & KYC Dossier -->
+<div id="modal-admin-partner" class="modal-backdrop">
+  <div class="modal-box modal-lg">
+    <div class="modal-header">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">store</span>
+        <span class="font-bold text-sm text-on-surface" id="partner-modal-title">Partner Enterprise Dossier</span>
+      </div>
+      <button onclick="closeModal('modal-admin-partner')" class="btn-icon"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body space-y-4" id="partner-modal-body">
+      <!-- Injected by JS -->
+    </div>
+    <div class="modal-footer" id="partner-modal-footer">
+      <button onclick="closeModal('modal-admin-partner')" class="btn-secondary text-xs">Close</button>
+      <button id="btn-partner-reject" class="btn-danger text-xs"><span class="material-symbols-outlined text-sm">block</span>Reject Application</button>
+      <button id="btn-partner-approve" class="btn-success text-xs"><span class="material-symbols-outlined text-sm">check_circle</span>Approve &amp; Activate Outfitter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Property Inspection & Moderation -->
+<div id="modal-admin-property" class="modal-backdrop">
+  <div class="modal-box modal-lg">
+    <div class="modal-header">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">cottage</span>
+        <span class="font-bold text-sm text-on-surface" id="property-modal-title">Property Inspection</span>
+      </div>
+      <button onclick="closeModal('modal-admin-property')" class="btn-icon"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body space-y-4" id="property-modal-body">
+      <!-- Injected by JS -->
+    </div>
+    <div class="modal-footer" id="property-modal-footer">
+      <button onclick="closeModal('modal-admin-property')" class="btn-secondary text-xs">Close</button>
+      <button id="btn-property-reject" class="btn-secondary text-xs text-error border border-error/40"><span class="material-symbols-outlined text-sm">cancel</span>Reject</button>
+      <button id="btn-property-suspend" class="btn-danger text-xs"><span class="material-symbols-outlined text-sm">pause_circle</span>Suspend Listing</button>
+      <button id="btn-property-approve" class="btn-success text-xs"><span class="material-symbols-outlined text-sm">verified</span>Approve &amp; Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Process Dispute & Refund -->
+<div id="modal-admin-refund" class="modal-backdrop">
+  <div class="modal-box modal-md">
+    <div class="modal-header">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">currency_exchange</span>
+        <span class="font-bold text-sm text-on-surface">Execute Administrative Refund</span>
+      </div>
+      <button onclick="closeModal('modal-admin-refund')" class="btn-icon"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="form-admin-refund" onsubmit="executeRefund(event)" class="modal-body space-y-4">
+      <input type="hidden" id="refund-booking-id"/>
+      <div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container text-xs space-y-1">
+        <div class="flex justify-between"><span>Booking Ref:</span><strong class="font-mono" id="refund-disp-id">#BK-10045</strong></div>
+        <div class="flex justify-between"><span>Guest:</span><strong id="refund-disp-guest">Arjun Kaur</strong></div>
+        <div class="flex justify-between"><span>Paid Amount:</span><strong class="text-secondary font-bold" id="refund-disp-paid">₹7,92,000</strong></div>
+      </div>
+      <div>
+        <label class="tw-label">Refund Amount (₹) *</label>
+        <input id="refund-input-amount" type="number" class="tw-input" required min="100"/>
+      </div>
+      <div>
+        <label class="tw-label">Cancellation Penalty &amp; Platform Retention</label>
+        <select id="refund-retention" class="tw-select">
+          <option value="0">Full 100% Refund (Weather / Medical SOS Waiver)</option>
+          <option value="10">90% Refund (10% Operational Holding Fee)</option>
+          <option value="25">75% Refund (Late Cancellation Policy)</option>
+        </select>
+      </div>
+      <div>
+        <label class="tw-label">Administrative Arbitration Reason *</label>
+        <textarea id="refund-reason" class="tw-textarea" required placeholder="State exact cause for executing this chargeback / dispute resolution..."></textarea>
+      </div>
+      <div class="modal-footer px-0 pb-0">
+        <button type="button" onclick="closeModal('modal-admin-refund')" class="btn-secondary text-xs">Cancel</button>
+        <button type="submit" class="btn-danger text-xs"><span class="material-symbols-outlined text-sm">payments</span>Execute Gateway Refund</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 1: OVERVIEW DASHBOARD
+     ============================================================ -->
+<div id="admin-view-overview" class="admin-view active">
+  <!-- Top Executive Metric Cards (5 Core Pillars) -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="admin-kpi border-t-4 border-primary">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Gross Merch Volume</div>
+      <div class="text-2xl font-extrabold text-primary" id="kpi-gmv">₹3.52 Cr</div>
+      <div class="text-[11px] text-secondary font-semibold mt-1 flex items-center gap-1">
+        <span class="material-symbols-outlined text-xs">trending_up</span>+22.4% vs Q3
+      </div>
+    </div>
+    <div class="admin-kpi border-t-4 border-secondary">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Active Partners</div>
+      <div class="text-2xl font-extrabold text-secondary" id="kpi-partners">142</div>
+      <div class="text-[11px] text-amber-600 font-semibold mt-1">14 Pending KYC</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-blue-500">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Total Bookings</div>
+      <div class="text-2xl font-extrabold text-on-surface" id="kpi-bookings">1,842</div>
+      <div class="text-[11px] text-secondary font-semibold mt-1">94% Fulfillment</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-purple-500">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Total Explorers</div>
+      <div class="text-2xl font-extrabold text-on-surface" id="kpi-customers">3,690</div>
+      <div class="text-[11px] text-secondary font-semibold mt-1">+184 this week</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-emerald-600">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Platform Revenue</div>
+      <div class="text-2xl font-extrabold text-secondary" id="kpi-revenue">₹44.8L</div>
+      <div class="text-[11px] text-on-surface-variant mt-1 font-semibold">12.8% Effective Take</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-error">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Critical SOS / Incidents</div>
+      <div class="text-2xl font-extrabold text-error" id="kpi-sos">0</div>
+      <div class="text-[11px] text-secondary font-bold mt-1">All Clear · 100% Sat-Sync</div>
+    </div>
+  </div>
+
+  <!-- Charts Row: Volume Trends & Regional Inflow -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-8 bg-white rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="font-bold text-sm text-on-surface">Platform Financial Volume &amp; Take-Rate (FY 2025-26)</h3>
+          <p class="text-xs text-on-surface-variant">Gross Merchant Volume vs Net Tripway Platform Earnings</p>
+        </div>
+        <div class="flex gap-1">
+          <button class="tab-btn active text-xs py-1" onclick="toggleOverviewRange('month', this)">Monthly</button>
+          <button class="tab-btn text-xs py-1" onclick="toggleOverviewRange('quarter', this)">Quarterly</button>
+          <button class="tab-btn text-xs py-1" onclick="toggleOverviewRange('annual', this)">Annual</button>
+        </div>
+      </div>
+      <div style="height:240px"><canvas id="chart-admin-revenue"></canvas></div>
+    </div>
+
+    <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <h3 class="font-bold text-sm text-on-surface mb-1">Bookings by Destination</h3>
+        <p class="text-xs text-on-surface-variant mb-3">Expedition demand by sanctuary zone</p>
+        <div style="height:160px"><canvas id="chart-admin-destinations"></canvas></div>
+        <div class="space-y-2 mt-3 text-xs">
+          <div class="flex justify-between items-center"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>Patagonia Glaciers</span><span class="font-bold">42%</span></div>
+          <div class="flex justify-between items-center"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>Dolomites High Routes</span><span class="font-bold">28%</span></div>
+          <div class="flex justify-between items-center"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-300"></span>Nordic &amp; Highlands</span><span class="font-bold">18%</span></div>
+          <div class="flex justify-between items-center"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Himalayan Valleys</span><span class="font-bold">12%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Activity Stream & Pending Approvals Strip -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-surface-container flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary">history</span>
+          <h3 class="font-bold text-sm text-on-surface">Platform Live Telemetry &amp; Administrative Activity</h3>
+        </div>
+        <span class="text-xs text-on-surface-variant">Live audit event feed</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Action / Event</th>
+              <th>Target Entity</th>
+              <th>Actor</th>
+              <th>IP / Node</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="overview-audit-body">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick Operations Control Box -->
+    <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm space-y-4">
+      <h3 class="font-bold text-sm text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">tune</span>Rapid Actions &amp; Emergency Hub
+      </h3>
+      <div class="space-y-2">
+        <button class="w-full p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-left transition-colors" onclick="switchAdminView('partners')">
+          <div><div class="text-xs font-bold text-primary">Review Outfitter Queue</div><div class="text-[11px] text-on-surface-variant">14 partners awaiting compliance audit</div></div>
+          <span class="badge badge-yellow">14 New</span>
+        </button>
+        <button class="w-full p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-left transition-colors" onclick="switchAdminView('financials')">
+          <div><div class="text-xs font-bold text-primary">Process Batch Payouts</div><div class="text-[11px] text-on-surface-variant">₹8.42L cleared in verified vendor escrow</div></div>
+          <span class="badge badge-blue">Ready</span>
+        </button>
+        <button class="w-full p-3 rounded-xl bg-error-container/20 hover:bg-error-container/40 flex items-center justify-between text-left transition-colors border border-error/20" onclick="switchAdminView('gps')">
+          <div><div class="text-xs font-bold text-error">SAR Emergency Beacon Uplink</div><div class="text-[11px] text-on-surface-variant">Check Iridium LEO transceiver status</div></div>
+          <span class="material-symbols-outlined text-error text-lg">emergency</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 2: PARTNER MANAGEMENT
+     ============================================================ -->
+<div id="admin-view-partners" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Outfitter &amp; Partner Management</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Manage partner verification, business licenses, PAN/GST compliance, and operational status.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary text-xs" onclick="exportPartnersCSV()">
+        <span class="material-symbols-outlined text-sm">download</span>Export Partner Registry
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Strip -->
+  <div class="bg-white rounded-2xl p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
+    <div class="flex gap-2 flex-wrap">
+      <button class="filter-chip active" data-pstatus="all" onclick="filterPartnerStatus('all', this)">All Partners (142)</button>
+      <button class="filter-chip" data-pstatus="pending" onclick="filterPartnerStatus('pending', this)">Pending Applications (14)</button>
+      <button class="filter-chip" data-pstatus="approved" onclick="filterPartnerStatus('approved', this)">Verified &amp; Approved (120)</button>
+      <button class="filter-chip" data-pstatus="rejected" onclick="filterPartnerStatus('rejected', this)">Rejected (4)</button>
+      <button class="filter-chip" data-pstatus="suspended" onclick="filterPartnerStatus('suspended', this)">Suspended (4)</button>
+    </div>
+    <div class="search-bar py-1 px-3">
+      <span class="material-symbols-outlined text-secondary text-sm">search</span>
+      <input type="search" placeholder="Search partner by name, GSTIN, PAN, city..." oninput="searchPartners(this.value)"/>
+    </div>
+  </div>
+
+  <!-- Partner Table -->
+  <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Vendor Ref</th>
+            <th>Business &amp; Legal Entity</th>
+            <th>Type</th>
+            <th>Contact &amp; Region</th>
+            <th>PAN / GSTIN</th>
+            <th>Bank Penny-Drop</th>
+            <th>Tier / Rating</th>
+            <th>Status</th>
+            <th class="text-center">Verification Actions</th>
+          </tr>
+        </thead>
+        <tbody id="partner-table-body">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+    <div id="partner-empty" class="empty-state hidden">
+      <span class="material-symbols-outlined text-4xl text-outline-variant">store</span>
+      <p class="font-bold text-sm text-on-surface">No partners match the selected filter</p>
+    </div>
+    <div class="px-5 py-3 border-t border-surface-container flex items-center justify-between text-xs text-on-surface-variant">
+      <span id="partner-count-info">Showing 10 of 142 partners</span>
+      <div class="pagination" id="partner-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 3: LODGES & STAYS
+     ============================================================ -->
+<div id="admin-view-lodges" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Lodges, Domes &amp; Sanctuary Properties</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Moderate property listings, room inventory, sustainability scores, and base camp locations.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <select id="lodge-filter-status" onchange="filterAdminLodges()" class="tw-select w-auto text-xs py-1.5">
+        <option value="">All Verification Statuses</option>
+        <option value="APPROVED">Approved &amp; Live</option>
+        <option value="PENDING">Pending Approval</option>
+        <option value="REJECTED">Rejected</option>
+        <option value="SUSPENDED">Suspended</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Property Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="admin-lodges-grid">
+    <!-- Injected by JS -->
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 4: GUIDED TREKS & EXPEDITIONS
+     ============================================================ -->
+<div id="admin-view-treks" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Guided Treks, High Routes &amp; Expeditions</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Audit route difficulties, mandatory safety equipment checklists, and lead guide certifications.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary text-xs" onclick="openSafetyInspectionModal()">
+        <span class="material-symbols-outlined text-sm">verified</span>View Safety Compliance Standard
+      </button>
+    </div>
+  </div>
+
+  <!-- Treks Table -->
+  <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Expedition Ref</th>
+            <th>Expedition &amp; Waypoint Route</th>
+            <th>Destination Sanctuary</th>
+            <th>Difficulty</th>
+            <th>Duration</th>
+            <th>Max Group</th>
+            <th>Lead Guide &amp; Credentials</th>
+            <th>Price / Seat</th>
+            <th>Safety Seal</th>
+            <th>Status</th>
+            <th class="text-center">Audit Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-treks-body">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 5: BOOKINGS & GUESTS
+     ============================================================ -->
+<div id="admin-view-bookings" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Platform Bookings &amp; Guest Itineraries</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Master booking ledger across all properties, expeditions, outfitters, and customer reservations.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary text-xs" onclick="exportMasterBookingsCSV()">
+        <span class="material-symbols-outlined text-sm">download</span>Export Full Bookings CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Strip -->
+  <div class="bg-white rounded-2xl p-4 shadow-sm flex flex-wrap gap-3 items-center justify-between">
+    <div class="flex gap-2 flex-wrap">
+      <button class="filter-chip active" data-bstatus="all" onclick="filterAdminBookingStatus('all', this)">All Bookings</button>
+      <button class="filter-chip" data-bstatus="confirmed" onclick="filterAdminBookingStatus('confirmed', this)">Confirmed</button>
+      <button class="filter-chip" data-bstatus="pending" onclick="filterAdminBookingStatus('pending', this)">Pending</button>
+      <button class="filter-chip" data-bstatus="disputed" onclick="filterAdminBookingStatus('disputed', this)">Disputed / Refund Requested</button>
+      <button class="filter-chip" data-bstatus="cancelled" onclick="filterAdminBookingStatus('cancelled', this)">Cancelled</button>
+    </div>
+    <div class="search-bar py-1 px-3">
+      <span class="material-symbols-outlined text-secondary text-sm">search</span>
+      <input type="search" placeholder="Search by booking #, guest name, outfitter..." oninput="searchAdminBookings(this.value)"/>
+    </div>
+  </div>
+
+  <!-- Bookings Master Table -->
+  <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Explorer Guest</th>
+            <th>Service Booked</th>
+            <th>Assigned Outfitter</th>
+            <th>Dates</th>
+            <th>Party</th>
+            <th>Gross Paid</th>
+            <th>Take-Rate (12.8%)</th>
+            <th>Escrow Status</th>
+            <th class="text-center">Admin Controls</th>
+          </tr>
+        </thead>
+        <tbody id="admin-bookings-body">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+    <div class="px-5 py-3 border-t border-surface-container flex items-center justify-between text-xs text-on-surface-variant">
+      <span id="admin-bookings-count">Showing 10 of 148 active bookings</span>
+      <div class="pagination" id="admin-bookings-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 6: LIVE OPERATIONS & GPS
+     ============================================================ -->
+<div id="admin-view-gps" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Live Operations &amp; Satellite GPS Telemetry</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Real-time global mesh monitoring of expeditions, outfitter vehicles, geofences, and SAR emergency beacons.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary text-xs" onclick="recenterAdminMap()">
+        <span class="material-symbols-outlined text-sm">my_location</span>Center All Expeditions
+      </button>
+      <button class="btn-primary text-xs" onclick="simulateAdminTelemetryPing()">
+        <span class="material-symbols-outlined text-sm">satellite_alt</span>Ping All Transceivers
+      </button>
+    </div>
+  </div>
+
+  <!-- Telemetry Ribbon -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Active Sat Beacons</div>
+      <div class="text-2xl font-bold text-primary">34 / 36</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">94.4% In High-Precision Link</div>
+    </div>
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Live SAR Standby</div>
+      <div class="text-2xl font-bold text-secondary">12 Helipads</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">Patagonia &amp; Alps Regions</div>
+    </div>
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Average Elevation</div>
+      <div class="text-2xl font-bold text-on-surface">1,680 m</div>
+      <div class="text-[11px] text-on-surface-variant mt-0.5">Max: 3,420 m (Dolomiti Pass)</div>
+    </div>
+    <div class="admin-kpi border border-secondary-container">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Geofence Compliance</div>
+      <div class="text-2xl font-bold text-secondary">100%</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">0 Restricted Incursions</div>
+    </div>
+  </div>
+
+  <!-- Map and Live Fleet Sidebar -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm overflow-hidden p-3">
+      <div class="flex items-center justify-between pb-3 px-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary">radar</span>
+          <span class="font-bold text-xs text-on-surface">Global Satellite Telemetry Map (Leaflet.js LEO Overlay)</span>
+        </div>
+        <span class="text-[11px] text-on-surface-variant font-mono" id="gps-mesh-status">Uplink: Starlink Marine + Iridium</span>
+      </div>
+      <div id="admin-gps-map"></div>
+    </div>
+
+    <!-- Active Transceiver Roster -->
+    <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-surface-container mb-3">
+          <span class="font-bold text-xs text-on-surface">Active Transceivers</span>
+          <span class="badge badge-green text-[10px]">Real-time</span>
+        </div>
+        <div class="space-y-2 overflow-y-auto max-h-[360px]" id="admin-device-list">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+      <div class="pt-3 border-t border-surface-container mt-2">
+        <button class="w-full py-2 px-3 rounded-xl bg-error-container text-error hover:bg-error hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors" onclick="triggerAdminSOSBroadcast()">
+          <span class="material-symbols-outlined text-sm">emergency</span>Broadcast Platform Wilderness Alert
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 7: FINANCIALS & PAYOUTS
+     ============================================================ -->
+<div id="admin-view-financials" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Platform Financials, Escrow &amp; Payout Clearances</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Audit gross merchant flows, release outfitter escrow balances, execute refunds, and monitor GST/TDS tax deductions.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary text-xs" onclick="exportAdminFinancialsCSV()">
+        <span class="material-symbols-outlined text-sm">download</span>Download Financial Ledger (CSV)
+      </button>
+      <button class="btn-primary text-xs" onclick="batchApprovePayouts()">
+        <span class="material-symbols-outlined text-sm">done_all</span>Batch Disburse Verified Payouts
+      </button>
+    </div>
+  </div>
+
+  <!-- Financial Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    <div class="admin-kpi border-t-4 border-secondary">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Global Escrow Pool</div>
+      <div class="text-2xl font-bold text-secondary">₹1.48 Cr</div>
+      <div class="text-[11px] text-on-surface-variant mt-0.5">Secured in Stripe Treasury</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-amber-500">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Pending Payouts Queue</div>
+      <div class="text-2xl font-bold text-amber-600" id="fin-pending-count">₹8,42,000</div>
+      <div class="text-[11px] text-amber-600 font-semibold mt-0.5">5 Requests Pending Audit</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-primary">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Platform Commission</div>
+      <div class="text-2xl font-bold text-primary">₹44,82,400</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">12.8% Average Rate</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-emerald-600">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Eco-Tax Trust Pool</div>
+      <div class="text-2xl font-bold text-secondary">₹8,80,125</div>
+      <div class="text-[11px] text-on-surface-variant mt-0.5">2.5% Statutory Ringfenced</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-blue-500">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">GST / Tax Deposited</div>
+      <div class="text-2xl font-bold text-on-surface">₹12,40,000</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">Form GSTR-3B Compliant</div>
+    </div>
+    <div class="admin-kpi border-t-4 border-red-500">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Refunds &amp; Disputes</div>
+      <div class="text-2xl font-bold text-error">₹2,19,450</div>
+      <div class="text-[11px] text-error font-semibold mt-0.5">0.62% Platform Chargeback</div>
+    </div>
+  </div>
+
+  <!-- Payout Approval Queue Table -->
+  <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-surface-container flex items-center justify-between">
+      <div>
+        <h3 class="font-bold text-sm text-on-surface">Outfitter Payout Approval Queue</h3>
+        <p class="text-xs text-on-surface-variant">Cleared balances awaiting Super Admin / Finance Admin disbursement release</p>
+      </div>
+      <span class="badge badge-yellow" id="badge-payout-queue">5 Pending</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Payout ID</th>
+            <th>Outfitter Entity</th>
+            <th>Requested Amount</th>
+            <th>Bank &amp; IFSC</th>
+            <th>Penny-Drop Status</th>
+            <th>PAN / GSTIN</th>
+            <th>Request Date</th>
+            <th>Risk Score</th>
+            <th class="text-center">Approval Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-payouts-body">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 8: ECO & CARBON LEDGER
+     ============================================================ -->
+<div id="admin-view-eco" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Platform Carbon Bio-Ledger &amp; Sustainability Audit</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Global environmental metrics, reforestation investments, outfitter green ratings, and ISO 14064 verified offsets.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-primary text-xs" onclick="showToast('Audit report downloaded: Tripway_Global_Bio_Ledger_2026.pdf', 'success')">
+        <span class="material-symbols-outlined text-sm">download</span>Download Verra VCS Certificate
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Total Carbon Offset</div>
+      <div class="text-2xl font-bold text-secondary">1,840.5 t</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">88% of Annual Platform Cap</div>
+    </div>
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Native Trees Planted</div>
+      <div class="text-2xl font-bold text-on-surface">42,850</div>
+      <div class="text-[11px] text-on-surface-variant mt-0.5">Patagonia &amp; Alps Nurseries</div>
+    </div>
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Bio-Escrow Reserve</div>
+      <div class="text-2xl font-bold text-secondary">₹76,40,000</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">Audited by VCS Gold Standard</div>
+    </div>
+    <div class="admin-kpi">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Zero-Landfill Diverted</div>
+      <div class="text-2xl font-bold text-secondary">94.8%</div>
+      <div class="text-[11px] text-secondary font-semibold mt-0.5">Across all 48 Sanctuaries</div>
+    </div>
+  </div>
+
+  <!-- Outfitter Sustainability Scorecards Table -->
+  <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-surface-container font-bold text-sm text-on-surface">
+      Outfitter Sustainability &amp; Eco-Rating Scorecards
+    </div>
+    <div class="overflow-x-auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Outfitter Name</th>
+            <th>Primary Sanctuary</th>
+            <th>Energy (Renewable)</th>
+            <th>Waste Diversion</th>
+            <th>Eco-Tax Contributed</th>
+            <th>Trees Funded</th>
+            <th>Sustainability Grade</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="admin-eco-scorecard-body">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 9: CUSTOMER MANAGEMENT
+     ============================================================ -->
+<div id="admin-view-customers" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Explorer &amp; Customer Management</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Customer profiles, total lifetime spending, adventure loyalty tiers, and account moderation.</p>
+    </div>
+    <div class="search-bar py-1 px-3">
+      <span class="material-symbols-outlined text-secondary text-sm">search</span>
+      <input type="search" placeholder="Search customer name, email, phone..." oninput="searchCustomers(this.value)"/>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Customer ID</th>
+            <th>Explorer Name</th>
+            <th>Email &amp; Mobile</th>
+            <th>Country</th>
+            <th>Expeditions Completed</th>
+            <th>Lifetime GMV</th>
+            <th>Loyalty Tier</th>
+            <th>Account Status</th>
+            <th class="text-center">Admin Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-customers-body">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+    <div class="px-5 py-3 border-t border-surface-container flex items-center justify-between text-xs text-on-surface-variant">
+      <span>Showing 8 of 1,420 registered travellers</span>
+      <div class="pagination" id="admin-customers-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 10: REVIEWS & COMPLAINTS
+     ============================================================ -->
+<div id="admin-view-reviews" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Reviews, Ratings &amp; Incident Complaints</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Moderate customer feedback, resolve refund disputes, arbitrate guide conduct tickets, and maintain quality assurance.</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="filter-chip active" onclick="filterReviewTab('complaints', this)">Open Dispute Tickets (3)</button>
+      <button class="filter-chip" onclick="filterReviewTab('reviews', this)">Recent Reviews (312)</button>
+    </div>
+  </div>
+
+  <!-- Complaints Section -->
+  <div id="section-complaints" class="space-y-4">
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-surface-container font-bold text-sm text-on-surface flex justify-between">
+        <span>Active Dispute &amp; Escalation Tickets</span>
+        <span class="badge badge-red font-mono">Priority Queue</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ticket Ref</th>
+              <th>Customer</th>
+              <th>Outfitter Involved</th>
+              <th>Category</th>
+              <th>Dispute Summary</th>
+              <th>Amount Contested</th>
+              <th>Severity</th>
+              <th class="text-center">Arbitration Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-complaints-body">
+            <!-- Injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews Section (Hidden by default or toggled) -->
+  <div id="section-reviews" class="hidden space-y-4">
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-surface-container font-bold text-sm text-on-surface">
+        Customer Feedback Moderation Queue
+      </div>
+      <div class="overflow-x-auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Review ID</th>
+              <th>Customer</th>
+              <th>Target Property / Trek</th>
+              <th>Rating</th>
+              <th>Review Content</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th class="text-center">Moderation</th>
+            </tr>
+          </thead>
+          <tbody id="admin-reviews-body">
+            <!-- Injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 11: REPORTS & ANALYTICS
+     ============================================================ -->
+<div id="admin-view-reports" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Enterprise Analytics &amp; Compliance Reports</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Download full fiscal reports, operational health scorecards, GSTR-1 filings, and biodiversity audits.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="bg-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center mb-3">
+          <span class="material-symbols-outlined text-secondary text-2xl">account_balance</span>
+        </div>
+        <h3 class="font-bold text-sm text-on-surface">Quarterly Gross Revenue &amp; Commission Report</h3>
+        <p class="text-xs text-on-surface-variant mt-1">Detailed breakdown of gross merchandise volume, 12.8% take rate, payment gateway fees and partner disbursements.</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-surface-container flex gap-2">
+        <button class="btn-secondary text-xs flex-1" onclick="showToast('Exporting Fiscal Revenue CSV…')">CSV</button>
+        <button class="btn-primary text-xs flex-1" onclick="showToast('Downloading Fiscal Revenue PDF…')">PDF</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center mb-3">
+          <span class="material-symbols-outlined text-blue-700 text-2xl">store</span>
+        </div>
+        <h3 class="font-bold text-sm text-on-surface">Partner Performance &amp; SLA Compliance Audit</h3>
+        <p class="text-xs text-on-surface-variant mt-1">Audit log of outfitter response times, guide credential validity, guest satisfaction index, and cancellation ratios.</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-surface-container flex gap-2">
+        <button class="btn-secondary text-xs flex-1" onclick="showToast('Exporting Partner Audit CSV…')">CSV</button>
+        <button class="btn-primary text-xs flex-1" onclick="showToast('Downloading Partner Audit PDF…')">PDF</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center mb-3">
+          <span class="material-symbols-outlined text-emerald-700 text-2xl">eco</span>
+        </div>
+        <h3 class="font-bold text-sm text-on-surface">ISO 14064 Carbon &amp; Bio-Escrow Trust Filing</h3>
+        <p class="text-xs text-on-surface-variant mt-1">Official Verra VCS certified carbon offset documentation, satellite tree-growth verification and statutory compliance.</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-surface-container flex gap-2">
+        <button class="btn-secondary text-xs flex-1" onclick="showToast('Exporting Carbon Audit CSV…')">CSV</button>
+        <button class="btn-primary text-xs flex-1" onclick="showToast('Downloading Verra Bio-Escrow Certificate…')">PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 12: NOTIFICATIONS & BROADCASTS
+     ============================================================ -->
+<div id="admin-view-notifications" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Global Dispatcher &amp; Emergency Alert Engine</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Send high-priority notifications to all partners, travellers in the field, or target sanctuary regions.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Broadcast Form -->
+    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm space-y-4">
+      <h3 class="font-bold text-sm text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">cell_tower</span>Dispatch New Platform Alert
+      </h3>
+      <form id="form-admin-broadcast" onsubmit="sendBroadcast(event)" class="space-y-4">
+        <div>
+          <label class="tw-label">Target Audience *</label>
+          <select id="broadcast-audience" class="tw-select" required>
+            <option value="all">Global Mesh: All Partners &amp; Explorers (3,832)</option>
+            <option value="partners">Outfitters &amp; Lodge Partners Only (142)</option>
+            <option value="explorers">Active Field Explorers (1,420)</option>
+            <option value="emergency">High-Severity SAR / Weather Warning</option>
+          </select>
+        </div>
+        <div>
+          <label class="tw-label">Broadcast Severity</label>
+          <select id="broadcast-severity" class="tw-select">
+            <option value="normal">Standard Operational Notice</option>
+            <option value="priority">High Priority Advisory</option>
+            <option value="emergency">Emergency Wilderness Flash Alert</option>
+          </select>
+        </div>
+        <div>
+          <label class="tw-label">Message Title *</label>
+          <input id="broadcast-title" type="text" class="tw-input" required placeholder="e.g. Weather Advisory: High Winds on Grey Glacier Pass"/>
+        </div>
+        <div>
+          <label class="tw-label">Broadcast Body *</label>
+          <textarea id="broadcast-message" class="tw-textarea" rows="3" required placeholder="State exact operational directive or field instruction..."></textarea>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="btn-primary text-xs">
+            <span class="material-symbols-outlined text-sm">send</span>Transmit Broadcast
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Active Transmissions Feed -->
+    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+      <div>
+        <h3 class="font-bold text-sm text-on-surface mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary">rss_feed</span>Recent Dispatches
+        </h3>
+        <div class="space-y-3" id="broadcast-history-list">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+      <div class="pt-4 border-t border-surface-container text-xs text-on-surface-variant flex items-center justify-between">
+        <span>Delivery rate: <strong>99.98%</strong></span>
+        <span class="text-secondary font-bold">Iridium LEO Satellite Paging: Active</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 13: EMAIL DELIVERY LOGS & RETRY QUEUE
+     ============================================================ -->
+<div id="admin-view-email_logs" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Email Delivery Logs &amp; Retry Queue</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Every automated booking notification, its delivery status, error details, and one-click retry for failed sends.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <select id="email-log-status" class="tw-select text-xs" onchange="loadAdminEmailLogs()">
+        <option value="">All statuses</option>
+        <option value="SENT">Sent</option>
+        <option value="FAILED">Failed</option>
+        <option value="QUEUED">Queued</option>
+      </select>
+      <button class="btn-secondary text-xs" onclick="loadAdminEmailLogs()">
+        <span class="material-symbols-outlined text-sm">refresh</span>Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-surface-container">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total emails</p>
+      <p class="text-2xl font-extrabold text-on-surface mt-1" id="email-stat-total">—</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-surface-container">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Delivered</p>
+      <p class="text-2xl font-extrabold text-secondary mt-1" id="email-stat-sent">—</p>
+    </div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-surface-container">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Failed / retryable</p>
+      <p class="text-2xl font-extrabold text-error mt-1" id="email-stat-failed">—</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-surface-container overflow-hidden">
+    <div class="px-6 py-4 border-b border-surface-container flex items-center justify-between gap-3">
+      <h3 class="font-bold text-sm text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">outgoing_mail</span>Notification Audit Trail
+      </h3>
+      <span class="text-[11px] text-on-surface-variant" id="email-log-updated">Not loaded yet</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="admin-table w-full text-xs min-w-[980px]">
+        <thead>
+          <tr>
+            <th>Email ID</th>
+            <th>Booking ID</th>
+            <th>Recipient</th>
+            <th>Subject</th>
+            <th>Type</th>
+            <th>Sent date</th>
+            <th>Status</th>
+            <th>Error</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="admin-email-log-body">
+          <tr><td colspan="9" class="text-center py-8 text-on-surface-variant">Loading email logs…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     VIEW 14: ADMIN SETTINGS & RBAC
+     ============================================================ -->
+<div id="admin-view-settings" class="admin-view">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-on-surface">Platform Configuration &amp; Role-Based Access Control (RBAC)</h1>
+      <p class="text-xs text-on-surface-variant mt-0.5">Manage admin staff, role permission gates, platform take-rate, tax rates, and live audit trails.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn-primary text-xs" onclick="saveAdminSettings()">
+        <span class="material-symbols-outlined text-sm">save</span>Save Platform Config
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Platform Parameters -->
+    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm space-y-4">
+      <h3 class="font-bold text-sm text-on-surface border-b border-surface-container pb-2">Fiscal &amp; Commission Parameters</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="tw-label">Global Commission Take-Rate (%)</label>
+          <input id="cfg-take-rate" type="number" step="0.1" value="12.8" class="tw-input font-bold text-secondary"/>
+        </div>
+        <div>
+          <label class="tw-label">Tier 1 Outfitter Discounted Rate (%)</label>
+          <input id="cfg-tier1-rate" type="number" step="0.1" value="3.5" class="tw-input font-bold text-primary"/>
+        </div>
+        <div>
+          <label class="tw-label">Statutory Eco-Tax Allocation (%)</label>
+          <input id="cfg-eco-tax" type="number" step="0.1" value="2.5" class="tw-input font-bold text-secondary"/>
+        </div>
+        <div>
+          <label class="tw-label">GST / Tax On Commission (%)</label>
+          <input id="cfg-gst-rate" type="number" step="0.1" value="18.0" class="tw-input font-bold text-on-surface"/>
+        </div>
+      </div>
+
+      <h3 class="font-bold text-sm text-on-surface border-b border-surface-container pt-3 pb-2">Satellite &amp; Gateway Endpoints</h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="tw-label">Amadeus Travel API Endpoint</label>
+          <input type="text" value="https://api.amadeus.com/v2/duty-of-care" class="tw-input font-mono" readonly/>
+        </div>
+        <div>
+          <label class="tw-label">Garmin inReach Satellite Gateway</label>
+          <input type="text" value="https://inreach.garmin.com/api/v1/inbound-sar" class="tw-input font-mono" readonly/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin User Accounts & RBAC Matrix -->
+    <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-surface-container pb-2">
+        <h3 class="font-bold text-sm text-on-surface">Admin Staff &amp; Role Assignments</h3>
+        <button class="btn-secondary text-xs py-1" onclick="showToast('Add Admin User modal opened')">+ Add Admin</button>
+      </div>
+
+      <div class="space-y-3" id="admin-users-list">
+        <!-- Injected by JS -->
+      </div>
+
+      <div class="pt-3 border-t border-surface-container">
+        <h4 class="font-bold text-xs uppercase text-on-surface-variant mb-2">Role Permissions Matrix</h4>
+        <div class="text-xs space-y-1.5 text-on-surface-variant">
+          <div class="flex justify-between"><span>Super Admin:</span><strong class="text-purple-700">All 13 Modules + Overrides</strong></div>
+          <div class="flex justify-between"><span>Finance Admin:</span><strong class="text-blue-700">Financials, Payouts, Reports, GST</strong></div>
+          <div class="flex justify-between"><span>Operations Admin:</span><strong class="text-amber-700">Partners, Properties, Treks, GPS Telemetry</strong></div>
+          <div class="flex justify-between"><span>Support Admin:</span><strong class="text-teal-700">Customers, Reviews, Disputes, Broadcasts</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ============================================================
+     ADMIN FOOTER
+     ============================================================ -->
+<footer class="w-full bg-white px-6 py-4 border-t border-surface-container text-xs text-on-surface-variant flex flex-col sm:flex-row items-center justify-between gap-3 mt-auto">
+  <div class="flex items-center gap-4 flex-wrap">
+    <span class="flex items-center gap-1.5 text-on-surface font-semibold">
+      <span class="w-2 h-2 rounded-full bg-secondary"></span>Tripway Command Center Engine v4.18
+    </span>
+    <span>•</span>
+    <span>SOC2 Type II &amp; ISO 27001 Certified Infrastructure</span>
+    <span>•</span>
+    <span class="font-mono">Cluster US-EAST-01 · Strict Ops Mode</span>
+  </div>
+  <div>
+    &copy; 2026 Tripway Global Expedition Systems Ltd. Restricted Access.
+  </div>
+</footer>
+
+</div>
+
+<!-- ============================================================
+     SUPER ADMIN COMPREHENSIVE JAVASCRIPT CONTROLLER
+     ============================================================ -->
+<script>
+/* ============================================================
+   ADMIN STATE & REPOSITORIES
+   ============================================================ */
+const AdminState = {
+  currentRole: 'super_admin',
+  currentRegion: 'global',
+  currentView: 'overview',
+  
+  // Role Permission Matrix
+  rolePermissions: {
+    super_admin: ['overview', 'partners', 'lodges', 'treks', 'bookings', 'gps', 'financials', 'eco', 'customers', 'reviews', 'reports', 'notifications', 'email_logs', 'settings'],
+    finance_admin: ['overview', 'financials', 'bookings', 'reports', 'settings'],
+    operations_admin: ['overview', 'partners', 'lodges', 'treks', 'gps', 'eco', 'settings'],
+    support_admin: ['overview', 'customers', 'reviews', 'notifications', 'bookings', 'email_logs', 'settings']
+  },
+
+  partners: [
+    {
+      id: 'VND-8842',
+      businessName: 'Patagonia Glacial Domes Ltd.',
+      legalName: 'Patagonia Wilderness Adventures Pvt Ltd',
+      type: 'Expedition Outfitter & Lodges',
+      contact: 'Elena Vance · +56 61 234 5678',
+      region: 'Patagonia, Chile',
+      pan: 'AAACT2819M',
+      gstin: '07AAACT2819M1ZS',
+      bankStatus: 'Verified (HDFC ••4421)',
+      tier: 'Tier 1 Outfitter',
+      rating: 4.9,
+      status: 'approved',
+      complianceScore: 98.4,
+      licenseId: 'CL-NAT-2021-9982'
+    },
+    {
+      id: 'VND-8843',
+      businessName: 'Dolomiti High Alpine Guides',
+      legalName: 'Dolomiti Alpine Expeditions SRL',
+      type: 'Alpine Guided Treks',
+      contact: 'Lucia Bianchi · +39 0471 992 411',
+      region: 'South Tyrol, Italy',
+      pan: 'AABBD4821K',
+      gstin: '07AABBD4821K1ZX',
+      bankStatus: 'Verified (Intesa ••1192)',
+      tier: 'Tier 1 Outfitter',
+      rating: 4.85,
+      status: 'approved',
+      complianceScore: 96.0,
+      licenseId: 'IT-BZ-88219-ALP'
+    },
+    {
+      id: 'VND-8844',
+      businessName: 'Arctic Rorbu & Fjord Safaris',
+      legalName: 'Lofoten Wilderness Operatørene AS',
+      type: 'Waterfront Eco-Lodges',
+      contact: 'Sven Lindqvist · +47 76 07 00 00',
+      region: 'Lofoten, Norway',
+      pan: 'AACCL9901M',
+      gstin: '07AACCL9901M1ZA',
+      bankStatus: 'Penny-Drop Pending',
+      tier: 'Tier 2 Partner',
+      rating: 4.7,
+      status: 'pending',
+      complianceScore: 84.5,
+      licenseId: 'NO-NORD-7712-ECO'
+    },
+    {
+      id: 'VND-8845',
+      businessName: 'Highland Trail Adventures',
+      legalName: 'Cairngorm Expedition Outfitter Ltd',
+      type: 'Guided Mountain Treks',
+      contact: 'Rory Campbell · +44 1479 810 000',
+      region: 'Scotland, UK',
+      pan: 'AADDH7721P',
+      gstin: '07AADDH7721P1ZP',
+      bankStatus: 'Penny-Drop Verified',
+      tier: 'Under Review',
+      rating: 4.6,
+      status: 'pending',
+      complianceScore: 78.0,
+      licenseId: 'UK-SCOT-9921-SAR'
+    },
+    {
+      id: 'VND-8846',
+      businessName: 'Himalayan Ridge Expeditions',
+      legalName: 'Himalayan High Passes Travel Co.',
+      type: 'High Altitude Mountaineering',
+      contact: 'Tenzing Norbu · +977 1 441 2345',
+      region: 'Solukhumbu, Nepal',
+      pan: 'AAEEH1120N',
+      gstin: '07AAEEH1120N1ZQ',
+      bankStatus: 'Mismatch Flagged',
+      tier: 'Suspended',
+      rating: 4.2,
+      status: 'suspended',
+      complianceScore: 54.0,
+      licenseId: 'NP-TOUR-1029-EXP'
+    },
+    {
+      id: 'VND-8847',
+      businessName: 'Andean Glamping Sanctuary',
+      legalName: 'Inca Trail Lodgings SAC',
+      type: 'Wilderness Domes',
+      contact: 'Mateo Quispe · +51 84 221 440',
+      region: 'Cusco, Peru',
+      pan: 'AAFFI4429Q',
+      gstin: '07AAFFI4429Q1ZR',
+      bankStatus: 'Rejected Documents',
+      tier: 'Unverified',
+      rating: 3.8,
+      status: 'rejected',
+      complianceScore: 42.0,
+      licenseId: 'PE-DIR-99120-LOD'
+    }
+  ],
+
+  lodges: [],
+
+  treks: [],
+
+  bookings: [
+    {
+      id: 'BK-10045',
+      guestName: 'Arjun Kaur',
+      guestEmail: 'arjun.kaur@gmail.com',
+      serviceName: 'Torres del Paine "O" Circuit',
+      outfitter: 'Patagonia Glacial Domes Ltd.',
+      dates: '2026-03-15 to 2026-03-24',
+      guests: 3,
+      grossAmount: 792000,
+      takeRate: 101376,
+      status: 'confirmed'
+    },
+    {
+      id: 'BK-10044',
+      guestName: 'Sophie Laurent',
+      guestEmail: 'sophie.laurent@paris-trek.fr',
+      serviceName: 'Glacial Dome Suite (3N)',
+      outfitter: 'Patagonia Glacial Domes Ltd.',
+      dates: '2026-02-28 to 2026-03-05',
+      guests: 2,
+      grossAmount: 173250,
+      takeRate: 22176,
+      status: 'pending'
+    },
+    {
+      id: 'BK-10043',
+      guestName: 'Marcus Reinholt',
+      guestEmail: 'marcus.reinholt@berlin.de',
+      serviceName: 'Dolomiti Alta Via No. 1',
+      outfitter: 'Dolomiti High Alpine Guides',
+      dates: '2026-06-02 to 2026-06-09',
+      guests: 4,
+      grossAmount: 610000,
+      takeRate: 78080,
+      status: 'confirmed'
+    },
+    {
+      id: 'BK-10042',
+      guestName: 'Tanaka Noburu',
+      guestEmail: 'n.tanaka@tokyo.jp',
+      serviceName: 'Fjord Edge Cabins',
+      outfitter: 'Arctic Rorbu & Fjord Safaris',
+      dates: '2026-01-10 to 2026-01-17',
+      guests: 2,
+      grossAmount: 219450,
+      takeRate: 28089,
+      status: 'disputed'
+    }
+  ],
+
+  payouts: [
+    {
+      id: 'PAY-8812',
+      partner: 'Patagonia Glacial Domes Ltd.',
+      amount: 184200,
+      bank: 'HDFC Bank · A/C ••4421',
+      pennyDrop: 'Verified IMPS',
+      taxId: 'AAACT2819M (Clean)',
+      date: '2026-11-05',
+      riskScore: 'Low (0.02)'
+    },
+    {
+      id: 'PAY-8813',
+      partner: 'Dolomiti High Alpine Guides',
+      amount: 245000,
+      bank: 'Intesa Sanpaolo · A/C ••1192',
+      pennyDrop: 'Verified SEPA',
+      taxId: 'AABBD4821K (Clean)',
+      date: '2026-11-05',
+      riskScore: 'Low (0.01)'
+    },
+    {
+      id: 'PAY-8814',
+      partner: 'Highland Trail Adventures',
+      amount: 88500,
+      bank: 'Barclays UK · A/C ••9912',
+      pennyDrop: 'Verified BACS',
+      taxId: 'AADDH7721P (Pending)',
+      date: '2026-11-04',
+      riskScore: 'Medium (0.15)'
+    },
+    {
+      id: 'PAY-8815',
+      partner: 'Arctic Rorbu Safaris',
+      amount: 195000,
+      bank: 'DNB Bank ASA · A/C ••3321',
+      pennyDrop: 'Penny-Drop Pending',
+      taxId: 'AACCL9901M',
+      date: '2026-11-03',
+      riskScore: 'Review Hold'
+    },
+    {
+      id: 'PAY-8816',
+      partner: 'Patagonia Glacial Domes Ltd.',
+      amount: 129300,
+      bank: 'HDFC Bank · A/C ••4421',
+      pennyDrop: 'Verified IMPS',
+      taxId: 'AAACT2819M (Clean)',
+      date: '2026-11-02',
+      riskScore: 'Low (0.02)'
+    }
+  ],
+
+  gpsDevices: [
+    {
+      id: 'SAT-EXP-001',
+      expedition: 'Torres del Paine "O" Circuit',
+      guide: 'Carlos Mendoza',
+      lat: -50.9423,
+      lng: -73.4068,
+      altitude: 1842,
+      speed: 3.8,
+      battery: 88,
+      signal: 96,
+      status: 'Active',
+      zone: 'Zone A — Safe Corridor'
+    },
+    {
+      id: 'SAT-EXP-002',
+      expedition: 'Dolomiti Alta Via Team B',
+      guide: 'Lucia Bianchi',
+      lat: 46.5102,
+      lng: 11.9985,
+      altitude: 2241,
+      speed: 4.2,
+      battery: 94,
+      signal: 98,
+      status: 'Active',
+      zone: 'Zone A — Safe Corridor'
+    },
+    {
+      id: 'SAT-EXP-003',
+      expedition: 'Grey Glacier Ice Recon',
+      guide: 'Mateo Silva',
+      lat: -51.1245,
+      lng: -73.1890,
+      altitude: 940,
+      speed: 0.0,
+      battery: 72,
+      signal: 82,
+      status: 'Active',
+      zone: 'Zone B — Caution Approach'
+    },
+    {
+      id: 'SAT-EXP-004',
+      expedition: 'Cairngorms Winter Training',
+      guide: 'Rory Campbell',
+      lat: 57.1127,
+      lng: -3.8021,
+      altitude: 612,
+      speed: 0.0,
+      battery: 65,
+      signal: 90,
+      status: 'Active',
+      zone: 'Zone A — Safe Corridor'
+    }
+  ],
+
+  customers: [
+    { id: 'CUST-1049', name: 'Dr. Marcus Thorne', email: 'm.thorne@oxford.edu', phone: '+44 7700 900123', country: 'United Kingdom', trips: 4, spend: 890400, tier: 'Summit Black', status: 'Active' },
+    { id: 'CUST-1050', name: 'Soraia Lindqvist', email: 'soraia.l@stockholm.se', phone: '+46 8 123 4567', country: 'Sweden', trips: 3, spend: 540000, tier: 'Alpine Gold', status: 'Active' },
+    { id: 'CUST-1051', name: 'Arjun Kaur', email: 'arjun.kaur@gmail.com', phone: '+91 98112 34567', country: 'India', trips: 2, spend: 792000, tier: 'Alpine Gold', status: 'Active' },
+    { id: 'CUST-1052', name: 'Sophie Laurent', email: 'sophie.laurent@paris.fr', phone: '+33 6 12 34 56 78', country: 'France', trips: 1, spend: 173250, tier: 'Trail Explorer', status: 'Active' },
+    { id: 'CUST-1053', name: 'Marcus Reinholt', email: 'marcus.r@berlin.de', phone: '+49 171 2345678', country: 'Germany', trips: 3, spend: 610000, tier: 'Alpine Gold', status: 'Active' },
+    { id: 'CUST-1054', name: 'Tanaka Noburu', email: 'n.tanaka@tokyo.jp', phone: '+81 90 1234 5678', country: 'Japan', trips: 2, spend: 438900, tier: 'Trail Explorer', status: 'Active' },
+    { id: 'CUST-1055', name: 'Liam O’Connor', email: 'liam.oc@dublin.ie', phone: '+353 87 123 4567', country: 'Ireland', trips: 1, spend: 146100, tier: 'Trail Explorer', status: 'Active' },
+    { id: 'CUST-1056', name: 'Zara Chen', email: 'zara.chen@vancouver.ca', phone: '+1 604 555 0192', country: 'Canada', trips: 2, spend: 528000, tier: 'Alpine Gold', status: 'Active' }
+  ],
+
+  complaints: [
+    { id: 'DISP-8901', customer: 'Tanaka Noburu', outfitter: 'Arctic Rorbu & Fjord Safaris', category: 'Weather Flight Cancellation', summary: 'Blizzard grounded flight in Tromsø. Guest requested full waiver refund.', amount: 219450, severity: 'High', bookingId: 'BK-10042' },
+    { id: 'DISP-8902', customer: 'Elena Rostova', outfitter: 'Patagonia Glacial Domes Ltd.', category: 'Catamaran Delay', summary: 'Catamaran transfer delayed by 3 hours due to floating glacial ice.', amount: 34650, severity: 'Medium', bookingId: 'BK-10041' },
+    { id: 'DISP-8903', customer: 'Devraj Mukherjee', outfitter: 'Himalayan Ridge Expeditions', category: 'Guide Ratio Mismatch', summary: 'Outfitter provided 1 guide for 8 guests instead of 1:4 promised in itinerary.', amount: 48000, severity: 'High', bookingId: 'BK-10038' }
+  ],
+
+  reviews: [
+    { id: 'REV-401', customer: 'Dr. Marcus Thorne', target: 'Zermatt Alpine Sanctuary', rating: 5.0, text: 'The 100% carbon neutral pledge is genuine—Tripway gave exact coordinates for our native beech grove.', date: '2026-11-02', status: 'Approved' },
+    { id: 'REV-402', customer: 'Soraia Lindqvist', target: 'Kyoto Bamboo Forest Retreat', rating: 5.0, text: 'Peerless tranquility. Electric transfers and zero-waste dining was seamlessly coordinated.', date: '2026-10-28', status: 'Approved' },
+    { id: 'REV-403', customer: 'Arjun Kaur', target: 'Torres del Paine Circuit', rating: 4.8, text: 'Carlos Mendoza was an outstanding expedition lead over the John Gardner Pass. Flawless safety.', date: '2026-10-20', status: 'Approved' }
+  ],
+
+  broadcasts: [
+    { title: 'Severe Katabatic Wind Advisory', audience: 'Patagonia Region Treks', severity: 'High Priority', time: '18m ago' },
+    { title: 'Fiscal GSTR-1 Quarterly Reconciliation', audience: 'All Registered Outfitters', severity: 'Standard', time: '2h ago' },
+    { title: 'Garmin inReach Firmware Mesh Upgrade', audience: 'All Field Guides', severity: 'Standard', time: '1d ago' }
+  ],
+
+  auditLogs: [
+    { time: '2026-11-05 21:54:12', action: 'PAYOUT_DISBURSED', target: 'PAY-8812 (Patagonia Domes ₹1.84L)', actor: 'Claire Sinclair (Finance Admin)', ip: '103.211.54.12', status: 'SUCCESS' },
+    { time: '2026-11-05 20:30:00', action: 'PARTNER_VERIFIED', target: 'VND-8842 (Patagonia Glacial Domes)', actor: 'Marcus Vance (Super Admin)', ip: '186.105.72.4', status: 'SUCCESS' },
+    { time: '2026-11-05 19:15:22', action: 'TELEMETRY_SYNC', target: '36 Satellite Nodes Mesh Check', actor: 'Automated Daemon', ip: 'US-EAST-01', status: 'SUCCESS' },
+    { time: '2026-11-05 17:42:10', action: 'DISPUTE_ESCALATED', target: 'DISP-8901 (Tanaka Noburu)', actor: 'Aisha Patel (Support Admin)', ip: '103.211.54.12', status: 'RESOLVED' },
+    { time: '2026-11-05 14:10:05', action: 'RATE_CONFIG_SAVED', target: 'Global Take-Rate → 12.8%', actor: 'Marcus Vance (Super Admin)', ip: '186.105.72.4', status: 'SUCCESS' }
+  ],
+
+  adminUsers: [
+    { name: 'Marcus Vance', email: 'admin@tripway.com', role: 'Super Admin', title: 'Super Admin & Security Director', active: true },
+    { name: 'Claire Sinclair', email: 'finance@tripway.com', role: 'Finance Admin', title: 'Chief Financial Officer', active: true },
+    { name: 'Devon Holloway', email: 'operations@tripway.com', role: 'Operations Admin', title: 'Global Field Ops Lead', active: true },
+    { name: 'Aisha Patel', email: 'support@tripway.com', role: 'Support Admin', title: 'Head of Customer Experience', active: true }
+  ],
+
+  charts: {},
+  map: null,
+  mapMarkers: []
+};
+
+/* ============================================================
+   ROLE-BASED ACCESS CONTROL (RBAC) & PERMISSIONS ENGINE
+   ============================================================ */
+function checkModulePermission(moduleKey, roleKey) {
+  const role = roleKey || AdminState.currentRole;
+  const allowed = AdminState.rolePermissions[role] || [];
+  return allowed.includes(moduleKey);
+}
+
+function switchAdminRole(newRole) {
+  AdminState.currentRole = newRole;
+
+  // Update Indicator Badges
+  const ind = document.getElementById('sidebar-role-indicator');
+  const roleMap = {
+    super_admin: { label: 'Super Admin', cls: 'role-super' },
+    finance_admin: { label: 'Finance Admin', cls: 'role-finance' },
+    operations_admin: { label: 'Operations Admin', cls: 'role-operations' },
+    support_admin: { label: 'Support Admin', cls: 'role-support' }
+  };
+
+  if (ind && roleMap[newRole]) {
+    ind.textContent = roleMap[newRole].label;
+    ind.className = `role-badge ${roleMap[newRole].cls} text-[10px]`;
+  }
+
+  // Update Header User Name
+  const adminProfile = AdminState.adminUsers.find(u => u.role.toLowerCase().replace(' ', '_') === newRole) || AdminState.adminUsers[0];
+  document.getElementById('admin-header-name').textContent = adminProfile.name;
+  document.getElementById('admin-header-title').textContent = adminProfile.title;
+  document.getElementById('admin-header-avatar').textContent = adminProfile.name.split(' ').map(n => n[0]).join('');
+
+  // Dim / Tag Sidebar items based on RBAC permissions
+  document.querySelectorAll('#admin-sidebar-nav .admin-nav-item[data-mod]').forEach(btn => {
+    const mod = btn.dataset.mod;
+    const hasPerm = checkModulePermission(mod, newRole);
+    btn.style.opacity = hasPerm ? '1' : '0.4';
+    btn.title = hasPerm ? '' : 'Access Restricted for ' + roleMap[newRole].label;
+  });
+
+  showToast(`Switched active administrative role to ${roleMap[newRole].label}`, 'info');
+
+  // If current view is not permitted for the new role, gracefully fallback to overview
+  if (!checkModulePermission(AdminState.currentView, newRole)) {
+    switchAdminView('overview');
+  }
+}
+
+function switchAdminView(viewKey) {
+  // Check RBAC permission
+  if (!checkModulePermission(viewKey, AdminState.currentRole)) {
+    showToast(`Access Denied: Your current role (${AdminState.currentRole.replace('_', ' ').toUpperCase()}) does not have permission to view ${viewKey.toUpperCase()}.`, 'error');
+    return;
+  }
+
+  // Hide all views
+  document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+
+  // Show target
+  const target = document.getElementById('admin-view-' + viewKey);
+  if (target) {
+    target.classList.add('active');
+    AdminState.currentView = viewKey;
+    window.location.hash = '#' + viewKey;
+  }
+
+  // Update navigation active state
+  document.querySelectorAll('#admin-sidebar-nav .admin-nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mod === viewKey);
+  });
+
+  // Update breadcrumb
+  const titles = {
+    overview: 'Overview Dashboard',
+    partners: 'Partner Management & Verification',
+    lodges: 'Lodges, Domes & Sanctuaries',
+    treks: 'Guided Treks & Expeditions',
+    bookings: 'Platform Bookings & Itineraries',
+    gps: 'Live Operations & Satellite GPS Telemetry',
+    financials: 'Financials, Escrow & Payout Clearances',
+    eco: 'Eco & Carbon Bio-Ledger',
+    customers: 'Explorer & Customer Management',
+    reviews: 'Reviews, Ratings & Incident Complaints',
+    reports: 'Enterprise Reports & Fiscal Compliance',
+    notifications: 'Global Dispatcher & Emergency Alerts',
+    email_logs: 'Email Delivery Logs & Retry Queue',
+    settings: 'Admin Settings & RBAC Policy'
+  };
+  const titleEl = document.getElementById('admin-breadcrumb-title');
+  if (titleEl) titleEl.textContent = titles[viewKey] || viewKey;
+
+  // Lazy Inits
+  if (viewKey === 'gps') setTimeout(initAdminGPSMap, 150);
+  if (viewKey === 'overview') setTimeout(initOverviewCharts, 100);
+  if (viewKey === 'partners') setTimeout(loadPartners, 100);
+  if (viewKey === 'customers') setTimeout(loadCustomers, 100);
+  if (viewKey === 'email_logs') setTimeout(loadAdminEmailLogs, 100);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   GLOBAL UTILITIES: TOASTS, CONFIRM, REGIONAL TOGGLES
+   ============================================================ */
+function showToast(message, type = 'success') {
+  const c = document.getElementById('toast-container');
+  if (!c) return;
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icon = type === 'success' ? 'check_circle' : (type === 'error' ? 'error' : (type === 'warning' ? 'warning' : 'info'));
+  t.innerHTML = `
+    <span class="material-symbols-outlined text-base flex-shrink-0">${icon}</span>
+    <span class="flex-1 leading-snug">${message}</span>
+  `;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'slideOutRight 0.22s ease-in forwards';
+    setTimeout(() => t.remove(), 250);
+  }, 3800);
+}
+
+let confirmPromiseResolve = null;
+function showConfirm(title, message) {
+  return new Promise(resolve => {
+    confirmPromiseResolve = resolve;
+    document.getElementById('confirm-title').textContent = title || 'Confirm Administrative Action';
+    document.getElementById('confirm-message').textContent = message || 'Are you sure you want to proceed?';
+    document.getElementById('confirm-dialog').classList.add('open');
+  });
+}
+function closeConfirm() {
+  document.getElementById('confirm-dialog').classList.remove('open');
+  if (confirmPromiseResolve) { confirmPromiseResolve(false); confirmPromiseResolve = null; }
+}
+document.getElementById('confirm-ok').addEventListener('click', () => {
+  document.getElementById('confirm-dialog').classList.remove('open');
+  if (confirmPromiseResolve) { confirmPromiseResolve(true); confirmPromiseResolve = null; }
+});
+
+function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+function toggleAdminSidebar() {
+  document.getElementById('admin-sidebar')?.classList.toggle('open');
+}
+
+function toggleAdminNotifs() {
+  document.getElementById('admin-notif-drawer')?.classList.toggle('hidden');
+}
+
+function setAdminRegion(region, btn) {
+  AdminState.currentRegion = region;
+  btn.parentElement.querySelectorAll('button').forEach(b => {
+    b.classList.remove('bg-white', 'text-on-surface', 'shadow-xs');
+    b.classList.add('text-on-surface-variant');
+  });
+  btn.classList.add('bg-white', 'text-on-surface', 'shadow-xs');
+  btn.classList.remove('text-on-surface-variant');
+  showToast(`Switched operational scope to ${region.toUpperCase()}`);
+}
+
+/* ============================================================
+   LOGOUT CONTROLLER
+   ============================================================ */
+async function adminLogout() {
+  const ok = await showConfirm('Sign Out of Command Center', 'Are you sure you want to terminate this administrative session?');
+  if (!ok) return;
+
+  showToast('Terminating Command Center session…', 'info');
+
+  let refresh = '';
+  try {
+    refresh = localStorage.getItem('tripway_admin_refresh') || localStorage.getItem('refresh_token') || '';
+  } catch (error) { /* ignore storage errors */ }
+
+  // Revoke this browser's refresh token server-side. The timeout keeps a slow
+  // network from trapping the admin on the dashboard.
+  if (refresh) {
+    try {
+      await Promise.race([
+        fetch('/api/auth/logout/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ refresh: refresh })
+        }),
+        new Promise(resolve => setTimeout(resolve, 1500))
+      ]);
+    } catch (error) {
+      // Fall through to local cleanup; the browser is still signed out here.
+    }
+  }
+
+  try {
+    [
+      'tripway_admin_token', 'tripway_admin_refresh', 'tripway_admin_user',
+      'access_token', 'refresh_token', 'tripway_user'
+    ].forEach(key => localStorage.removeItem(key));
+    sessionStorage.clear();
+  } catch (error) { /* ignore */ }
+
+  try { window.dispatchEvent(new Event('tripway:user-updated')); } catch (error) { /* ignore */ }
+
+  setTimeout(() => {
+    // replace() keeps the dashboard out of the Back history.
+    window.location.replace("{% url 'home' %}");
+  }, 250);
+}
+
+/* ============================================================
+   MODULE 1: OVERVIEW DASHBOARD
+   ============================================================ */
+function initOverviewCharts() {
+  if (AdminState.charts.rev) return;
+
+  const revCtx = document.getElementById('chart-admin-revenue');
+  if (revCtx) {
+    AdminState.charts.rev = new Chart(revCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        datasets: [
+          {
+            label: 'GMV (₹ Lakhs)',
+            data: [244.2, 506.5, 454.5, 315.1, 353.1, 248.0],
+            backgroundColor: '#0f3d2e',
+            borderRadius: 6
+          },
+          {
+            label: 'Tripway Take-Rate (₹ Lakhs)',
+            data: [31.2, 64.8, 58.1, 40.3, 45.1, 31.7],
+            backgroundColor: '#2c694e',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#e7f0e9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const destCtx = document.getElementById('chart-admin-destinations');
+  if (destCtx) {
+    AdminState.charts.dest = new Chart(destCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Patagonia', 'Dolomites', 'Nordic', 'Himalayas'],
+        datasets: [{
+          data: [42, 28, 18, 12],
+          backgroundColor: ['#2c694e', '#0f3d2e', '#aeeecb', '#facc15'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        cutout: '72%'
+      }
+    });
+  }
+
+  renderOverviewAudit();
+}
+
+function toggleOverviewRange(range, btn) {
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(`Aggregated financial charts by ${range}.`);
+}
+
+function renderOverviewAudit() {
+  const tbody = document.getElementById('overview-audit-body');
+  if (!tbody) return;
+  tbody.innerHTML = AdminState.auditLogs.map(log => `
+    <tr>
+      <td class="font-mono text-xs text-on-surface-variant">${log.time.split(' ')[1]}</td>
+      <td><span class="badge badge-grey font-mono">${log.action}</span></td>
+      <td class="font-bold text-xs text-on-surface">${log.target}</td>
+      <td class="text-xs text-on-surface-variant">${log.actor}</td>
+      <td class="font-mono text-xs text-on-surface-variant">${log.ip}</td>
+      <td><span class="badge badge-green">${log.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   MODULE 2: PARTNER MANAGEMENT (live MySQL vendor applications)
+   ============================================================ */
+let activePartnerFilter = 'all';
+let partnerSearch = '';
+let partnerLoading = false;
+
+function mapApiPartner(a) {
+  return {
+    id: a.application_id,
+    businessName: a.business_name || '—',
+    legalName: a.owner_name || '',
+    type: a.business_type || '—',
+    region: a.location || '—',
+    contact: (a.owner_name ? a.owner_name + ' · ' : '') + (a.phone || ''),
+    email: a.email || '',
+    phone: a.phone || '',
+    submitted: a.submitted_date || a.submitted_at_full || '—',
+    pan: '—',
+    gstin: '—',
+    bankStatus: a.bank ? ((a.bank.bank_name || '') + (a.bank.account_number ? ' ••' + String(a.bank.account_number).slice(-4) : '')) : 'Not provided',
+    tier: a.vendor_verified ? 'Verified' : 'Under Review',
+    rating: 0,
+    status: (a.application_status || 'pending').toLowerCase().replace('_', ''),
+    complianceScore: 0,
+    raw: a,
+  };
+}
+
+async function loadPartners() {
+  if (partnerLoading) return;
+  partnerLoading = true;
+  const tbody = document.getElementById('partner-table-body');
+  const empty = document.getElementById('partner-empty');
+  const countInfo = document.getElementById('partner-count-info');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-on-surface-variant">Loading vendor requests…</td></tr>';
+  if (empty) empty.classList.add('hidden');
+
+  const token = adminAuthToken();
+  const url = '/api/admin/vendor-applications/?tab=' + encodeURIComponent(activePartnerFilter === 'all' ? 'all' : activePartnerFilter) + (partnerSearch ? '&search=' + encodeURIComponent(partnerSearch) : '');
+  try {
+    const res = await fetch(url, {
+      headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+      credentials: 'same-origin'
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">' + escapeEmailHtml(data.message || 'Unable to load vendor requests.') + '</td></tr>';
+      if (countInfo) countInfo.textContent = 'Failed to load partner registry';
+      return;
+    }
+    AdminState.partners = (data.applications || []).map(mapApiPartner);
+    const counts = data.counts || {};
+    document.querySelectorAll('[data-pstatus]').forEach(b => {
+      const k = b.dataset.pstatus;
+      const base = b.textContent.replace(/\s*\(\d+\)\s*$/, '');
+      if (counts[k] != null) b.textContent = base + ' (' + counts[k] + ')';
+    });
+    const badge = document.getElementById('badge-pending-partners');
+    if (badge && counts.pending != null) badge.textContent = counts.pending;
+    renderPartners();
+  } catch (e) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">Could not reach the vendor service. Check your connection and try again.</td></tr>';
+  } finally {
+    partnerLoading = false;
+  }
+}
+
+async function decidePartner(applicationId, action) {
+  const token = adminAuthToken();
+  if (!token) { showToast('Sign in as an administrator to review vendors.', 'error'); return false; }
+  let reason = '';
+  if (action === 'reject') {
+    reason = window.prompt('Rejection reason (required):', '');
+    if (reason == null) return false;
+    reason = reason.trim();
+    if (!reason) { showToast('Rejection reason is mandatory.', 'warning'); return false; }
+  }
+  const res = await fetch('/api/admin/vendor-decision/', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ application_id: applicationId, action: action, reason: reason })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { showToast(data.message || 'Decision failed.', 'error'); return false; }
+  showToast(data.message || 'Decision saved.', action === 'approve' ? 'success' : 'warning');
+  await loadPartners();
+  return true;
+}
+
+function renderPartners(list) {
+  const data = list || AdminState.partners;
+  const tbody = document.getElementById('partner-table-body');
+  const empty = document.getElementById('partner-empty');
+  document.getElementById('partner-count-info').textContent = `Showing ${data.length} of ${AdminState.partners.length} registered outfitters`;
+
+  if (!data.length) {
+    if (tbody) tbody.innerHTML = '';
+    if (empty) empty.classList.remove('hidden');
+    return;
+  }
+  if (empty) empty.classList.add('hidden');
+
+  if (tbody) {
+    tbody.innerHTML = data.map(p => {
+      let badgeCls = 'badge-green';
+      if (p.status === 'pending') badgeCls = 'badge-yellow';
+      else if (p.status === 'suspended') badgeCls = 'badge-red';
+      else if (p.status === 'rejected') badgeCls = 'badge-grey';
+
+      return `
+        <tr>
+          <td class="font-mono text-xs font-bold text-secondary">${p.id}</td>
+          <td>
+            <div class="font-bold text-xs text-on-surface">${p.businessName}</div>
+            <div class="text-[11px] text-on-surface-variant">${p.legalName}</div>
+          </td>
+          <td class="text-xs text-on-surface-variant">${p.type}</td>
+          <td>
+            <div class="text-xs font-semibold text-on-surface">${p.region}</div>
+            <div class="text-[11px] text-on-surface-variant">${p.contact}</div>
+            ${p.email ? `<div class="text-[11px] text-secondary font-semibold">${p.email}</div>` : ''}
+            ${p.submitted ? `<div class="text-[11px] text-on-surface-variant">Submitted ${p.submitted}</div>` : ''}
+          </td>
+          <td>
+            <div class="font-mono text-xs text-on-surface font-semibold">${p.pan}</div>
+            <div class="font-mono text-[10px] text-secondary font-bold">${p.gstin}</div>
+          </td>
+          <td>
+            <span class="badge ${p.bankStatus.includes('Verified') ? 'badge-green' : 'badge-yellow'} text-[10px]">${p.bankStatus}</span>
+          </td>
+          <td>
+            <div class="text-xs font-bold text-on-surface">${p.tier}</div>
+            <div class="text-[11px] text-on-surface-variant">Score: ${p.complianceScore}%</div>
+          </td>
+          <td><span class="badge ${badgeCls}">${p.status.toUpperCase()}</span></td>
+          <td>
+            <div class="flex items-center justify-center gap-1">
+              <button class="btn-icon" title="View Full Dossier" onclick="viewPartnerDossier('${p.id}')">
+                <span class="material-symbols-outlined text-sm">visibility</span>
+              </button>
+              ${p.status === 'pending' ? `
+                <button class="btn-icon" title="Quick Approve" style="color:#0e5138;" onclick="approvePartnerDirect('${p.id}')">
+                  <span class="material-symbols-outlined text-sm">check_circle</span>
+                </button>
+                <button class="btn-icon danger" title="Quick Reject" onclick="rejectPartnerDirect('${p.id}')">
+                  <span class="material-symbols-outlined text-sm">cancel</span>
+                </button>
+              ` : ''}
+              ${p.status === 'approved' ? `
+                <button class="btn-icon danger" title="Suspend Partner" onclick="togglePartnerSuspend('${p.id}')">
+                  <span class="material-symbols-outlined text-sm">pause_circle</span>
+                </button>
+              ` : ''}
+              ${p.status === 'suspended' ? `
+                <button class="btn-icon" title="Reactivate" style="color:#0e5138;" onclick="togglePartnerSuspend('${p.id}')">
+                  <span class="material-symbols-outlined text-sm">play_circle</span>
+                </button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+function filterPartnerStatus(status, btn) {
+  activePartnerFilter = status;
+  btn.parentElement.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadPartners();
+}
+
+function searchPartners(keyword) {
+  partnerSearch = (keyword || '').trim();
+  loadPartners();
+}
+
+function viewPartnerDossier(id) {
+  const p = AdminState.partners.find(item => item.id === id);
+  if (!p) return;
+
+  document.getElementById('partner-modal-title').textContent = `Outfitter Dossier: ${p.businessName} (${p.id})`;
+  const body = document.getElementById('partner-modal-body');
+  body.innerHTML = `
+    <div class="space-y-4">
+      <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm text-on-surface">${p.businessName}</h3>
+          <p class="text-xs text-on-surface-variant font-mono">Legal: ${p.legalName} | License: ${p.licenseId}</p>
+        </div>
+        <span class="badge ${p.status === 'approved' ? 'badge-green' : (p.status === 'pending' ? 'badge-yellow' : 'badge-red')} text-xs">${p.status.toUpperCase()}</span>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-on-surface-variant block uppercase text-[10px]">Region</span><strong class="text-on-surface">${p.region}</strong></div>
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-on-surface-variant block uppercase text-[10px]">PAN Status</span><strong class="font-mono text-secondary">${p.pan}</strong></div>
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-on-surface-variant block uppercase text-[10px]">GSTIN Verified</span><strong class="font-mono text-secondary">${p.gstin}</strong></div>
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-on-surface-variant block uppercase text-[10px]">Compliance SLA</span><strong class="text-secondary">${p.complianceScore}% Score</strong></div>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-xs uppercase tracking-wider text-on-surface-variant mb-2">Statutory Documents &amp; Permits</h4>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low flex justify-between items-center">
+            <span class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-sm">description</span>Ministry Certificate of Incorporation</span>
+            <span class="badge badge-green">Verified</span>
+          </div>
+          <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low flex justify-between items-center">
+            <span class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-sm">health_and_safety</span>Alpine Search &amp; Rescue Liability Policy</span>
+            <span class="badge badge-green">Cover ₹10 Cr Active</span>
+          </div>
+          <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low flex justify-between items-center">
+            <span class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-sm">account_balance</span>National Bank Penny-Drop IMPS Check</span>
+            <span class="badge ${p.bankStatus.includes('Verified') ? 'badge-green' : 'badge-yellow'}">${p.bankStatus}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-partner-approve').onclick = async () => {
+    const ok = await decidePartner(p.id, 'approve');
+    if (ok) closeModal('modal-admin-partner');
+  };
+
+  document.getElementById('btn-partner-reject').onclick = async () => {
+    const ok = await decidePartner(p.id, 'reject');
+    if (ok) closeModal('modal-admin-partner');
+  };
+
+  openModal('modal-admin-partner');
+}
+
+async function approvePartnerDirect(id) {
+  await decidePartner(id, 'approve');
+}
+
+async function rejectPartnerDirect(id) {
+  await decidePartner(id, 'reject');
+}
+
+async function togglePartnerSuspend(id) {
+  const p = AdminState.partners.find(item => item.id === id);
+  if (!p) return;
+  await decidePartner(id, p.status === 'suspended' ? 'activate' : 'suspend');
+}
+
+function exportPartnersCSV() {
+  let csv = 'VendorID,BusinessName,LegalName,Type,Region,PAN,GSTIN,BankStatus,Tier,Status,Score\n';
+  AdminState.partners.forEach(p => {
+    csv += `"${p.id}","${p.businessName}","${p.legalName}","${p.type}","${p.region}","${p.pan}","${p.gstin}","${p.bankStatus}","${p.tier}","${p.status}","${p.complianceScore}"\n`;
+  });
+  const b = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = `Tripway_Partner_Registry_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  showToast('Partner Registry CSV downloaded.');
+}
+
+/* ============================================================
+   MODULE 3: LODGES & STAYS + MODULE 4: TREKS
+   Live moderation data from /api/admin/properties/ (hotel_services).
+   ============================================================ */
+async function adminApiFetch(url, options) {
+  const token = adminAuthToken();
+  const opts = options || {};
+  const headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(url, Object.assign({ credentials: 'same-origin' }, opts, { headers }));
+  let data = {};
+  try { data = await res.json(); } catch (err) { data = {}; }
+  if (!res.ok) {
+    const error = new Error(data.message || ('Request failed (' + res.status + ')'));
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+function propertyStatusClass(status) {
+  const value = String(status || '').toUpperCase();
+  if (value === 'APPROVED') return 'badge-green';
+  if (value === 'PENDING') return 'badge-yellow';
+  if (value === 'SUSPENDED') return 'badge-grey';
+  if (value === 'REJECTED') return 'badge-red';
+  return 'badge-yellow';
+}
+
+function mapAdminPropertyToLodge(p) {
+  return {
+    id: p.id,
+    name: p.name || 'Untitled property',
+    outfitter: p.vendor_business_name || p.vendor || 'Unlinked vendor',
+    vendorEmail: p.vendor_email || '',
+    location: p.location || 'Location not provided',
+    rooms: Number(p.total_rooms || 0),
+    avail: Number(p.available_rooms || 0),
+    price: Number(p.price || 0),
+    sustainability: p.property_type || p.category_label || 'Stay',
+    description: p.description || '',
+    amenities: p.amenities || [],
+    rating: p.rating || '',
+    maxGuests: Number(p.max_guests || 1),
+    image: p.image || '',
+    images: p.images || [],
+    approvalStatus: p.approval_status || 'PENDING',
+    publicationStatus: p.publication_status || 'DRAFT',
+    operationalStatus: p.operational_status || 'Active',
+    adminComments: p.admin_comments || '',
+    approvedAt: p.approved_at || ''
+  };
+}
+
+function mapAdminPropertyToTrek(p) {
+  const meta = p.metadata || {};
+  return {
+    id: p.id,
+    name: p.name || 'Untitled expedition',
+    outfitter: p.vendor_business_name || p.vendor || 'Unlinked vendor',
+    destination: p.location || 'Destination not provided',
+    route: meta.route || p.property_type || '',
+    difficulty: meta.difficulty || 'Moderate',
+    duration: meta.duration ? meta.duration + ' Days' : '—',
+    capacity: Number(p.max_guests || 1),
+    guide: meta.guide || p.vendor_business_name || 'To be assigned',
+    price: Number(p.price || 0),
+    safetyStatus: (p.amenities || []).length ? (p.amenities || []).join(', ') : 'Not specified',
+    description: p.description || '',
+    image: p.image || '',
+    approvalStatus: p.approval_status || 'PENDING',
+    publicationStatus: p.publication_status || 'DRAFT',
+    operationalStatus: p.operational_status || 'Active',
+    adminComments: p.admin_comments || ''
+  };
+}
+
+async function loadAdminProperties() {
+  AdminState.lodges = [];
+  AdminState.treks = [];
+  AdminState.allProperties = [];
+  if (!adminAuthToken()) {
+    renderAdminLodges();
+    renderAdminTreks();
+    return;
+  }
+  try {
+    const data = await adminApiFetch('/api/admin/properties/');
+    const properties = data.properties || [];
+    AdminState.allProperties = properties;
+    AdminState.lodges = properties.filter(p => p.category === 'stay').map(mapAdminPropertyToLodge);
+    AdminState.treks = properties
+      .filter(p => p.category === 'trek' || p.category === 'adventure')
+      .map(mapAdminPropertyToTrek);
+    renderAdminLodges();
+    renderAdminTreks();
+  } catch (err) {
+    renderAdminLodges();
+    renderAdminTreks();
+    if (err.status !== 401 && err.status !== 403) {
+      showToast(err.message || 'Could not load property moderation data.', 'error');
+    }
+  }
+}
+
+function renderAdminLodges(list) {
+  const data = list || AdminState.lodges || [];
+  const grid = document.getElementById('admin-lodges-grid');
+  if (!grid) return;
+
+  if (!data.length) {
+    grid.innerHTML = '<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl p-10 text-center text-sm text-on-surface-variant">No properties match this status yet. Vendor submissions appear here automatically.</div>';
+    return;
+  }
+
+  grid.innerHTML = data.map(l => {
+    const imageMarkup = l.image
+      ? '<img src="' + escapeEmailHtml(l.image) + '" alt="' + escapeEmailHtml(l.name) + '" class="w-full h-full object-cover" onerror="this.style.display=\'none\'"/>'
+      : '<div class="w-full h-full flex flex-col items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-4xl">cottage</span><span class="text-[11px] mt-1">No photo uploaded</span></div>';
+    const isApproved = l.approvalStatus === 'APPROVED';
+    return `
+    <div class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between">
+      <div>
+        <div class="relative h-44 bg-surface-container">
+          ${imageMarkup}
+          <div class="absolute top-3 right-3 flex gap-1">
+            <span class="badge ${propertyStatusClass(l.approvalStatus)}">${escapeEmailHtml(l.approvalStatus)}</span>
+          </div>
+          <div class="absolute bottom-3 left-3 px-2 py-0.5 rounded-lg bg-black/60 text-white text-[10px] font-mono">
+            ${escapeEmailHtml(l.location)}
+          </div>
+        </div>
+        <div class="p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-on-surface">${escapeEmailHtml(l.name)}</h3>
+              <p class="text-[11px] text-on-surface-variant font-medium">${escapeEmailHtml(l.outfitter)}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-secondary">$${l.price.toLocaleString('en-US')}</span>
+              <span class="text-[10px] text-on-surface-variant block">/ night</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-on-surface-variant pt-2 border-t border-surface-container">
+            <span>Rooms: <strong>${l.avail} avail</strong> / ${l.rooms} total</span>
+            <span class="text-secondary font-bold text-[11px]">${escapeEmailHtml(l.publicationStatus)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-3 bg-surface-container-low border-t border-surface-container flex items-center justify-between gap-2">
+        <button class="btn-secondary text-xs py-1 flex-1" onclick="viewPropertyInspection(${l.id})">Inspect</button>
+        ${isApproved
+          ? '<button class="btn-danger text-xs py-1" onclick="adminPropertyDecision(' + l.id + ', \'suspend\')">Suspend</button>'
+          : '<button class="btn-success text-xs py-1" onclick="adminPropertyDecision(' + l.id + ', \'approve\')">Approve</button>'}
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+function filterAdminLodges() {
+  const st = document.getElementById('lodge-filter-status')?.value || '';
+  const filtered = !st ? AdminState.lodges : AdminState.lodges.filter(l => l.approvalStatus === st);
+  renderAdminLodges(filtered);
+}
+
+function viewPropertyInspection(id) {
+  const lodge = (AdminState.lodges || []).find(item => item.id === id);
+  const trek = (AdminState.treks || []).find(item => item.id === id);
+  const l = lodge || trek;
+  if (!l) return;
+  AdminState.modalProperty = l;
+  document.getElementById('property-modal-title').textContent = `Property Inspection: ${l.name}`;
+  const b = document.getElementById('property-modal-body');
+  const amenities = (l.amenities || []).map(a => '<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-semibold">' + escapeEmailHtml(a) + '</span>').join('');
+  const imageMarkup = l.image
+    ? '<div class="h-56 rounded-xl overflow-hidden bg-surface-container"><img src="' + escapeEmailHtml(l.image) + '" class="w-full h-full object-cover"/></div>'
+    : '';
+  b.innerHTML = `
+    <div class="space-y-3 text-xs">
+      ${imageMarkup}
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Managing Outfitter</span><div class="font-bold text-on-surface">${escapeEmailHtml(l.outfitter)}</div><div class="text-[11px] text-on-surface-variant">${escapeEmailHtml(l.vendorEmail || '')}</div></div>
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Location</span><div class="font-bold text-on-surface">${escapeEmailHtml(l.location || l.destination || '—')}</div></div>
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Approval / Publication</span><div class="font-bold"><span class="badge ${propertyStatusClass(l.approvalStatus)}">${escapeEmailHtml(l.approvalStatus)}</span> <span class="badge badge-grey">${escapeEmailHtml(l.publicationStatus)}</span></div></div>
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Price</span><div class="font-bold text-secondary">$${Number(l.price || 0).toLocaleString('en-US')}</div></div>
+        ${lodge ? '<div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Room Inventory</span><div class="font-bold text-secondary">' + l.avail + ' available / ' + l.rooms + ' total</div></div>' : ''}
+        ${trek ? '<div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Difficulty / Duration</span><div class="font-bold text-secondary">' + escapeEmailHtml(l.difficulty) + ' · ' + escapeEmailHtml(l.duration) + '</div></div>' : ''}
+        <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Max Guests</span><div class="font-bold text-secondary">${lodge ? (lodge.maxGuests || 1) : (trek ? trek.capacity : '—')}</div></div>
+      </div>
+      <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Description</span><div class="mt-1 text-on-surface">${escapeEmailHtml(l.description || 'No description provided.')}</div></div>
+      ${amenities ? '<div><span class="text-[10px] text-on-surface-variant uppercase">Facilities / services</span><div class="flex flex-wrap gap-1.5 mt-1">' + amenities + '</div></div>' : ''}
+      <div class="p-3 rounded-xl bg-surface-container-low"><span class="text-[10px] text-on-surface-variant uppercase">Admin comments</span><div class="mt-1 text-on-surface-variant">${escapeEmailHtml(l.adminComments || 'No admin notes yet.')}</div></div>
+    </div>
+  `;
+  const approveBtn = document.getElementById('btn-property-approve');
+  const rejectBtn = document.getElementById('btn-property-reject');
+  const suspendBtn = document.getElementById('btn-property-suspend');
+  if (approveBtn) approveBtn.onclick = () => adminPropertyDecision(l.id, 'approve');
+  if (rejectBtn) rejectBtn.onclick = () => adminPropertyDecision(l.id, 'reject');
+  if (suspendBtn) suspendBtn.onclick = () => adminPropertyDecision(l.id, 'suspend');
+  openModal('modal-admin-property');
+}
+
+async function adminPropertyDecision(id, action) {
+  const property = (AdminState.allProperties || []).find(item => item.id === id)
+    || (AdminState.lodges || []).find(item => item.id === id)
+    || (AdminState.treks || []).find(item => item.id === id);
+  let reason = '';
+  if (action === 'reject' || action === 'suspend') {
+    reason = (window.prompt(action === 'reject' ? 'Reason for rejection (required):' : 'Reason for suspension (optional):', '') || '').trim();
+    if (action === 'reject' && !reason) {
+      showToast('A rejection reason is required.', 'error');
+      return;
+    }
+  }
+  try {
+    const data = await adminApiFetch('/api/admin/properties/' + id + '/decision/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: action, reason: reason })
+    });
+    closeModal('modal-admin-property');
+    showToast(data.message || 'Property decision saved.', action === 'approve' ? 'success' : 'warning');
+    await loadAdminProperties();
+  } catch (err) {
+    showToast(err.message || 'Could not save the property decision.', 'error');
+  }
+}
+
+function renderAdminTreks() {
+  const tbody = document.getElementById('admin-treks-body');
+  if (!tbody) return;
+
+  if (!(AdminState.treks || []).length) {
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-on-surface-variant">No treks or adventure tours have been submitted yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = AdminState.treks.map(t => `
+    <tr>
+      <td class="font-mono text-xs font-bold text-secondary">#TRK-${String(t.id).padStart(3, '0')}</td>
+      <td>
+        <div class="font-bold text-xs text-on-surface">${escapeEmailHtml(t.name)}</div>
+        <div class="text-[11px] text-on-surface-variant font-mono">${escapeEmailHtml(t.route || '—')}</div>
+      </td>
+      <td class="text-xs font-semibold text-on-surface">${escapeEmailHtml(t.destination)}</td>
+      <td><span class="badge ${t.difficulty === 'Expert' ? 'badge-red' : 'badge-green'}">${escapeEmailHtml(t.difficulty)}</span></td>
+      <td class="text-xs font-bold">${escapeEmailHtml(t.duration)}</td>
+      <td class="text-center font-bold text-xs">${t.capacity}</td>
+      <td class="text-xs text-on-surface"><strong>${escapeEmailHtml(t.guide)}</strong></td>
+      <td class="text-xs font-bold text-secondary">$${t.price.toLocaleString('en-US')}</td>
+      <td><span class="badge badge-grey text-[10px] font-mono">${escapeEmailHtml(t.safetyStatus)}</span></td>
+      <td><span class="badge ${propertyStatusClass(t.approvalStatus)}">${escapeEmailHtml(t.approvalStatus)}</span></td>
+      <td>
+        <div class="flex items-center justify-center gap-1">
+          <button class="btn-icon" title="Inspect" onclick="viewPropertyInspection(${t.id})">
+            <span class="material-symbols-outlined text-sm">visibility</span>
+          </button>
+          ${t.approvalStatus === 'APPROVED'
+            ? '<button class="btn-icon danger" title="Suspend" onclick="adminPropertyDecision(' + t.id + ', \'suspend\')"><span class="material-symbols-outlined text-sm">block</span></button>'
+            : '<button class="btn-icon" style="color:#0e5138;" title="Approve" onclick="adminPropertyDecision(' + t.id + ', \'approve\')"><span class="material-symbols-outlined text-sm">verified</span></button>'}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openSafetyInspectionModal() {
+  showToast('Standard 2026: UIAGM Guide certification, Iridium LEO SOS link & medical trauma bag mandatory.', 'info');
+}
+
+/* ============================================================
+   MODULE 5: BOOKINGS & GUESTS
+   ============================================================ */
+let activeAdminBookingFilter = 'all';
+
+function renderAdminBookings(list) {
+  const data = list || AdminState.bookings;
+  const tbody = document.getElementById('admin-bookings-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = data.map(b => {
+    let badgeCls = 'badge-green';
+    if (b.status === 'pending') badgeCls = 'badge-yellow';
+    else if (b.status === 'disputed') badgeCls = 'badge-red';
+    else if (b.status === 'cancelled') badgeCls = 'badge-grey';
+
+    return `
+      <tr>
+        <td class="font-mono text-xs font-bold text-secondary">#${b.id}</td>
+        <td>
+          <div class="font-bold text-xs text-on-surface">${b.guestName}</div>
+          <div class="text-[11px] text-on-surface-variant">${b.guestEmail}</div>
+        </td>
+        <td class="text-xs text-on-surface font-semibold">${b.serviceName}</td>
+        <td class="text-xs text-on-surface-variant">${b.outfitter}</td>
+        <td class="font-mono text-xs text-on-surface-variant">${b.dates}</td>
+        <td class="text-center font-bold text-xs">${b.guests}</td>
+        <td class="font-bold text-xs text-on-surface">₹${b.grossAmount.toLocaleString('en-IN')}</td>
+        <td class="font-bold text-xs text-secondary font-mono">₹${b.takeRate.toLocaleString('en-IN')}</td>
+        <td><span class="badge ${badgeCls}">${b.status.toUpperCase()}</span></td>
+        <td>
+          <div class="flex items-center justify-center gap-1">
+            <button class="btn-icon" title="View Dossier" onclick="showToast('Loading full guest record #${b.id}…')">
+              <span class="material-symbols-outlined text-sm">visibility</span>
+            </button>
+            <button class="btn-icon" title="Issue Refund / Arbitrate" onclick="openAdminRefundModal('${b.id}')">
+              <span class="material-symbols-outlined text-sm text-error">currency_exchange</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterAdminBookingStatus(status, btn) {
+  activeAdminBookingFilter = status;
+  btn.parentElement.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const filtered = status === 'all' ? AdminState.bookings : AdminState.bookings.filter(b => b.status === status);
+  renderAdminBookings(filtered);
+}
+
+function searchAdminBookings(kw) {
+  const keyword = (kw || '').toLowerCase().trim();
+  const filtered = AdminState.bookings.filter(b => {
+    const matchStatus = activeAdminBookingFilter === 'all' || b.status === activeAdminBookingFilter;
+    const matchKw = !keyword || b.id.toLowerCase().includes(keyword) || b.guestName.toLowerCase().includes(keyword) || b.outfitter.toLowerCase().includes(keyword);
+    return matchStatus && matchKw;
+  });
+  renderAdminBookings(filtered);
+}
+
+function openAdminRefundModal(bookingId) {
+  const b = AdminState.bookings.find(item => item.id === bookingId);
+  if (!b) return;
+
+  document.getElementById('refund-booking-id').value = b.id;
+  document.getElementById('refund-disp-id').textContent = '#' + b.id;
+  document.getElementById('refund-disp-guest').textContent = b.guestName;
+  document.getElementById('refund-disp-paid').textContent = '₹' + b.grossAmount.toLocaleString('en-IN');
+  document.getElementById('refund-input-amount').value = b.grossAmount;
+  openModal('modal-admin-refund');
+}
+
+function executeRefund(e) {
+  e.preventDefault();
+  const id = document.getElementById('refund-booking-id').value;
+  const amt = parseFloat(document.getElementById('refund-input-amount').value);
+  const reason = document.getElementById('refund-reason').value;
+
+  const b = AdminState.bookings.find(item => item.id === id);
+  if (b) {
+    b.status = 'cancelled';
+  }
+  closeModal('modal-admin-refund');
+  showToast(`Administrative refund of ₹${amt.toLocaleString('en-IN')} executed for Booking #${id}. Reason logged.`, 'success');
+  renderAdminBookings();
+}
+
+function exportMasterBookingsCSV() {
+  let csv = 'BookingID,GuestName,Email,Service,Outfitter,Dates,Guests,GrossAmount,PlatformTake,Status\n';
+  AdminState.bookings.forEach(b => {
+    csv += `"${b.id}","${b.guestName}","${b.guestEmail}","${b.serviceName}","${b.outfitter}","${b.dates}","${b.guests}","${b.grossAmount}","${b.takeRate}","${b.status}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Tripway_Master_Bookings_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  showToast('Full Bookings CSV exported.');
+}
+
+/* ============================================================
+   MODULE 6: LIVE OPERATIONS & GPS TELEMETRY
+   ============================================================ */
+function initAdminGPSMap() {
+  if (AdminState.map) {
+    AdminState.map.invalidateSize();
+    return;
+  }
+  const el = document.getElementById('admin-gps-map');
+  if (!el) return;
+
+  AdminState.map = L.map('admin-gps-map', {
+    center: [-50.9423, -73.4068],
+    zoom: 7,
+    zoomControl: true
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap · Tripway Iridium LEO Mesh'
+  }).addTo(AdminState.map);
+
+  // Add sanctuary geofence
+  L.polygon([
+    [-50.7, -73.8],
+    [-50.7, -73.0],
+    [-51.3, -73.0],
+    [-51.3, -73.8]
+  ], {
+    color: '#2c694e',
+    fillColor: '#aeeecb',
+    fillOpacity: 0.15,
+    weight: 2
+  }).addTo(AdminState.map).bindTooltip('Patagonian High Ice Sanctuary Geofence (Zone A)');
+
+  renderAdminGPSDevices();
+}
+
+function renderAdminGPSDevices() {
+  const container = document.getElementById('admin-device-list');
+  if (AdminState.mapMarkers && AdminState.mapMarkers.length) {
+    AdminState.mapMarkers.forEach(m => m.remove());
+    AdminState.mapMarkers = [];
+  }
+
+  if (container) {
+    container.innerHTML = AdminState.gpsDevices.map(d => `
+      <div class="p-2.5 rounded-xl border border-surface-container bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors" onclick="focusAdminDevice('${d.id}')">
+        <div class="flex items-center justify-between text-xs font-bold text-on-surface">
+          <span>${d.id}</span>
+          <span class="badge badge-green text-[10px]">${d.status}</span>
+        </div>
+        <div class="text-[11px] font-semibold text-secondary mt-0.5">${d.expedition}</div>
+        <div class="text-[10px] text-on-surface-variant">Lead: ${d.guide} · ${d.altitude}m · ${d.speed} km/h</div>
+        <div class="flex justify-between items-center text-[10px] text-on-surface-variant mt-1.5 pt-1 border-t border-surface-container/60">
+          <span>Battery: <strong>${d.battery}%</strong></span>
+          <span>Signal: <strong>${d.signal}%</strong></span>
+          <span class="text-secondary font-semibold font-mono">Iridium</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  if (AdminState.map) {
+    AdminState.gpsDevices.forEach(d => {
+      const marker = L.circleMarker([d.lat, d.lng], {
+        radius: 8,
+        fillColor: '#2c694e',
+        color: '#ffffff',
+        weight: 2,
+        fillOpacity: 0.95
+      }).addTo(AdminState.map);
+
+      marker.bindPopup(`
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;">
+          <strong style="color:#00261a;">${d.id} — ${d.expedition}</strong><br/>
+          Lead Guide: <strong>${d.guide}</strong><br/>
+          Coordinates: ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}<br/>
+          Altitude: <strong>${d.altitude}m</strong> | Speed: <strong>${d.speed} km/h</strong><br/>
+          Signal: <strong>${d.signal}%</strong> | Battery: <strong>${d.battery}%</strong>
+        </div>
+      `);
+      AdminState.mapMarkers.push(marker);
+    });
+  }
+}
+
+function focusAdminDevice(id) {
+  const d = AdminState.gpsDevices.find(item => item.id === id);
+  if (!d || !AdminState.map) return;
+  AdminState.map.setView([d.lat, d.lng], 11);
+  showToast(`Focused transceiver ${d.id} (${d.expedition})`);
+}
+
+function recenterAdminMap() {
+  if (!AdminState.map) return;
+  AdminState.map.setView([-50.9423, -73.4068], 7);
+}
+
+function simulateAdminTelemetryPing() {
+  AdminState.gpsDevices.forEach(d => {
+    d.lat += (Math.random() - 0.5) * 0.002;
+    d.lng += (Math.random() - 0.5) * 0.002;
+    d.altitude += Math.floor((Math.random() - 0.5) * 8);
+    d.speed = Math.max(0, +(d.speed + (Math.random() - 0.5) * 0.5).toFixed(1));
+  });
+  renderAdminGPSDevices();
+  showToast('Live Iridium satellite mesh ping confirmed: all 4 devices responding.', 'success');
+}
+
+function triggerAdminSOSBroadcast() {
+  showToast('EMERGENCY BROADCAST TRANSMITTED: All regional ranger towers & helipads alerted.', 'warning');
+}
+
+/* ============================================================
+   MODULE 7: FINANCIALS & PAYOUTS
+   ============================================================ */
+function renderAdminPayouts() {
+  const tbody = document.getElementById('admin-payouts-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = AdminState.payouts.map(p => `
+    <tr>
+      <td class="font-mono text-xs font-bold text-on-surface">${p.id}</td>
+      <td class="font-bold text-xs text-on-surface">${p.partner}</td>
+      <td class="font-bold text-xs text-secondary font-mono">₹${p.amount.toLocaleString('en-IN')}</td>
+      <td class="text-xs text-on-surface-variant font-mono">${p.bank}</td>
+      <td><span class="badge ${p.pennyDrop.includes('Verified') ? 'badge-green' : 'badge-yellow'} text-[10px]">${p.pennyDrop}</span></td>
+      <td class="font-mono text-xs text-on-surface-variant">${p.taxId}</td>
+      <td class="text-xs font-mono">${p.date}</td>
+      <td><span class="badge ${p.riskScore.includes('Low') ? 'badge-green' : 'badge-yellow'}">${p.riskScore}</span></td>
+      <td>
+        <div class="flex items-center justify-center gap-1.5">
+          <button class="btn-success text-xs py-1" onclick="approveSinglePayout('${p.id}')">
+            <span class="material-symbols-outlined text-xs">done</span>Disburse
+          </button>
+          <button class="btn-danger text-xs py-1" onclick="rejectSinglePayout('${p.id}')">
+            <span class="material-symbols-outlined text-xs">close</span>Hold
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function approveSinglePayout(id) {
+  const idx = AdminState.payouts.findIndex(p => p.id === id);
+  if (idx !== -1) {
+    const p = AdminState.payouts[idx];
+    AdminState.payouts.splice(idx, 1);
+    showToast(`Disbursed ₹${p.amount.toLocaleString('en-IN')} to ${p.partner} via IMPS.`, 'success');
+    renderAdminPayouts();
+    document.getElementById('badge-payout-queue').textContent = `${AdminState.payouts.length} Pending`;
+  }
+}
+
+function rejectSinglePayout(id) {
+  const idx = AdminState.payouts.findIndex(p => p.id === id);
+  if (idx !== -1) {
+    const p = AdminState.payouts[idx];
+    AdminState.payouts.splice(idx, 1);
+    showToast(`Payout ${p.id} placed on compliance hold.`, 'warning');
+    renderAdminPayouts();
+    document.getElementById('badge-payout-queue').textContent = `${AdminState.payouts.length} Pending`;
+  }
+}
+
+function batchApprovePayouts() {
+  const count = AdminState.payouts.length;
+  if (!count) {
+    showToast('No payouts currently pending in queue.', 'info');
+    return;
+  }
+  const total = AdminState.payouts.reduce((s, p) => s + p.amount, 0);
+  AdminState.payouts = [];
+  renderAdminPayouts();
+  document.getElementById('badge-payout-queue').textContent = '0 Pending';
+  showToast(`Batch approved & disbursed ${count} payouts totaling ₹${total.toLocaleString('en-IN')} via NPCI Clearing.`, 'success');
+}
+
+function exportAdminFinancialsCSV() {
+  let csv = 'PayoutID,Partner,Amount,Bank,PennyDropStatus,TaxID,Date,RiskScore\n';
+  AdminState.payouts.forEach(p => {
+    csv += `"${p.id}","${p.partner}","${p.amount}","${p.bank}","${p.pennyDrop}","${p.taxId}","${p.date}","${p.riskScore}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Tripway_Payout_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  showToast('Payout Ledger CSV downloaded.');
+}
+
+/* ============================================================
+   MODULE 8: ECO & CARBON BIO-LEDGER
+   ============================================================ */
+function renderAdminEcoScorecards() {
+  const tbody = document.getElementById('admin-eco-scorecard-body');
+  if (!tbody) return;
+
+  const data = [
+    { outfitter: 'Patagonia Glacial Domes Ltd.', sanctuary: 'Patagonia Glaciers', energy: '100% Micro-Hydro', waste: '98.2%', tax: '₹1,84,200', trees: 3840, grade: 'Grade A+' },
+    { outfitter: 'Dolomiti High Alpine Guides', sanctuary: 'Dolomite Trails', energy: '92.0% Solar Hybrid', waste: '94.5%', tax: '₹1,45,000', trees: 2900, grade: 'Grade A' },
+    { outfitter: 'Arctic Rorbu & Fjord Safaris', sanctuary: 'Lofoten Fjords', energy: '88.5% Wind & Solar', waste: '96.0%', tax: '₹98,000', trees: 1850, grade: 'Grade A' },
+    { outfitter: 'Highland Trail Adventures', sanctuary: 'Cairngorms National Park', energy: '76.0% Biomass', waste: '88.0%', tax: '₹42,000', trees: 920, grade: 'Grade B' }
+  ];
+
+  tbody.innerHTML = data.map(d => `
+    <tr>
+      <td class="font-bold text-xs text-on-surface">${d.outfitter}</td>
+      <td class="text-xs text-on-surface-variant">${d.sanctuary}</td>
+      <td class="text-xs font-semibold text-secondary">${d.energy}</td>
+      <td class="text-xs font-semibold text-on-surface">${d.waste}</td>
+      <td class="text-xs font-bold text-secondary font-mono">${d.tax}</td>
+      <td class="text-xs font-bold">${d.trees.toLocaleString()}</td>
+      <td><span class="badge badge-green">${d.grade}</span></td>
+      <td class="text-center">
+        <button class="btn-icon" title="View Verra VCS Audit" onclick="showToast('Verra VCS audit seal verified for ${d.outfitter}', 'success')">
+          <span class="material-symbols-outlined text-sm">verified</span>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   MODULE 9: CUSTOMER MANAGEMENT (live MySQL)
+   ============================================================ */
+let customerSearch = '';
+let customerCountry = '';
+let customerStatus = '';
+let customerSort = 'newest';
+let customerLoading = false;
+
+async function loadCustomers() {
+  if (customerLoading) return;
+  customerLoading = true;
+  const tbody = document.getElementById('admin-customers-body');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-on-surface-variant">Loading customers…</td></tr>';
+  const token = adminAuthToken();
+  const url = '/api/admin/customers/?q=' + encodeURIComponent(customerSearch) + '&country=' + encodeURIComponent(customerCountry) + '&status=' + encodeURIComponent(customerStatus) + '&sort=' + encodeURIComponent(customerSort);
+  try {
+    const res = await fetch(url, { headers: token ? { 'Authorization': 'Bearer ' + token } : {}, credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">' + escapeEmailHtml(data.message || 'Unable to load customers.') + '</td></tr>';
+      return;
+    }
+    AdminState.customers = (data.customers || []).map(c => ({
+      id: 'CUST-' + c.customer_id,
+      customer_id: c.customer_id,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      country: c.country,
+      trips: c.completed,
+      spend: c.gmv,
+      tier: c.tier,
+      status: c.status,
+    }));
+    const counts = data.counts || {};
+    const kpi = document.getElementById('kpi-customers');
+    if (kpi && counts.total != null) kpi.textContent = Number(counts.total).toLocaleString('en-IN');
+    renderAdminCustomers();
+  } catch (e) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">Could not reach the customer service.</td></tr>';
+  } finally {
+    customerLoading = false;
+  }
+}
+
+function renderAdminCustomers(list) {
+  const data = list || AdminState.customers;
+  const tbody = document.getElementById('admin-customers-body');
+  if (!tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-on-surface-variant">No customers found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(c => `
+    <tr>
+      <td class="font-mono text-xs font-bold text-secondary">${c.id}</td>
+      <td>
+        <div class="font-bold text-xs text-on-surface">${c.name}</div>
+      </td>
+      <td class="text-xs text-on-surface-variant">
+        <div>${c.email}</div>
+        <div class="font-mono text-[10px]">${c.phone}</div>
+      </td>
+      <td class="text-xs text-on-surface">${c.country}</td>
+      <td class="text-center font-bold text-xs">${c.trips}</td>
+      <td class="font-bold text-xs text-secondary font-mono">₹${c.spend.toLocaleString('en-IN')}</td>
+      <td><span class="badge badge-purple">${c.tier}</span></td>
+      <td><span class="badge ${c.status === 'Active' ? 'badge-green' : 'badge-red'}">${c.status}</span></td>
+      <td class="text-center">
+        <button class="btn-icon danger" title="Suspend/Activate" onclick="toggleCustomerStatus('${c.id}')">
+          <span class="material-symbols-outlined text-sm">block</span>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function searchCustomers(kw) {
+  customerSearch = (kw || '').trim();
+  loadCustomers();
+}
+
+async function toggleCustomerStatus(id) {
+  const c = AdminState.customers.find(item => item.id === id);
+  if (!c) return;
+  const next = c.status === 'Active' ? 'Suspended' : 'Active';
+  const token = adminAuthToken();
+  const res = await fetch('/api/admin/customers/', {
+    method: 'PATCH',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
+    credentials: 'same-origin',
+    body: JSON.stringify({ customer_id: c.customer_id, status: next })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { showToast(data.message || 'Status change failed.', 'error'); return; }
+  showToast(`Customer ${c.name} account set to ${next.toUpperCase()}.`, 'info');
+  await loadCustomers();
+}
+
+/* ============================================================
+   MODULE 10: REVIEWS & COMPLAINTS
+   ============================================================ */
+function filterReviewTab(tab, btn) {
+  btn.parentElement.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('section-complaints').classList.toggle('hidden', tab !== 'complaints');
+  document.getElementById('section-reviews').classList.toggle('hidden', tab !== 'reviews');
+}
+
+function renderAdminComplaints() {
+  const tbody = document.getElementById('admin-complaints-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = AdminState.complaints.map(c => `
+    <tr>
+      <td class="font-mono text-xs font-bold text-error">${c.id}</td>
+      <td class="font-bold text-xs text-on-surface">${c.customer}</td>
+      <td class="text-xs text-on-surface font-semibold">${c.outfitter}</td>
+      <td class="text-xs text-on-surface-variant">${c.category}</td>
+      <td class="text-xs text-on-surface">${c.summary}</td>
+      <td class="font-bold text-xs text-error font-mono">₹${c.amount.toLocaleString('en-IN')}</td>
+      <td><span class="badge badge-red">${c.severity}</span></td>
+      <td>
+        <div class="flex items-center justify-center gap-1.5">
+          <button class="btn-success text-xs py-1" onclick="resolveAdminDispute('${c.id}')">Resolve</button>
+          <button class="btn-secondary text-xs py-1" onclick="openAdminRefundModal('${c.bookingId}')">Refund</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminReviews() {
+  const tbody = document.getElementById('admin-reviews-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = AdminState.reviews.map(r => `
+    <tr>
+      <td class="font-mono text-xs font-bold text-secondary">${r.id}</td>
+      <td class="font-bold text-xs text-on-surface">${r.customer}</td>
+      <td class="text-xs text-on-surface font-semibold">${r.target}</td>
+      <td class="text-xs font-bold text-amber-500">★ ${r.rating}</td>
+      <td class="text-xs text-on-surface-variant">${r.text}</td>
+      <td class="font-mono text-xs">${r.date}</td>
+      <td><span class="badge badge-green">${r.status}</span></td>
+      <td>
+        <button class="btn-icon danger" title="Flag Review" onclick="showToast('Review ${r.id} flagged for removal.', 'warning')">
+          <span class="material-symbols-outlined text-sm">flag</span>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function resolveAdminDispute(id) {
+  const idx = AdminState.complaints.findIndex(c => c.id === id);
+  if (idx !== -1) {
+    const c = AdminState.complaints[idx];
+    AdminState.complaints.splice(idx, 1);
+    showToast(`Dispute ticket ${c.id} arbitrated and marked RESOLVED.`, 'success');
+    renderAdminComplaints();
+    document.getElementById('badge-complaints').textContent = AdminState.complaints.length;
+  }
+}
+
+/* ============================================================
+   MODULE 12: NOTIFICATIONS & BROADCASTS
+   ============================================================ */
+function renderAdminBroadcasts() {
+  const container = document.getElementById('broadcast-history-list');
+  if (!container) return;
+
+  container.innerHTML = AdminState.broadcasts.map(b => `
+    <div class="p-3.5 rounded-xl border border-surface-container bg-surface-container-low flex items-start justify-between">
+      <div>
+        <div class="text-xs font-bold text-on-surface">${b.title}</div>
+        <div class="text-[11px] text-on-surface-variant mt-0.5">Audience: ${b.audience} · Transmitted ${b.time}</div>
+      </div>
+      <span class="badge badge-blue text-[10px]">${b.severity}</span>
+    </div>
+  `).join('');
+}
+
+function sendBroadcast(e) {
+  e.preventDefault();
+  const title = document.getElementById('broadcast-title').value.trim();
+  const aud = document.getElementById('broadcast-audience').value;
+  const sev = document.getElementById('broadcast-severity').value;
+
+  AdminState.broadcasts.unshift({
+    title,
+    audience: aud.toUpperCase(),
+    severity: sev.toUpperCase(),
+    time: 'Just now'
+  });
+
+  document.getElementById('form-admin-broadcast').reset();
+  renderAdminBroadcasts();
+  showToast(`Platform broadcast "${title}" transmitted successfully across satellite mesh.`, 'success');
+}
+
+/* ============================================================
+   MODULE 13: ADMIN SETTINGS & RBAC
+   ============================================================ */
+function renderAdminUsers() {
+  const container = document.getElementById('admin-users-list');
+  if (!container) return;
+
+  container.innerHTML = AdminState.adminUsers.map(u => `
+    <div class="p-3 rounded-xl border border-surface-container bg-surface-container-low flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-primary text-secondary-fixed flex items-center justify-center font-bold text-xs">
+          ${u.name.split(' ').map(n => n[0]).join('')}
+        </div>
+        <div>
+          <div class="text-xs font-bold text-on-surface">${u.name}</div>
+          <div class="text-[11px] text-on-surface-variant">${u.email} · ${u.title}</div>
+        </div>
+      </div>
+      <span class="role-badge role-${u.role.toLowerCase().split(' ')[0]} text-[10px]">${u.role}</span>
+    </div>
+  `).join('');
+}
+
+function saveAdminSettings() {
+  showToast('Global platform commission take-rate, GST and API configurations saved.', 'success');
+}
+
+/* ============================================================
+   GLOBAL SEARCH & INITIALIZATION
+   ============================================================ */
+function adminGlobalSearch(query) {
+  const q = (query || '').toLowerCase().trim();
+  if (!q) {
+    renderPartners();
+    renderAdminBookings();
+    renderAdminLodges();
+    return;
+  }
+  searchPartners(q);
+  searchAdminBookings(q);
+}
+
+/* ============================================================
+   EMAIL DELIVERY LOGS (booking notification audit + retry)
+   ============================================================ */
+function adminAuthToken() {
+  return localStorage.getItem('tripway_admin_token')
+    || localStorage.getItem('access_token')
+    || '';
+}
+
+function escapeEmailHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function loadAdminEmailLogs() {
+  const body = document.getElementById('admin-email-log-body');
+  const statusEl = document.getElementById('email-log-status');
+  const updatedEl = document.getElementById('email-log-updated');
+  if (!body) return;
+
+  const token = adminAuthToken();
+  if (!token) {
+    body.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">Sign in as an administrator to view email delivery logs.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-on-surface-variant">Loading email logs…</td></tr>';
+
+  const status = statusEl ? statusEl.value : '';
+  const url = '/api/notifications/admin/emails/' + (status ? '?status=' + encodeURIComponent(status) : '');
+
+  try {
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + token },
+      credentials: 'same-origin'
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const msg = data && data.message ? data.message : 'Unable to load email logs.';
+      body.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">' + escapeEmailHtml(msg) + '</td></tr>';
+      return;
+    }
+
+    const logs = (data && data.logs) || [];
+    const stats = (data && data.stats) || {};
+
+    const totalEl = document.getElementById('email-stat-total');
+    const sentEl = document.getElementById('email-stat-sent');
+    const failedEl = document.getElementById('email-stat-failed');
+    if (totalEl) totalEl.textContent = stats.total != null ? stats.total : logs.length;
+    if (sentEl) sentEl.textContent = stats.sent != null ? stats.sent : '—';
+    if (failedEl) failedEl.textContent = stats.failed != null ? stats.failed : '—';
+
+    const badge = document.getElementById('badge-email-failures');
+    if (badge) {
+      if (stats.failed) { badge.textContent = stats.failed; badge.hidden = false; }
+      else { badge.hidden = true; }
+    }
+
+    if (updatedEl) {
+      updatedEl.textContent = 'Updated ' + new Date().toLocaleTimeString() + ' · ' + logs.length + ' record' + (logs.length === 1 ? '' : 's');
+    }
+
+    if (!logs.length) {
+      body.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-on-surface-variant">No email notifications have been sent yet.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = logs.map(function (log) {
+      const statusClass = log.status === 'SENT'
+        ? 'badge-green'
+        : (log.status === 'FAILED' ? 'badge-red' : 'badge-yellow');
+      const sentDate = log.sent_at
+        ? new Date(log.sent_at).toLocaleString()
+        : (log.created_at ? new Date(log.created_at).toLocaleString() : '—');
+      const bookingRef = log.booking_id || ('#' + (log.booking_pk != null ? log.booking_pk : '—'));
+      const retry = log.retryable
+        ? '<button class="btn-secondary text-[11px] px-2 py-1" onclick="retryAdminEmail(' + log.email_id + ', this)"><span class="material-symbols-outlined text-sm">refresh</span>Retry</button>'
+        : '<span class="text-on-surface-variant">—</span>';
+
+      return '<tr>'
+        + '<td class="font-mono">#' + escapeEmailHtml(log.email_id) + '</td>'
+        + '<td class="font-mono">' + escapeEmailHtml(bookingRef) + '</td>'
+        + '<td>' + escapeEmailHtml(log.recipient_email) + '</td>'
+        + '<td class="max-w-[240px] truncate" title="' + escapeEmailHtml(log.subject) + '">' + escapeEmailHtml(log.subject) + '</td>'
+        + '<td>' + escapeEmailHtml((log.notification_type || '').replace(/_/g, ' ')) + '</td>'
+        + '<td class="whitespace-nowrap">' + escapeEmailHtml(sentDate) + '</td>'
+        + '<td><span class="badge ' + statusClass + ' text-[10px]">' + escapeEmailHtml(log.status) + '</span></td>'
+        + '<td class="max-w-[180px] truncate text-error" title="' + escapeEmailHtml(log.error_message || '') + '">' + escapeEmailHtml(log.error_message || '—') + '</td>'
+        + '<td class="text-right">' + retry + '</td>'
+        + '</tr>';
+    }).join('');
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-error">Could not reach the email log service. Check your connection and try again.</td></tr>';
+  }
+}
+
+async function retryAdminEmail(emailId, button) {
+  const token = adminAuthToken();
+  if (!token) {
+    showToast('Sign in as an administrator to retry emails.', 'error');
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = 'Retrying…'; }
+
+  try {
+    const res = await fetch('/api/notifications/admin/emails/' + emailId + '/retry/', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({ force: true })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast((data && data.message) || 'Email retry failed.', 'error');
+    } else {
+      showToast('Email retry completed successfully.', 'success');
+    }
+  } catch (error) {
+    showToast('Could not reach the email service. Please try again.', 'error');
+  } finally {
+    loadAdminEmailLogs();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Check stored admin authentication
+  try {
+    const rawUser = localStorage.getItem('tripway_admin_user');
+    if (rawUser) {
+      const u = JSON.parse(rawUser);
+      if (u.first_name) {
+        document.getElementById('admin-header-name').textContent = `${u.first_name} ${u.last_name || ''}`;
+        document.getElementById('admin-header-avatar').textContent = (u.first_name[0] + (u.last_name ? u.last_name[0] : '')).toUpperCase();
+      }
+      if (u.role) {
+        document.getElementById('role-switcher').value = u.role;
+        switchAdminRole(u.role);
+      }
+    }
+  } catch (err) {
+    console.warn('Admin user storage reading', err);
+  }
+
+  // Render initial module lists (partners + properties now fetch live from MySQL)
+  loadPartners();
+  loadAdminProperties();
+  renderAdminBookings();
+  renderAdminPayouts();
+  renderAdminEcoScorecards();
+  renderAdminCustomers();
+  renderAdminComplaints();
+  renderAdminReviews();
+  renderAdminBroadcasts();
+  renderAdminUsers();
+  initOverviewCharts();
+
+  // Route by hash
+  const initialHash = window.location.hash.replace('#', '') || 'overview';
+  switchAdminView(initialHash);
+
+  // Live Clock updater
+  setInterval(() => {
+    const clock = document.getElementById('admin-live-clock');
+    if (clock) {
+      const now = new Date();
+      clock.textContent = now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+    }
+  }, 1000);
+});
+</script>
+</body>
+</html>

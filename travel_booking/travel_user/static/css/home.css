@@ -1,0 +1,79 @@
+/* Base reset */
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Hide scrollbars */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Header logo
+   The source PNG keeps its own aspect ratio (760 x 219 after trimming),
+   so height alone controls it and the header stays 80px tall. */
+.logo-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.site-logo {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: none;
+}
+
+/* Account chip in the header */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0f3d2e 0%, #2c694e 55%, #4bb082 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .site-logo {
+    height: 36px;
+  }
+}
+
+/* Progress bar fill (TrailCredit card) */
+.progress-fill {
+  width: 66%;
+}
+
+/* Offline map preview background */
+.map-preview {
+  background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDL5UOp4vQ8Ri2WCxZNQ3SZc5JZyTepN5ZG0oCXYOC3x0bg_pIrRbbrVGp7K9NLv-QqNlpdDHgiAGQyJ57lbg4IEmN2QDZezosTV_i4sgdR_u4gwugV3iNFs4O-Tzz1u-I2N7JVom5D-Vdg79zQIpvc26N525MBYEmYNmN0flboCcrzV6PAf6QyDKrXJIPN_m9sSIPUXdNvyQ_0D4JHGE8LxLeL79FhWUfkvNfmFPyZ');
+}

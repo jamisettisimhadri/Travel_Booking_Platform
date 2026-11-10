@@ -1,0 +1,16 @@
+# Uploaded user files
+media/
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Database
+db.sqlite3
+
+# Temporary files
+scratch_*.py
+test_*.png

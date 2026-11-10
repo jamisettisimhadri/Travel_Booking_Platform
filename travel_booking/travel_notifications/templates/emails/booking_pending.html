@@ -1,0 +1,26 @@
+{% extends "emails/base_email.html" %}
+{% block title %}Booking pending — {{ booking_reference }}{% endblock %}
+{% block eyebrow %}Booking pending{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 6px 0;font-size:24px;line-height:1.25;color:#00261a;font-weight:800;">Your booking is pending</h1>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, we have reserved your experience, but payment has not been completed yet. Your booking will be confirmed as soon as payment is verified.</p>
+
+<div style="background:#fff7e6;border-left:4px solid #b7791f;padding:12px 14px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;color:#5c3d00;margin:0 0 16px 0;">
+  <strong>Booking ID:</strong> {{ booking_reference }}<br/>
+  <strong>Status:</strong> Pending payment &nbsp;·&nbsp; <strong>Amount due:</strong> {{ total_display }}
+</div>
+
+{% include "emails/_summary.html" %}
+
+<p style="margin:0 0 18px 0;font-size:12px;line-height:1.7;color:#414944;">If you have already paid, please allow a few minutes for the payment gateway to confirm, then check your email again. Contact us if the status does not change.</p>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+  <tr>
+    <td style="border:1px solid #c0c8c3;border-radius:6px;">
+      <a href="{{ verification_url }}" style="display:inline-block;padding:12px 20px;font-size:13px;font-weight:700;color:#00261a;text-decoration:none;">View booking status</a>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;font-size:12px;line-height:1.7;color:#414944;">Questions? Email <a href="mailto:{{ support_email }}" style="color:#2c694e;">{{ support_email }}</a> or call {{ support_phone }}. Quote {{ booking_reference }}.</p>
+{% endblock %}

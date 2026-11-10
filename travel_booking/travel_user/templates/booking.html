@@ -1,0 +1,1292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Book | Tripway</title>
+<meta name="description" content="Reserve your Tripway stay or trek — instant confirmation, free cancellation."/>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800" rel="stylesheet"/>
+
+<link href="{% static 'css/booking.css' %}?v=20261109" rel="stylesheet"/>
+{% include 'partials/notifications.html' %}
+<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+</head>
+
+<body class="booking-page">
+
+{% include 'partials/global_header.html' %}
+
+<nav class="booking-crumb" aria-label="Breadcrumb">
+  <a href="{% url 'home' %}">Home</a>
+  <span aria-hidden="true">›</span>
+  <span id="crumb-current">Booking</span>
+</nav>
+
+<main class="booking-main">
+
+  <!-- Shown when the page is opened without an experience selected -->
+  <div class="booking-notice" id="booking-notice" hidden>
+    <span class="material-symbols-outlined" style="font-size:56px;color:#2c694e">travel_explore</span>
+    <h2 style="margin:12px 0 8px;font-size:20px;font-weight:800;color:#00261a">Choose an experience first</h2>
+    <p style="margin:0 auto 18px;max-width:38ch;font-size:13px;line-height:1.6;color:#414944">This booking page needs an experience to work from. Pick a stay or trek from the homepage and it opens here automatically.</p>
+    <a class="booking-btn booking-btn--primary" href="{% url 'home' %}">Back to home</a>
+  </div>
+
+  <!-- LEFT: experience summary -->
+  <section class="booking-summary" id="booking-summary">
+    <div class="booking-summary__media">
+      <img id="summary-image" alt=""/>
+      <span class="booking-summary__flag">
+        <span class="material-symbols-outlined" style="font-size:14px">verified</span>
+        Tripway Verified
+      </span>
+    </div>
+
+    <div class="booking-summary__body">
+      <span class="booking-summary__eyebrow" id="summary-eyebrow">Stay</span>
+      <h1 class="booking-summary__name" id="summary-name">—</h1>
+      <p class="booking-summary__location">
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        <span id="summary-location">—</span>
+      </p>
+
+      <div class="booking-summary__rate">
+        <strong id="summary-price">$0</strong>
+        <span id="summary-unit">/ night · all-inclusive</span>
+      </div>
+
+      <ul class="booking-amenities">
+        <li><span class="material-symbols-outlined">event_available</span>Instant confirmation — no waiting for replies</li>
+        <li><span class="material-symbols-outlined">cancel</span>Free cancellation up to 48h before check-in</li>
+        <li><span class="material-symbols-outlined">support_agent</span>24/7 Tripway concierge during your trip</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- RIGHT: booking card -->
+  <aside class="booking-card" id="booking-card">
+    <h2 class="booking-card__title" id="card-title">Book your stay</h2>
+    <p class="booking-card__sub" id="card-sub">Secure your dates and pay safely through Tripway.</p>
+
+    <section class="seat-picker" id="seat-picker" hidden>
+      <div class="seat-picker__head">
+        <div>
+          <h3 id="seat-picker-title">Choose your seats</h3>
+          <p id="seat-picker-sub">Live availability from the operator.</p>
+        </div>
+        <span class="seat-picker__count" id="seat-count">0 selected</span>
+      </div>
+
+      <div class="seat-picker__meta" id="seat-picker-meta"></div>
+      <div class="seat-tabs" id="seat-tabs" hidden></div>
+
+      <div class="seat-legend" aria-hidden="true">
+        <span><i class="seat-dot seat-dot--available"></i>Available</span>
+        <span><i class="seat-dot seat-dot--selected"></i>Selected</span>
+        <span><i class="seat-dot seat-dot--booked"></i>Booked</span>
+        <span><i class="seat-dot seat-dot--unavailable"></i>Unavailable</span>
+      </div>
+
+      <div class="seat-map" id="seat-map" aria-live="polite">
+        <p class="seat-map__loading">Loading live seat availability…</p>
+      </div>
+
+      <div class="seat-selected" id="seat-selected" hidden>
+        <h4>Selected seats</h4>
+        <ul id="seat-selected-list"></ul>
+      </div>
+
+      <div class="seat-points" id="seat-points" hidden>
+        <label class="booking-field">
+          <span>Boarding point</span>
+          <select id="boarding-point"></select>
+        </label>
+        <label class="booking-field">
+          <span>Dropping point</span>
+          <select id="dropping-point"></select>
+        </label>
+      </div>
+
+      <p class="seat-hold-note" id="seat-hold-note" hidden></p>
+    </section>
+
+    <form id="booking-form" novalidate>
+      <div class="booking-dates">
+        <label class="booking-field" id="checkin-field">
+          <span id="checkin-label">Check-in</span>
+          <input type="date" id="checkin" name="check_in" required/>
+        </label>
+        <label class="booking-field" id="checkout-field">
+          <span id="checkout-label">Check-out</span>
+          <input type="date" id="checkout" name="check_out"/>
+        </label>
+      </div>
+
+      <label class="booking-field booking-guests">
+        <span id="guests-label">Guests</span>
+        <input type="number" id="guests" name="guests" min="1" max="20" step="1" value="2" required/>
+      </label>
+
+      <div class="booking-contact">
+        <label class="booking-field">
+          <span>Full name</span>
+          <input type="text" id="guest-name" name="guest_name" autocomplete="name" placeholder="Your full name" required/>
+        </label>
+        <label class="booking-field">
+          <span>Email</span>
+          <input type="email" id="guest-email" name="guest_email" autocomplete="email" placeholder="you@example.com" required/>
+        </label>
+        <label class="booking-field">
+          <span>Phone</span>
+          <input type="tel" id="guest-phone" name="guest_phone" autocomplete="tel" placeholder="+1 555 010 2030"/>
+        </label>
+      </div>
+
+      <label class="booking-field booking-payment">
+        <span>Payment option</span>
+        <select id="payment-option">
+          <option value="now">Pay now — Razorpay secure checkout</option>
+          <option value="later">Pay later / at the property</option>
+        </select>
+      </label>
+
+      <div class="booking-breakdown" aria-live="polite">
+        <div class="booking-breakdown__row">
+          <span id="breakline-label">—</span>
+          <span id="breakline-amount">—</span>
+        </div>
+        <div class="booking-breakdown__row" id="seat-breakdown-row" hidden>
+          <span id="seat-breakline-label">Seat selection</span>
+          <span id="seat-breakline-amount">—</span>
+        </div>
+        <div class="booking-breakdown__row">
+          <span>Taxes (8%)</span>
+          <span id="tax-amount">—</span>
+        </div>
+        <div class="booking-breakdown__row">
+          <span>Service fee (2%)</span>
+          <span id="fee-amount">—</span>
+        </div>
+        <div class="booking-breakdown__row booking-breakdown__row--total">
+          <span>Total</span>
+          <span id="total">—</span>
+        </div>
+      </div>
+
+      <button type="submit" class="booking-confirm" id="confirm-btn">
+        <span id="confirm-label">Pay &amp; confirm booking</span>
+        <span id="confirm-total">—</span>
+      </button>
+
+      <p class="booking-card__note" id="booking-note">Payments are verified before a booking is confirmed. Your confirmation email and PDF ticket are sent automatically after successful payment.</p>
+    </form>
+
+    <!-- Shown after a booking is created -->
+    <div class="booking-panel" id="booking-success" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true" id="success-icon">check_circle</span>
+      <h2 id="success-title">Booking confirmed</h2>
+      <p id="success-message">Your reservation is locked in. Your confirmation email with the PDF ticket is on its way.</p>
+      <div class="booking-panel__ref">
+        <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">tag</span>
+        Booking ID: <span id="success-ref">—</span>
+      </div>
+      <div class="booking-panel__facts">
+        <div><span>Experience</span><strong id="success-item">—</strong></div>
+        <div><span>Where</span><strong id="success-location">—</strong></div>
+        <div><span id="success-dates-label">Dates</span><strong id="success-dates">—</strong></div>
+        <div><span>Guests</span><strong id="success-guests">—</strong></div>
+        <div id="success-seats-row" hidden><span>Seats</span><strong id="success-seats">—</strong></div>
+        <div><span>Total</span><strong id="success-total">—</strong></div>
+        <div><span>Status</span><strong id="success-status">—</strong></div>
+      </div>
+      <p class="booking-card__note" id="success-email-note" style="text-align:center"></p>
+      <div class="booking-panel__actions">
+        <a class="booking-btn booking-btn--primary" href="#" id="success-ticket" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">download</span>
+          Download ticket PDF
+        </a>
+        <button type="button" class="booking-btn booking-btn--ghost" id="retry-payment" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">refresh</span>
+          Retry payment
+        </button>
+        <a class="booking-btn booking-btn--ghost" href="{% url 'dashboard' %}">View my bookings</a>
+        <a class="booking-btn booking-btn--ghost" href="{% url 'home' %}">Back to home</a>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+
+    var params = new URLSearchParams(window.location.search);
+    var item = (params.get('item') || '').trim();
+    var locationName = (params.get('location') || '').trim();
+    var price = Math.max(0, Number(params.get('price')) || 0);
+    var image = params.get('image') || '';
+    var partnerId = (params.get('partner') || '').trim();
+    var vendorName = (params.get('vendor') || '').trim();
+    var serviceParam = (params.get('service') || '').trim();
+    var serviceId = (params.get('service_id') || params.get('trip_id') || '').trim();
+    var prefDate = (params.get('date') || '').trim();
+    var prefCheckIn = (params.get('check_in') || params.get('checkin') || '').trim();
+    var prefCheckOut = (params.get('check_out') || params.get('checkout') || '').trim();
+    var prefGuests = (params.get('guests') || params.get('max_guests') || '').trim();
+
+    var CONFIG = {
+      stay: {
+        eyebrow: 'Lodge & Stay',
+        title: 'Book your stay',
+        sub: 'Secure your dates. A confirmation email and PDF ticket are sent after payment is verified.',
+        unit: '/ night',
+        checkinLabel: 'Check-in',
+        checkoutLabel: 'Check-out',
+        guestsLabel: 'Guests',
+        cta: 'Pay & confirm booking',
+        totalMode: 'nights',
+        unitName: 'night',
+        unitNamePlural: 'nights'
+      },
+      car_rental: {
+        eyebrow: 'Car Rental',
+        title: 'Reserve your car',
+        sub: 'Choose your pick-up and drop-off dates. A confirmation email and PDF ticket follow verified payment.',
+        unit: '/ day',
+        checkinLabel: 'Pick-up date',
+        checkoutLabel: 'Drop-off date',
+        guestsLabel: 'Drivers & passengers',
+        cta: 'Pay & confirm rental',
+        totalMode: 'nights',
+        unitName: 'day',
+        unitNamePlural: 'days'
+      },
+      multi_city: {
+        eyebrow: 'Multi-City Trip',
+        title: 'Plan your multi-city trip',
+        sub: 'Tell us your travel window and group size. We will confirm every leg after payment.',
+        unit: '/ traveller',
+        checkinLabel: 'Start date',
+        checkoutLabel: 'Return date',
+        guestsLabel: 'Travellers',
+        cta: 'Pay & confirm trip',
+        totalMode: 'guests',
+        unitName: 'traveller',
+        unitNamePlural: 'travellers'
+      },
+      flight: {
+        eyebrow: 'Flight',
+        title: 'Book your flight',
+        sub: 'Reserve your seat. Your e-ticket PDF is emailed once payment is verified.',
+        unit: '/ passenger',
+        checkinLabel: 'Departure date',
+        guestsLabel: 'Passengers',
+        cta: 'Pay & confirm flight',
+        totalMode: 'guests',
+        unitName: 'passenger',
+        unitNamePlural: 'passengers'
+      },
+      train: {
+        eyebrow: 'Train',
+        title: 'Book your train',
+        sub: 'Reserve your journey. Your e-ticket PDF is emailed once payment is verified.',
+        unit: '/ passenger',
+        checkinLabel: 'Travel date',
+        guestsLabel: 'Passengers',
+        cta: 'Pay & confirm journey',
+        totalMode: 'guests',
+        unitName: 'passenger',
+        unitNamePlural: 'passengers'
+      },
+      bus: {
+        eyebrow: 'Bus',
+        title: 'Book your bus',
+        sub: 'Reserve your seat. Your e-ticket PDF is emailed once payment is verified.',
+        unit: '/ passenger',
+        checkinLabel: 'Travel date',
+        guestsLabel: 'Passengers',
+        cta: 'Pay & confirm seat',
+        totalMode: 'guests',
+        unitName: 'passenger',
+        unitNamePlural: 'passengers'
+      },
+      adventure: {
+        eyebrow: 'Adventure Tour',
+        title: 'Book this adventure',
+        sub: 'Secure your spot. Your confirmation and PDF ticket are emailed after payment.',
+        unit: '/ person',
+        checkinLabel: 'Experience date',
+        guestsLabel: 'Travellers',
+        cta: 'Pay & confirm adventure',
+        totalMode: 'guests',
+        unitName: 'traveller',
+        unitNamePlural: 'travellers'
+      },
+      trek: {
+        eyebrow: 'Guided Trek',
+        title: 'Reserve your trek',
+        sub: 'Lock your departure. Your confirmation and PDF ticket are emailed after payment.',
+        unit: '/ person',
+        checkinLabel: 'Departure date',
+        guestsLabel: 'Travellers',
+        cta: 'Pay & confirm trek',
+        totalMode: 'guests',
+        unitName: 'traveller',
+        unitNamePlural: 'travellers'
+      }
+    };
+
+    var type = (params.get('type') || 'stay').toLowerCase();
+    if (!CONFIG[type]) type = 'stay';
+    var config = CONFIG[type];
+    var isDateRange = type === 'stay' || type === 'car_rental' || type === 'multi_city';
+    var seatServiceType = (type === 'flight' || type === 'bus') ? type : '';
+    var requiresSeats = !!seatServiceType;
+    var seatState = {
+      data: null,
+      byNumber: {},
+      selected: {},
+      deck: 'lower',
+      error: ''
+    };
+
+    var notice = document.getElementById('booking-notice');
+    var summary = document.getElementById('booking-summary');
+    var card = document.getElementById('booking-card');
+
+    if (!item || price <= 0) {
+      notice.hidden = false;
+      summary.hidden = true;
+      card.hidden = true;
+      return;
+    }
+
+    /* ---------- Populate the page from the query string ---------- */
+    document.title = item + ' — Booking | Tripway';
+    document.getElementById('crumb-current').textContent = item;
+    document.getElementById('summary-eyebrow').textContent = config.eyebrow;
+    document.getElementById('summary-name').textContent = item;
+    document.getElementById('summary-location').textContent = locationName || 'Tripway signature experience';
+    document.getElementById('summary-price').textContent = '$' + price.toLocaleString('en-US');
+    document.getElementById('summary-unit').textContent = config.unit + ' · all-inclusive';
+
+    var img = document.getElementById('summary-image');
+    if (image) {
+      img.src = image;
+      img.alt = item;
+      img.onerror = function () { img.style.opacity = '0'; };
+    } else {
+      img.style.opacity = '0';
+    }
+
+    var checkoutField = document.getElementById('checkout-field');
+    var cardTitle = document.getElementById('card-title');
+    var cardSub = document.getElementById('card-sub');
+    var confirmLabel = document.getElementById('confirm-label');
+
+    document.getElementById('checkin-label').textContent = config.checkinLabel;
+    document.getElementById('checkout-label').textContent = config.checkoutLabel || 'End date';
+    document.getElementById('guests-label').textContent = config.guestsLabel;
+    cardTitle.textContent = config.title;
+    cardSub.textContent = config.sub;
+    confirmLabel.textContent = config.cta;
+
+    /* ---------- Dates and totals ---------- */
+    function isoLocal(date) {
+      return date.getFullYear() + '-' +
+        String(date.getMonth() + 1).padStart(2, '0') + '-' +
+        String(date.getDate()).padStart(2, '0');
+    }
+
+    function parseDate(value) {
+      return new Date(value + 'T00:00:00');
+    }
+
+    function addDays(base, days) {
+      var copy = new Date(base.getTime());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    var checkin = document.getElementById('checkin');
+    var checkout = document.getElementById('checkout');
+    var guests = document.getElementById('guests');
+
+    var initialDate = prefCheckIn && parseDate(prefCheckIn) >= today
+      ? prefCheckIn
+      : (prefDate && parseDate(prefDate) >= today ? prefDate : isoLocal(addDays(today, 7)));
+    checkin.min = isoLocal(today);
+    checkin.value = initialDate;
+
+    if (prefGuests) {
+      guests.value = String(Math.max(1, Math.min(20, parseInt(prefGuests, 10) || 1)));
+    }
+
+    if (isDateRange) {
+      var start = parseDate(initialDate);
+      var defaultSpan = type === 'multi_city' ? 7 : type === 'car_rental' ? 4 : 3;
+      checkout.min = isoLocal(addDays(start, 1));
+      checkout.value = prefCheckOut && parseDate(prefCheckOut) > start
+        ? prefCheckOut
+        : isoLocal(addDays(start, defaultSpan));
+    } else {
+      checkoutField.hidden = true;
+      checkout.required = false;
+      checkout.value = '';
+    }
+
+    function guestCount() {
+      return Math.max(1, Math.min(20, parseInt(guests.value, 10) || 1));
+    }
+
+    function days() {
+      if (!isDateRange) return 1;
+      if (!checkin.value || !checkout.value) return 0;
+      return Math.round((parseDate(checkout.value) - parseDate(checkin.value)) / 86400000);
+    }
+
+    var breakLabel = document.getElementById('breakline-label');
+    var breakAmount = document.getElementById('breakline-amount');
+    var taxEl = document.getElementById('tax-amount');
+    var feeEl = document.getElementById('fee-amount');
+    var totalEl = document.getElementById('total');
+    var confirmTotal = document.getElementById('confirm-total');
+    var confirmBtn = document.getElementById('confirm-btn');
+
+    function money(value) {
+      return '$' + Number(value || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function round2(value) {
+      return Math.round(value * 100) / 100;
+    }
+
+    /* ---------- Seat selection ---------- */
+    var seatPicker = document.getElementById('seat-picker');
+    var seatMap = document.getElementById('seat-map');
+    var seatTabs = document.getElementById('seat-tabs');
+    var seatMeta = document.getElementById('seat-picker-meta');
+    var seatCount = document.getElementById('seat-count');
+    var seatSelected = document.getElementById('seat-selected');
+    var seatSelectedList = document.getElementById('seat-selected-list');
+    var seatPoints = document.getElementById('seat-points');
+    var boardingPoint = document.getElementById('boarding-point');
+    var droppingPoint = document.getElementById('dropping-point');
+    var seatHoldNote = document.getElementById('seat-hold-note');
+    var seatBreakdownRow = document.getElementById('seat-breakdown-row');
+    var seatBreakLabel = document.getElementById('seat-breakline-label');
+    var seatBreakAmount = document.getElementById('seat-breakline-amount');
+
+    function escapeHtml(value) {
+      var node = document.createElement('div');
+      node.textContent = value === null || value === undefined ? '' : String(value);
+      return node.innerHTML;
+    }
+
+    function selectedSeatRows() {
+      return Object.keys(seatState.selected).map(function (key) {
+        return seatState.selected[key];
+      });
+    }
+
+    function selectedSeatTotal() {
+      return selectedSeatRows().reduce(function (sum, seat) {
+        return sum + (Number(seat.surcharge) || 0);
+      }, 0);
+    }
+
+    function seatSelectionCount() {
+      return selectedSeatRows().length;
+    }
+
+    function seatTypeLabel(seat) {
+      if (seatServiceType === 'flight') {
+        return (seat.seat_type_label || '') + ' · ' + (seat.cabin_label || '');
+      }
+      return (seat.seat_kind_label || '') + (seat.ladies_reserved ? ' · Ladies' : '');
+    }
+
+    function seatButton(seat) {
+      var selected = !!seatState.selected[seat.number];
+      var clickable = seat.status === 'available';
+      var stateClass = selected ? 'seat--selected' : ('seat--' + seat.status);
+      var title = seat.number + ' · ' + seatTypeLabel(seat) + ' · ' + (seat.status_label || seat.status);
+      return '<button type="button" class="seat ' + stateClass + '" data-seat="' + escapeHtml(seat.number) + '"'
+        + (clickable ? '' : ' disabled')
+        + ' aria-pressed="' + (selected ? 'true' : 'false') + '"'
+        + ' title="' + escapeHtml(title) + '">'
+        + (seat.ladies_reserved ? '<span class="seat__badge material-symbols-outlined" aria-hidden="true">female</span>' : '')
+        + '<span class="seat__num">' + escapeHtml(seat.number) + '</span>'
+        + '<span class="seat__type">' + escapeHtml(seat.seat_type_label || seat.seat_kind_label || '') + '</span>'
+        + (Number(seat.surcharge) > 0 ? '<span class="seat__price">+' + escapeHtml(money(seat.surcharge)) + '</span>' : '')
+        + '</button>';
+    }
+
+    function seatRowHtml(seats) {
+      var left = seats.slice(0, Math.ceil(seats.length / 2));
+      var right = seats.slice(Math.ceil(seats.length / 2));
+      var rowNumber = (seats[0] && (seats[0].number.match(/\d+/) || [''])[0]) || '';
+      return '<div class="plane-row">'
+        + '<span class="plane-row__num">' + escapeHtml(rowNumber) + '</span>'
+        + '<div class="plane-row__group">' + left.map(seatButton).join('') + '</div>'
+        + '<span class="plane-aisle" aria-hidden="true"></span>'
+        + '<div class="plane-row__group">' + right.map(seatButton).join('') + '</div>'
+        + '</div>';
+    }
+
+    function renderFlightMap() {
+      var order = ['business', 'premium_economy', 'economy'];
+      var sections = {};
+      seatState.data.seats.forEach(function (seat) {
+        var key = seat.cabin_class || 'economy';
+        if (!sections[key]) sections[key] = [];
+        sections[key].push(seat);
+      });
+      var html = '<div class="plane">';
+      order.forEach(function (cabin) {
+        var seats = sections[cabin];
+        if (!seats || !seats.length) return;
+        var rows = {};
+        seats.forEach(function (seat) {
+          var match = seat.number.match(/^(\d+)/);
+          var row = match ? match[1] : '0';
+          if (!rows[row]) rows[row] = [];
+          rows[row].push(seat);
+        });
+        html += '<div class="plane-cabin">'
+          + '<div class="plane-cabin__label">' + escapeHtml(seats[0].cabin_label || cabin) + '</div>';
+        Object.keys(rows).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (row) {
+          html += seatRowHtml(rows[row].sort(function (a, b) {
+            return a.number.localeCompare(b.number, undefined, { numeric: true });
+          }));
+        });
+        html += '</div>';
+      });
+      html += '<div class="plane-tail" aria-hidden="true">Tripway seat map</div></div>';
+      seatMap.innerHTML = html;
+    }
+
+    function renderBusMap() {
+      var decks = {};
+      seatState.data.seats.forEach(function (seat) {
+        var deck = seat.deck || 'lower';
+        if (!decks[deck]) decks[deck] = [];
+        decks[deck].push(seat);
+      });
+      var deckKeys = Object.keys(decks);
+      if (deckKeys.indexOf(seatState.deck) === -1) seatState.deck = deckKeys[0] || 'lower';
+
+      if (deckKeys.length > 1) {
+        seatTabs.hidden = false;
+        seatTabs.innerHTML = deckKeys.map(function (deck) {
+          return '<button type="button" class="seat-tab' + (deck === seatState.deck ? ' is-active' : '')
+            + '" data-deck="' + escapeHtml(deck) + '">'
+            + escapeHtml((seatState.data.meta.deck_labels || {})[deck] || deck) + '</button>';
+        }).join('');
+      } else {
+        seatTabs.hidden = true;
+        seatTabs.innerHTML = '';
+      }
+
+      var seats = (decks[seatState.deck] || []).slice().sort(function (a, b) {
+        return a.number.localeCompare(b.number, undefined, { numeric: true });
+      });
+      var html = '<div class="bus-shell">';
+      html += '<div class="bus-deck-label">' + escapeHtml(
+        (seatState.data.meta.deck_labels || {})[seatState.deck] || seatState.deck
+      ) + '</div>';
+      for (var i = 0; i < seats.length; i += 4) {
+        var chunk = seats.slice(i, i + 4);
+        var left = chunk.slice(0, 2);
+        var right = chunk.slice(2);
+        html += '<div class="bus-row">'
+          + '<div class="bus-row__group">' + left.map(seatButton).join('') + '</div>'
+          + '<span class="bus-aisle" aria-hidden="true"></span>'
+          + '<div class="bus-row__group">' + right.map(seatButton).join('') + '</div>'
+          + '</div>';
+      }
+      html += '</div>';
+      seatMap.innerHTML = html;
+    }
+
+    function renderSeatSelection() {
+      var rows = selectedSeatRows().sort(function (a, b) {
+        return a.number.localeCompare(b.number, undefined, { numeric: true });
+      });
+      seatSelected.hidden = rows.length === 0;
+      seatSelectedList.innerHTML = rows.map(function (seat) {
+        var extra = Number(seat.surcharge) > 0
+          ? '<strong>+' + money(seat.surcharge) + '</strong>'
+          : '<strong>Included</strong>';
+        return '<li><span class="seat-selected__num">' + escapeHtml(seat.number) + '</span>'
+          + '<span class="seat-selected__type">' + escapeHtml(seatTypeLabel(seat)) + '</span>'
+          + extra
+          + '<button type="button" aria-label="Remove seat ' + escapeHtml(seat.number)
+          + '" data-remove-seat="' + escapeHtml(seat.number) + '">'
+          + '<span class="material-symbols-outlined">close</span></button></li>';
+      }).join('');
+
+      if (requiresSeats && seatState.data) {
+        var target = guestCount();
+        var count = rows.length;
+        seatCount.textContent = count + ' of ' + target + ' selected';
+        seatCount.classList.toggle('is-complete', count === target);
+        seatCount.classList.toggle('is-over', count > target);
+      }
+    }
+
+    function renderSeatMap() {
+      if (!requiresSeats) {
+        seatPicker.hidden = true;
+        return;
+      }
+      seatPicker.hidden = false;
+      if (!serviceId) {
+        seatState.error = 'Open this trip from search results so we can load its live seat map.';
+      }
+      if (seatState.error) {
+        seatMap.innerHTML = '<p class="seat-map__empty">' + escapeHtml(seatState.error) + '</p>';
+        return;
+      }
+      if (seatServiceType === 'flight') renderFlightMap();
+      else renderBusMap();
+    }
+
+    function refreshSeatUi() {
+      if (!requiresSeats) return;
+      renderSeatMap();
+      renderSeatSelection();
+    }
+
+    function fillSeatPoints() {
+      if (seatServiceType !== 'bus' || !seatState.data) return;
+      var meta = seatState.data.meta || {};
+      var boarding = (meta.boarding_points || []).filter(Boolean);
+      var dropping = (meta.dropping_points || []).filter(Boolean);
+      if (!boarding.length) boarding = [meta.departure_location].filter(Boolean);
+      if (!dropping.length) dropping = [meta.arrival_location].filter(Boolean);
+      if (!boarding.length && !dropping.length) {
+        seatPoints.hidden = true;
+        return;
+      }
+      seatPoints.hidden = false;
+      boardingPoint.innerHTML = boarding.map(function (point) {
+        return '<option value="' + escapeHtml(point) + '">' + escapeHtml(point) + '</option>';
+      }).join('');
+      droppingPoint.innerHTML = dropping.map(function (point) {
+        return '<option value="' + escapeHtml(point) + '">' + escapeHtml(point) + '</option>';
+      }).join('');
+    }
+
+    function applySeatData(data) {
+      seatState.data = data || {};
+      seatState.byNumber = {};
+      (seatState.data.seats || []).forEach(function (seat) {
+        seatState.byNumber[seat.number] = seat;
+      });
+      seatState.error = '';
+      var decks = {};
+      (seatState.data.seats || []).forEach(function (seat) {
+        decks[seat.deck || 'lower'] = true;
+      });
+      if (!decks[seatState.deck]) seatState.deck = Object.keys(decks)[0] || 'lower';
+
+      var meta = seatState.data.meta || {};
+      var chips = [];
+      if (seatServiceType === 'flight') {
+        chips.push(['flight', meta.airline_name + ' ' + meta.flight_number]);
+        chips.push(['route', meta.departure_airport + ' → ' + meta.arrival_airport]);
+      } else {
+        chips.push(['directions_bus', meta.bus_name + ' ' + meta.bus_number]);
+        chips.push(['route', meta.departure_location + ' → ' + meta.arrival_location]);
+        chips.push(['ac_unit', meta.is_ac ? 'AC' : 'Non-AC']);
+        var typeLabel = (meta.bus_type || '').replace(/_/g, ' ');
+        if (typeLabel) chips.push(['airline_seat_recline_extra', typeLabel]);
+      }
+      seatMeta.innerHTML = chips.map(function (chip) {
+        return '<span class="seat-chip"><span class="material-symbols-outlined" aria-hidden="true">'
+          + escapeHtml(chip[0]) + '</span>' + escapeHtml(chip[1]) + '</span>';
+      }).join('');
+
+      var holdMinutes = Number(seatState.data.hold_minutes) || 15;
+      seatHoldNote.hidden = false;
+      seatHoldNote.textContent = 'Seats are held for ' + holdMinutes
+        + ' minutes after you create the booking. Complete payment before the hold expires.';
+
+      fillSeatPoints();
+      refreshSeatUi();
+      refresh();
+    }
+
+    function loadSeatMap() {
+      if (!requiresSeats) {
+        seatPicker.hidden = true;
+        return;
+      }
+      seatPicker.hidden = false;
+      seatTabs.hidden = true;
+      seatSelected.hidden = true;
+      seatPoints.hidden = true;
+      seatHoldNote.hidden = true;
+      if (!serviceId) {
+        renderSeatMap();
+        refresh();
+        return;
+      }
+      seatMap.innerHTML = '<p class="seat-map__loading">Loading live seat availability…</p>';
+      fetch('/api/seats/' + seatServiceType + '/' + encodeURIComponent(serviceId) + '/', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin'
+      }).then(function (response) {
+        if (!response.ok) throw new Error('Seat availability is unavailable right now.');
+        return response.json();
+      }).then(function (data) {
+        applySeatData(data);
+      }).catch(function (error) {
+        seatState.error = (error && error.message) || 'Could not load seat availability.';
+        seatMap.innerHTML = '<p class="seat-map__empty">' + escapeHtml(seatState.error) + '</p>';
+        refresh();
+      });
+    }
+
+    function toggleSeat(number) {
+      var seat = seatState.byNumber[number];
+      if (!seat) return;
+      if (seatState.selected[number]) {
+        delete seatState.selected[number];
+      } else {
+        if (seat.status !== 'available') {
+          showNotification('Seat ' + number + ' is no longer available. Please choose another.', 'warning');
+          renderSeatMap();
+          return;
+        }
+        if (seatSelectionCount() >= guestCount()) {
+          showNotification(
+            'You have ' + guestCount() + ' passenger' + (guestCount() === 1 ? '' : 's')
+            + '. Increase passengers or deselect a seat first.',
+            'warning'
+          );
+          return;
+        }
+        seatState.selected[number] = seat;
+      }
+      renderSeatMap();
+      renderSeatSelection();
+      refresh();
+    }
+
+    seatMap.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-seat]');
+      if (!button) return;
+      toggleSeat(button.getAttribute('data-seat'));
+    });
+
+    seatTabs.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-deck]');
+      if (!button) return;
+      seatState.deck = button.getAttribute('data-deck');
+      renderSeatMap();
+    });
+
+    seatSelectedList.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-remove-seat]');
+      if (!button) return;
+      delete seatState.selected[button.getAttribute('data-remove-seat')];
+      renderSeatMap();
+      renderSeatSelection();
+      refresh();
+    });
+
+    function refresh() {
+      var qty = config.totalMode === 'guests' ? guestCount() : days();
+      var seatsValid = !requiresSeats || (!!seatState.data && seatSelectionCount() === guestCount());
+      var valid = (isDateRange ? qty >= 1 : !!checkin.value) && seatsValid;
+
+      if (config.totalMode === 'guests' && !isDateRange) {
+        qty = guestCount();
+      }
+
+      var units = Math.max(qty, 0);
+      var seatCharge = requiresSeats ? selectedSeatTotal() : 0;
+      var subtotal = (price * units) + seatCharge;
+      var tax = round2(subtotal * 0.08);
+      var fee = round2(subtotal * 0.02);
+      var total = round2(subtotal + tax + fee);
+
+      if (config.totalMode === 'guests') {
+        breakLabel.textContent = money(price) + ' × ' + units + ' ' + (units === 1 ? config.unitName : config.unitNamePlural);
+      } else {
+        breakLabel.textContent = money(price) + ' × ' + units + ' ' + (units === 1 ? config.unitName : config.unitNamePlural);
+      }
+
+      if (requiresSeats) {
+        seatBreakdownRow.hidden = false;
+        seatBreakLabel.textContent = 'Seat selection (' + seatSelectionCount() + ')';
+        seatBreakAmount.textContent = money(seatCharge);
+        var target = guestCount();
+        seatCount.textContent = seatSelectionCount() + ' of ' + target + ' selected';
+        seatCount.classList.toggle('is-complete', seatSelectionCount() === target);
+        seatCount.classList.toggle('is-over', seatSelectionCount() > target);
+      } else {
+        seatBreakdownRow.hidden = true;
+      }
+
+      breakAmount.textContent = money(subtotal);
+      taxEl.textContent = money(tax);
+      feeEl.textContent = money(fee);
+      totalEl.textContent = money(total);
+      confirmTotal.textContent = money(total);
+      confirmBtn.disabled = !valid;
+      if (requiresSeats && !seatsValid && seatState.data) {
+        confirmBtn.title = 'Select exactly ' + guestCount() + ' seat'
+          + (guestCount() === 1 ? '' : 's') + ' to continue.';
+      } else {
+        confirmBtn.title = '';
+      }
+
+      if (isDateRange && checkin.value) {
+        var next = isoLocal(addDays(parseDate(checkin.value), 1));
+        checkout.min = next;
+        if (!checkout.value || checkout.value <= checkin.value) checkout.value = next;
+      }
+    }
+
+    checkin.addEventListener('change', refresh);
+    checkout.addEventListener('change', refresh);
+    guests.addEventListener('input', function () {
+      var allowed = guestCount();
+      var keys = Object.keys(seatState.selected);
+      var changed = false;
+      while (keys.length > allowed) {
+        delete seatState.selected[keys.pop()];
+        changed = true;
+      }
+      if (requiresSeats && changed) {
+        renderSeatMap();
+        renderSeatSelection();
+      }
+      refresh();
+    });
+
+    var paymentOption = document.getElementById('payment-option');
+    paymentOption.addEventListener('change', function () {
+      confirmLabel.textContent = paymentOption.value === 'later'
+        ? 'Reserve & pay later'
+        : config.cta;
+    });
+
+    /* ---------- Contact prefill ---------- */
+    var user = {};
+    try {
+      if (window.TripwayAuth && TripwayAuth.currentUser) user = TripwayAuth.currentUser() || {};
+    } catch (error) {
+      user = {};
+    }
+    var nameInput = document.getElementById('guest-name');
+    var emailInput = document.getElementById('guest-email');
+    var phoneInput = document.getElementById('guest-phone');
+    nameInput.value = ((user.first_name || '') + ' ' + (user.last_name || '')).trim();
+    emailInput.value = user.email || '';
+    phoneInput.value = user.phone_number || user.phone || '';
+
+    refresh();
+    loadSeatMap();
+
+    /* ---------- Confirm -> create the booking, then verify payment ---------- */
+    var form = document.getElementById('booking-form');
+    var successPanel = document.getElementById('booking-success');
+    var createdBooking = null;
+    // Reuse one key for a browser retry, so a dropped response cannot create a
+    // second reservation or send another notification set.
+    var bookingRequestKey = null;
+
+    function showPanel(booking, state, message, emailStatus) {
+      var confirmed = state === 'confirmed';
+      var failed = state === 'failed';
+      var reference = booking.booking_reference || booking.booking_id || '—';
+      var email = booking.guest_email || emailInput.value || 'your email';
+      var dates = isDateRange && checkout.value
+        ? checkin.value + ' → ' + checkout.value
+        : (booking.travel_date || booking.check_in || checkin.value);
+
+      document.getElementById('success-ref').textContent = reference;
+      document.getElementById('success-item').textContent = booking.item_name || item;
+      document.getElementById('success-location').textContent = booking.destination || booking.location || locationName || '—';
+      document.getElementById('success-dates-label').textContent = isDateRange ? 'Dates' : config.checkinLabel;
+      document.getElementById('success-dates').textContent = dates;
+      document.getElementById('success-guests').textContent = booking.guests || guestCount();
+      document.getElementById('success-total').textContent = booking.total_amount
+        ? money(booking.total_amount)
+        : document.getElementById('total').textContent;
+      var seatNumbers = booking.selected_seat_numbers || Object.keys(seatState.selected);
+      var seatRow = document.getElementById('success-seats-row');
+      if (seatNumbers && seatNumbers.length) {
+        seatRow.hidden = false;
+        document.getElementById('success-seats').textContent = seatNumbers.join(', ');
+      } else {
+        seatRow.hidden = true;
+      }
+      document.getElementById('success-status').textContent = confirmed
+        ? 'Confirmed · Paid'
+        : failed ? 'Pending · Payment failed' : 'Pending · Payment due';
+
+      var icon = document.getElementById('success-icon');
+      var title = document.getElementById('success-title');
+      var body = document.getElementById('success-message');
+      var ticket = document.getElementById('success-ticket');
+      var retry = document.getElementById('retry-payment');
+      var emailNote = document.getElementById('success-email-note');
+
+      if (confirmed) {
+        icon.textContent = 'check_circle';
+        title.textContent = 'Booking confirmed';
+        body.textContent = message || 'Your payment was verified and your booking is confirmed.';
+        ticket.hidden = false;
+        ticket.href = booking.ticket_url || booking.ticket_download_url || '#';
+        retry.hidden = true;
+        if (emailStatus === 'sent') {
+          emailNote.textContent = 'A confirmation email with your PDF ticket was sent to ' + email + '.';
+        } else if (emailStatus === 'failed') {
+          emailNote.textContent = 'Your booking is confirmed, but we could not send the confirmation email. Please contact Tripway support with your booking ID.';
+        } else if (emailStatus === 'not_configured') {
+          emailNote.textContent = 'Your booking is confirmed. Email delivery is not configured yet; your booking ID and ticket are available here.';
+        } else {
+          emailNote.textContent = 'Your booking is confirmed. The confirmation email is being sent to ' + email + '.';
+        }
+      } else if (failed) {
+        icon.textContent = 'error';
+        title.textContent = 'Payment not verified';
+        body.textContent = message || 'Your booking was saved but payment could not be verified. No confirmation has been issued.';
+        ticket.hidden = true;
+        retry.hidden = false;
+        retry.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">refresh</span> Choose seats again';
+        emailNote.textContent = 'Your seats were released. Choose seats again to create a new booking.';
+      } else {
+        icon.textContent = 'schedule';
+        title.textContent = 'Booking pending payment';
+        body.textContent = message || 'Your dates are held. Complete payment to receive your PDF ticket and confirmation email.';
+        ticket.hidden = true;
+        retry.hidden = false;
+        retry.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">refresh</span> Retry payment';
+        if (emailStatus === 'sent') {
+          emailNote.textContent = 'A pending-booking email was sent to ' + email + '. Your confirmation will follow after payment.';
+        } else if (emailStatus === 'failed') {
+          emailNote.textContent = 'Your booking was saved, but we could not send the pending-booking email.';
+        } else if (emailStatus === 'not_configured') {
+          emailNote.textContent = 'Your booking was saved. Email delivery is not configured yet; your confirmation will follow after payment.';
+        } else {
+          emailNote.textContent = 'Your booking was saved. A pending-booking email is being sent to ' + email + '.';
+        }
+      }
+
+      form.hidden = true;
+      cardTitle.hidden = true;
+      cardSub.hidden = true;
+      successPanel.hidden = false;
+      successPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetForSeatReselection(message) {
+      seatState.selected = {};
+      createdBooking = null;
+      bookingRequestKey = null;
+      successPanel.hidden = true;
+      form.hidden = false;
+      cardTitle.hidden = false;
+      cardSub.hidden = false;
+      renderSeatSelection();
+      loadSeatMap();
+      showNotification(message || 'Your seat hold expired. Please choose your seats again.', 'warning', { duration: 6000 });
+    }
+
+    function loadRazorpayCheckout() {
+      return new Promise(function (resolve, reject) {
+        if (window.Razorpay) {
+          resolve();
+          return;
+        }
+        var script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.onload = function () { resolve(); };
+        script.onerror = function () {
+          reject(new Error('Razorpay checkout could not be loaded. Check your connection and try again.'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function verifyRazorpayPayment(booking, checkout) {
+      return TripwayApi.request('/api/notifications/bookings/' + booking.booking_id + '/pay/verify/', {
+        method: 'POST',
+        auth: true,
+        loading: 'Verifying payment…',
+        notifySuccess: false,
+        notifyError: false,
+        body: {
+          razorpay_order_id: checkout.razorpay_order_id,
+          razorpay_payment_id: checkout.razorpay_payment_id,
+          razorpay_signature: checkout.razorpay_signature
+        }
+      }).then(function (data) {
+        var confirmedBooking = Object.assign({}, booking, (data && data.booking) || {});
+        createdBooking = confirmedBooking;
+        var emailStatus = (data && data.booking && data.booking.confirmation_email_status) || 'queued';
+        showPanel(confirmedBooking, 'confirmed', data && data.message, emailStatus);
+        showNotification(emailStatus === 'sent'
+          ? 'Booking confirmed successfully. Your confirmation email was sent.'
+          : 'Booking confirmed successfully. Your booking ID and ticket are ready.', 'success', { duration: 4500 });
+      }).catch(function (error) {
+        if (error && error.status === 409) {
+          resetForSeatReselection(error.message);
+          return;
+        }
+        showPanel(booking, 'failed', (error && error.message) || 'Your booking was saved, but payment could not be verified. No confirmation has been issued.');
+        showNotification('Payment could not be verified. Your booking is still pending.', 'error', { duration: 4500 });
+      });
+    }
+
+    function failRazorpayPayment(booking, failure) {
+      var metadata = (failure && failure.metadata) || {};
+      return TripwayApi.request('/api/notifications/bookings/' + booking.booking_id + '/pay/fail/', {
+        method: 'POST',
+        auth: true,
+        loading: 'Recording failed payment…',
+        notifySuccess: false,
+        notifyError: false,
+        body: {
+          razorpay_payment_id: metadata.payment_id || '',
+          razorpay_order_id: metadata.order_id || booking.razorpay_order_id || '',
+          error_code: failure && failure.code ? failure.code : '',
+          error_description: failure && failure.description ? failure.description : ''
+        }
+      }).then(function (data) {
+        var failedBooking = Object.assign({}, booking, (data && data.booking) || {});
+        createdBooking = failedBooking;
+        showPanel(failedBooking, 'failed', (data && data.message) || 'Your payment failed. No confirmation has been issued.');
+        showNotification('Payment failed. Your seats were released.', 'error', { duration: 5000 });
+      }).catch(function () {
+        showPanel(booking, 'failed', 'Your payment failed. No confirmation has been issued.');
+      });
+    }
+
+    function payBooking(booking) {
+      return TripwayApi.request('/api/notifications/bookings/' + booking.booking_id + '/pay/', {
+        method: 'POST',
+        auth: true,
+        loading: 'Starting payment…',
+        notifySuccess: false,
+        notifyError: false,
+        body: {}
+      }).then(function (data) {
+        var bookingWithOrder = Object.assign({}, booking, (data && data.booking) || {});
+        createdBooking = bookingWithOrder;
+        if (!data || !data.order_id || !data.key_id) {
+          throw new Error('Razorpay checkout could not be started. Please try again.');
+        }
+        return loadRazorpayCheckout().then(function () {
+          return new Promise(function (resolve) {
+            var settled = false;
+            function settle() {
+              if (!settled) {
+                settled = true;
+                resolve();
+              }
+            }
+            var options = {
+              key: data.key_id,
+              amount: data.amount || data.amount_subunits,
+              currency: data.currency || 'INR',
+              order_id: data.order_id,
+              name: 'Tripway',
+              description: data.description || 'Tripway booking',
+              prefill: data.prefill || {},
+              theme: { color: '#00261a' },
+              modal: {
+                ondismiss: function () {
+                  if (settled) return;
+                  showPanel(
+                    createdBooking,
+                    'pending',
+                    'Payment window closed. Your booking is saved and your seats remain held until they expire. Tap Retry payment if you want to continue.',
+                    'queued'
+                  );
+                  showNotification('Payment window closed. Your seats are still held until they expire.', 'info', { duration: 5000 });
+                  settle();
+                }
+              },
+              handler: function (response) {
+                verifyRazorpayPayment(createdBooking, response).finally(settle);
+              }
+            };
+            try {
+              var rzp = new window.Razorpay(options);
+              rzp.on('payment.failed', function (response) {
+                if (settled) return;
+                var failure = (response && response.error) || {};
+                failRazorpayPayment(createdBooking, failure).finally(settle);
+              });
+              rzp.open();
+            } catch (error) {
+              showPanel(createdBooking, 'pending', 'Razorpay checkout could not be opened. Your booking is saved — retry payment when ready.', 'queued');
+              showNotification('Payment window could not be opened. Please retry payment.', 'error', { duration: 5000 });
+              settle();
+            }
+          });
+        });
+      }).catch(function (error) {
+        if (error && error.status === 409) {
+          resetForSeatReselection(error.message);
+          return;
+        }
+        showPanel(booking, 'failed', (error && error.message) || 'Your booking was saved, but payment could not be started. No confirmation has been issued.');
+        showNotification('Payment could not be started. Your booking is still pending.', 'error', { duration: 4500 });
+      });
+    }
+
+    document.getElementById('retry-payment').addEventListener('click', function () {
+      if (!createdBooking) return;
+      if (createdBooking.payment_status === 'FAILED') {
+        resetForSeatReselection('Payment failed and your seats were released. Please choose your seats again to create a new booking.');
+        return;
+      }
+      if (createdBooking.payment_status === 'PAID') return;
+      this.disabled = true;
+      var self = this;
+      payBooking(createdBooking).finally(function () {
+        self.disabled = false;
+      });
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (isDateRange && days() < 1) {
+        showNotification('The end date must be after the start date.', 'warning');
+        return;
+      }
+
+      var name = nameInput.value.trim();
+      var email = emailInput.value.trim();
+      if (!name) {
+        showNotification('Enter the full name for this booking.', 'warning');
+        nameInput.focus();
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showNotification('Enter a valid email address so we can send your confirmation.', 'warning');
+        emailInput.focus();
+        return;
+      }
+
+      if (requiresSeats) {
+        if (!serviceId || !seatState.data) {
+          showNotification('Live seat availability is not loaded. Reopen this trip from search results.', 'warning', { duration: 5000 });
+          return;
+        }
+        if (seatSelectionCount() !== guestCount()) {
+          showNotification('Select exactly ' + guestCount() + ' seat'
+            + (guestCount() === 1 ? '' : 's') + ' to continue.', 'warning');
+          return;
+        }
+      }
+
+      if (!window.TripwayAuth || !TripwayAuth.isAuthenticated()) {
+        showNotification('Sign in to complete your booking.', 'warning', { duration: 2200 });
+        var next = encodeURIComponent(window.location.pathname + window.location.search);
+        setTimeout(function () {
+          window.location.href = '/login/?next=' + next;
+        }, 1100);
+        return;
+      }
+
+      confirmBtn.disabled = true;
+      var payNow = paymentOption.value === 'now';
+      var passengerInfo = isDateRange ? '' : (name + ' · ' + email + (phoneInput.value.trim() ? ' · ' + phoneInput.value.trim() : ''));
+      if (requiresSeats && seatServiceType === 'bus') {
+        var busPoints = [];
+        if (boardingPoint.value) busPoints.push('Boarding: ' + boardingPoint.value);
+        if (droppingPoint.value) busPoints.push('Dropping: ' + droppingPoint.value);
+        if (busPoints.length) passengerInfo += (passengerInfo ? ' · ' : '') + busPoints.join(' · ');
+      }
+      var chosenSeats = selectedSeatRows().map(function (seat) { return seat.number; });
+      if (!bookingRequestKey) {
+        bookingRequestKey = (window.crypto && window.crypto.randomUUID)
+          ? window.crypto.randomUUID()
+          : 'booking-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      }
+
+      TripwayApi.request('/api/bookings/', {
+        method: 'POST',
+        auth: true,
+        loading: 'Creating your booking…',
+        notifySuccess: false,
+        headers: { 'Idempotency-Key': bookingRequestKey },
+        body: {
+          item_type: type,
+          service_type: type,
+          item_name: item,
+          location: locationName,
+          destination: locationName,
+          check_in: checkin.value,
+          check_out: isDateRange ? checkout.value : null,
+          travel_date: checkin.value,
+          return_date: isDateRange ? checkout.value : null,
+          guests: guestCount(),
+          price_per_night: price,
+          guest_name: name,
+          guest_email: email,
+          guest_phone: phoneInput.value.trim(),
+          passenger_details: passengerInfo,
+          selected_seats: chosenSeats,
+          service_id: serviceId || null,
+          boarding_point: seatServiceType === 'bus' ? boardingPoint.value : '',
+          dropping_point: seatServiceType === 'bus' ? droppingPoint.value : '',
+          partner_id: partnerId || null,
+          vendor: vendorName || ''
+        }
+      }).then(function (data) {
+        var booking = (data && data.booking) || {};
+        createdBooking = booking;
+
+        if (!payNow) {
+          showPanel(booking, 'pending', data && data.message, (data && data.pending_email_status) || 'queued');
+          showNotification('Booking saved. Complete payment to receive your confirmation.', 'info', { duration: 4500 });
+          return;
+        }
+
+        return payBooking(booking).then(function () {
+          /* panel already rendered */
+        }, function () {
+          /* failure panel already rendered by payBooking */
+        });
+      }).catch(function (error) {
+        /* error toast already shown by TripwayApi */
+        if (error && error.status === 409) {
+          seatState.selected = {};
+          bookingRequestKey = null;
+          renderSeatSelection();
+          loadSeatMap();
+        }
+      }).finally(function () {
+        confirmBtn.disabled = false;
+        refresh();
+      });
+    });
+  })();
+</script>
+
+{% include 'partials/global_footer.html' %}
+</body>
+</html>

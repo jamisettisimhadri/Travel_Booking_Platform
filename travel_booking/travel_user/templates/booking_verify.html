@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify booking | Tripway</title>
+  <meta name="robots" content="noindex,nofollow"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <style>
+    :root {
+      --green-950: #00261a;
+      --green-800: #0f3d2e;
+      --green-600: #2c694e;
+      --green-100: #edf6ef;
+      --ink: #151d19;
+      --muted: #414944;
+      --line: #c0c8c3;
+      --amber-bg: #fff7e6;
+      --amber: #b7791f;
+      --red-bg: #fdecea;
+      --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f3fcf4;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+    .page { width: min(760px, calc(100% - 32px)); margin: 40px auto 64px; }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .brand a { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--green-950); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+    .brand img { width: 132px; height: auto; }
+    .brand span { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-600); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 38, 26, 0.08); }
+    .card-head { background: var(--green-950); color: #fff; padding: 26px 28px; }
+    .card-head p { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #aeeecb; font-weight: 700; }
+    .card-head h1 { margin: 0; font-size: 25px; letter-spacing: -0.02em; }
+    .card-head .ref { margin-top: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: #dff7e9; }
+    .card-body { padding: 26px 28px 30px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.03em;
+      background: var(--green-100); color: var(--green-800); margin-bottom: 20px;
+    }
+    .status.pending { background: var(--amber-bg); color: #7a4d00; }
+    .status.cancelled { background: var(--red-bg); color: var(--red); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e7f0e9; border: 1px solid #e7f0e9; border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
+    .cell { background: #fff; padding: 14px 16px; }
+    .cell span { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #717974; font-weight: 800; margin-bottom: 4px; }
+    .cell strong { font-size: 14px; color: var(--ink); word-break: break-word; }
+    .note { background: var(--green-100); border-left: 4px solid var(--green-600); border-radius: 0 8px 8px 0; padding: 13px 15px; font-size: 13px; color: var(--green-800); margin-bottom: 22px; }
+    .note.pending { background: var(--amber-bg); border-left-color: var(--amber); color: #6b4700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 800; text-decoration: none; transition: background 0.15s ease; }
+    .btn-primary { background: var(--green-950); color: #fff; }
+    .btn-primary:hover { background: var(--green-800); }
+    .btn-ghost { border: 1px solid var(--line); color: var(--green-950); background: #fff; }
+    .btn-ghost:hover { background: var(--green-100); }
+    .footer { margin-top: 22px; text-align: center; font-size: 12px; color: #717974; }
+    .footer a { color: var(--green-600); }
+    .missing { text-align: center; padding: 44px 24px; }
+    .missing h1 { margin: 10px 0 8px; color: var(--green-950); }
+    .missing p { margin: 0 auto 20px; max-width: 42ch; color: var(--muted); font-size: 14px; }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .card-head, .card-body { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+  <link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+  {% include 'partials/notifications.html' %}
+</head>
+<body>
+  {% include 'partials/global_header.html' %}
+  <main class="page">
+
+    <div class="card">
+      {% if booking %}
+        <div class="card-head">
+          <p>Tripway booking verification</p>
+          <h1>{{ booking.item_name }}</h1>
+          <div class="ref">Booking ID: {{ booking.booking_reference }}</div>
+        </div>
+        <div class="card-body">
+          {% if booking.status == 'confirmed' and booking.payment_status == 'PAID' %}
+            <div class="status">✓ Verified · Confirmed and paid</div>
+          {% elif booking.status == 'cancelled' %}
+            <div class="status cancelled">Cancelled</div>
+          {% else %}
+            <div class="status pending">Pending · Awaiting verified payment</div>
+          {% endif %}
+
+          <div class="grid">
+            <div class="cell"><span>Service</span><strong>{{ booking.service_label }}</strong></div>
+            <div class="cell"><span>Destination</span><strong>{{ booking.destination|default:booking.location|default:"—" }}</strong></div>
+            <div class="cell"><span>Travel dates</span><strong>{{ booking.travel_date|default:booking.check_in|date:"d M Y" }}{% if booking.return_date or booking.check_out %} → {{ booking.return_date|default:booking.check_out|date:"d M Y" }}{% endif %}</strong></div>
+            <div class="cell"><span>Guests / travellers</span><strong>{{ booking.guests }}</strong></div>
+            <div class="cell"><span>Lead traveller</span><strong>{{ booking.guest_name|default:booking.user.email }}</strong></div>
+            <div class="cell"><span>Payment status</span><strong>{{ booking.payment_status }}</strong></div>
+          </div>
+
+          {% if booking.status == 'confirmed' and booking.payment_status == 'PAID' %}
+            <div class="note">This booking is genuine and was confirmed by Tripway. The PDF ticket below contains the same secure verification link.</div>
+          {% elif booking.status == 'cancelled' %}
+            <div class="note pending">This booking has been cancelled. Contact support if you believe this is an error.</div>
+          {% else %}
+            <div class="note pending">This booking has not been confirmed yet because payment has not been verified. No confirmation ticket has been issued.</div>
+          {% endif %}
+
+          <div class="actions">
+            {% if booking.status == 'confirmed' and booking.payment_status == 'PAID' %}
+              <a class="btn btn-primary" href="{% url 'booking_ticket_public' booking.verification_token %}">Download ticket PDF</a>
+            {% endif %}
+            <a class="btn btn-ghost" href="{% url 'home' %}">Back to Tripway</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="missing">
+          <div style="font-size:48px">🔎</div>
+          <h1>Booking not found</h1>
+          <p>This verification link is invalid or the booking no longer exists. Check the link in your confirmation email, or contact Tripway support.</p>
+          <a class="btn btn-primary" href="{% url 'home' %}">Back to home</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <p class="footer">Need help? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> and quote your Booking ID.</p>
+  </main>
+  {% include 'partials/global_footer.html' %}
+</body>
+</html>
