@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'travel_services',
     'travel_notifications',
     'rest_framework',
+    'django.contrib.staticfiles',
 ]
 
 MIDDLEWARE = [
