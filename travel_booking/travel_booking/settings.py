@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from datetime import timedelta
 from dotenv import load_dotenv
-
+import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv()
@@ -67,6 +67,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -100,28 +101,57 @@ WSGI_APPLICATION = 'travel_booking.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME', 'travel_booking'),
-        'USER': os.getenv('DB_USER', 'root'),
-        'PASSWORD': os.getenv('DB_PASSWORD', '123456789'),
-        'HOST': os.getenv('DB_HOST', 'localhost'),
-        'PORT': os.getenv('DB_PORT', '3307'),
-        # Connection reuse: keep connections open across requests (seconds).
-        # CONN_MAX_AGE=0 disables reuse; 60s is a safe default for MySQL.
-        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60') or 60),
-        'CONN_HEALTH_CHECKS': True,
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-            # MySQL per-connection timeouts (seconds). Keeps hung queries from
-            # tying up workers.
-            'connect_timeout': int(os.getenv('DB_CONNECT_TIMEOUT', '10') or 10),
-            'read_timeout': int(os.getenv('DB_READ_TIMEOUT', '30') or 30),
-            'write_timeout': int(os.getenv('DB_WRITE_TIMEOUT', '30') or 30),
-        },
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': os.getenv('DB_NAME', 'travel_booking'),
+#         'USER': os.getenv('DB_USER', 'root'),
+#         'PASSWORD': os.getenv('DB_PASSWORD', '123456789'),
+#         'HOST': os.getenv('DB_HOST', 'localhost'),
+#         'PORT': os.getenv('DB_PORT', '3307'),
+#         # Connection reuse: keep connections open across requests (seconds).
+#         # CONN_MAX_AGE=0 disables reuse; 60s is a safe default for MySQL.
+#         'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60') or 60),
+#         'CONN_HEALTH_CHECKS': True,
+#         'OPTIONS': {
+#             'charset': 'utf8mb4',
+#             # MySQL per-connection timeouts (seconds). Keeps hung queries from
+#             # tying up workers.
+#             'connect_timeout': int(os.getenv('DB_CONNECT_TIMEOUT', '10') or 10),
+#             'read_timeout': int(os.getenv('DB_READ_TIMEOUT', '30') or 30),
+#             'write_timeout': int(os.getenv('DB_WRITE_TIMEOUT', '30') or 30),
+#         },
+#     }
+# }
+DATABASE_URL = os.getenv('DATABASE_URL')
+
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('DB_NAME', 'travel_booking'),
+            'USER': os.getenv('DB_USER', 'root'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT', '3307'),
+            'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
+            'CONN_HEALTH_CHECKS': True,
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'connect_timeout': 10,
+                'read_timeout': 30,
+                'write_timeout': 30,
+            },
+        }
+    }
 
 # ---------------------------------------------------------------------------
 # Caching (Redis in production, LocMem fallback in local Windows dev)
@@ -267,8 +297,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
-MEDIA_URL = 'media/'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
@@ -423,7 +462,21 @@ LOGGING = {
     },
 }
 
-# Slow-query hint: log queries slower than this (ms). Handled via middleware/log.
 SLOW_QUERY_MS = int(os.getenv('SLOW_QUERY_MS', '500') or 500)
 
 
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME')
+
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{RENDER_EXTERNAL_HOSTNAME}'
+    )

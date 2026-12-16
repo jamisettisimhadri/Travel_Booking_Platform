@@ -1,8 +1,33 @@
 {% load static %}
 {# Global Tripway notification system — include once in <head> of every page. #}
+<script>
+  /* Immediate auth state detection on root element before body renders */
+  (function () {
+    try {
+      var raw = localStorage.getItem('tripway_user');
+      var token = localStorage.getItem('access_token') || localStorage.getItem('refresh_token');
+      var authed = false;
+      if (token) authed = true;
+      if (!authed && raw) {
+        var u = JSON.parse(raw);
+        if (u && (u.email || u.id || u.user_id || u.first_name)) authed = true;
+      }
+      var docEl = document.documentElement;
+      if (docEl) {
+        if (authed) {
+          docEl.classList.add('tw-user-logged-in');
+          docEl.classList.remove('tw-user-logged-out');
+        } else {
+          docEl.classList.add('tw-user-logged-out');
+          docEl.classList.remove('tw-user-logged-in');
+        }
+      }
+    } catch (e) { }
+  })();
+</script>
 <link rel="stylesheet" href="{% static 'css/notifications.css' %}?v=20261104">
 <link rel="stylesheet" href="{% static 'css/loading.css' %}?v=20261104">
-<script src="{% static 'js/notifications.js' %}?v=20261107"></script>
+<script src="{% static 'js/notifications.js' %}?v=20261115_profilefix"></script>
 <script src="{% static 'js/loading.js' %}?v=20261104"></script>
 {% if messages %}
 <script>

@@ -50,7 +50,7 @@ def _display_booking_dates(booking):
     service = booking.service_type or booking.item_type
     start = booking.travel_date or booking.check_in
     end = booking.return_date or booking.check_out
-    if service in ("stay", "car_rental", "multi_city"):
+    if service in ("stay", "car_rental", "bike_rental", "multi_city"):
         if start and end:
             return f"{_date(start)} → {_date(end)}"
         return _date(start)
@@ -252,11 +252,15 @@ def build_booking_pdf(booking):
     story.append(Spacer(1, 6 * mm))
 
     # Customer + service
+    user = getattr(booking, "user", None)
+    user_name = f"{user.first_name} {user.last_name}".strip() if user else ""
+    user_email = getattr(user, "email", "") if user else ""
+    user_phone = getattr(user, "phone_number", "") if user else ""
     customer_rows = [
-        ("Customer name", booking.guest_name or f"{booking.user.first_name} {booking.user.last_name}".strip()),
-        ("Email", booking.guest_email or booking.user.email),
-        ("Phone", booking.guest_phone or booking.user.phone_number),
-        ("Guests / travellers", booking.guests),
+        ("Customer name", booking.guest_name or user_name or "Valued Guest"),
+        ("Email", booking.guest_email or user_email or "—"),
+        ("Phone", booking.guest_phone or user_phone or "—"),
+        ("Guests / travellers", booking.guests or 1),
     ]
     service_rows = [
         ("Service type", booking.service_label),
@@ -463,12 +467,15 @@ def build_booking_invoice_pdf(booking):
     story.append(Paragraph("Invoice", styles["TwH2"]))
     story.append(Paragraph(f"Booking ID: <b>{booking.booking_reference}</b>", styles["TwBody"]))
     story.append(Spacer(1, 4 * mm))
+    user = getattr(booking, "user", None)
+    user_email = getattr(user, "email", "") if user else ""
+    user_phone = getattr(user, "phone_number", "") if user else ""
     customer_rows = [
-        ("Billed to", booking.guest_name or booking.user.email),
-        ("Email", booking.guest_email or booking.user.email),
-        ("Phone", booking.guest_phone or booking.user.phone_number or "—"),
-        ("Experience", booking.item_name),
-        ("Service", booking.service_label),
+        ("Billed to", booking.guest_name or user_email or "Valued Guest"),
+        ("Email", booking.guest_email or user_email or "—"),
+        ("Phone", booking.guest_phone or user_phone or "—"),
+        ("Experience", booking.item_name or "Tripway Booking"),
+        ("Service", booking.service_label or "Experience"),
         ("Travel dates", _display_booking_dates(booking)),
     ]
     story.append(_kv_table(customer_rows, styles, (58 * mm, 110 * mm)))

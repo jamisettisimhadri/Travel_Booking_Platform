@@ -26,7 +26,7 @@ urlpatterns = [
 
     path('search-results/', views.search_results_view, name='search_results'),
 
-    path('property/<int:pk>/', views.property_detail_view, name='property_detail'),
+    path('property/<str:pk>/', views.property_detail_view, name='property_detail'),
 
     path('profile/', views.profile_view, name='profile'),
 
@@ -48,6 +48,12 @@ urlpatterns = [
         name='booking_ticket_public',
     ),
 
+    path(
+        'booking/invoice/<uuid:token>/',
+        notification_views.booking_invoice_view,
+        name='booking_invoice_public',
+    ),
+
     path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
 
     path('terms-of-service/', views.terms_of_service_view, name='terms_of_service'),
@@ -60,7 +66,7 @@ urlpatterns = [
 
     path('vendor-dashboard/', views.vendor_dashboard_view, name='vendor_dashboard'),
 
-    path('admin-login/', views.admin_login_view, name='admin_login'),
+    path('admin-login/', views.admin_dashboard_view, name='admin_login'),
 
     path('admin-dashboard/', views.admin_dashboard_view, name='admin_dashboard'),
 

@@ -70,6 +70,7 @@ class HotelService(models.Model):
         ("trek", "Hiking Adventures & Tours"),
         ("adventure", "Adventure Tours"),
         ("car_rental", "Car Rentals"),
+        ("bike_rental", "Bike Rentals"),
         ("multi_city", "Multi-City Circuits"),
     )
 
@@ -261,6 +262,12 @@ class FlightService(models.Model):
 
     total_seats = models.IntegerField()
 
+    # Category filter attributes used by the dynamic search sidebar.
+    stops = models.PositiveSmallIntegerField(default=0)
+    baggage_allowance = models.CharField(max_length=40, blank=True, default="20 kg")
+    travel_classes = models.CharField(max_length=150, blank=True, default="Economy")
+    rating = models.CharField(max_length=20, blank=True, default="")
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -345,6 +352,11 @@ class BusService(models.Model):
     is_ac = models.BooleanField(default=True)
     boarding_points = models.JSONField(default=list, blank=True)
     dropping_points = models.JSONField(default=list, blank=True)
+
+    # Category filter attributes used by the dynamic search sidebar.
+    bus_category = models.CharField(max_length=20, blank=True, default="Standard")
+    is_volvo = models.BooleanField(default=False)
+    rating = models.CharField(max_length=20, blank=True, default="")
 
     created_at = models.DateTimeField(
         auto_now_add=True
@@ -447,6 +459,7 @@ class Booking(models.Model):
         ("adventure", "Adventure Tour"),
         ("flight", "Flight"),
         ("car_rental", "Car Rental"),
+        ("bike_rental", "Bike Rental"),
         ("multi_city", "Multi-City Trip"),
         ("train", "Train"),
         ("bus", "Bus"),
@@ -458,6 +471,7 @@ class Booking(models.Model):
         ("adventure", "Adventure Tour"),
         ("flight", "Flight"),
         ("car_rental", "Car Rental"),
+        ("bike_rental", "Bike Rental"),
         ("multi_city", "Multi-City Trip"),
         ("train", "Train"),
         ("bus", "Bus"),
@@ -477,6 +491,14 @@ class Booking(models.Model):
         ("cancelled", "Cancelled"),
         ("rescheduled", "Rescheduled"),
         ("completed", "Completed"),
+    )
+
+    REFUND_STATUS_CHOICES = (
+        ("none", "Not requested"),
+        ("pending", "Pending"),
+        ("processed", "Processed"),
+        ("failed", "Failed"),
+        ("not_required", "Not required"),
     )
 
     booking_id = models.AutoField(primary_key=True)
@@ -549,6 +571,19 @@ class Booking(models.Model):
     razorpay_payment_id = models.CharField(max_length=255, blank=True, default="")
     paid_at = models.DateTimeField(null=True, blank=True)
 
+    # Refund audit trail. ``refund_status`` only becomes ``processed`` once
+    # Razorpay confirms the refund; a failed request keeps the booking
+    # cancelled but leaves the refund flagged for support follow-up.
+    refund_id = models.CharField(max_length=255, blank=True, default="")
+    refund_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    refund_status = models.CharField(
+        max_length=20, choices=REFUND_STATUS_CHOICES, default="none"
+    )
+    refund_requested_at = models.DateTimeField(null=True, blank=True)
+    refunded_at = models.DateTimeField(null=True, blank=True)
+
     partner = models.ForeignKey(
         ServiceProvider,
         on_delete=models.SET_NULL,
@@ -608,7 +643,7 @@ class Booking(models.Model):
 
     @property
     def is_date_range(self):
-        return (self.service_type or self.item_type) in ("stay", "car_rental", "multi_city")
+        return (self.service_type or self.item_type) in ("stay", "car_rental", "bike_rental", "multi_city")
 
     @property
     def balance_due(self):

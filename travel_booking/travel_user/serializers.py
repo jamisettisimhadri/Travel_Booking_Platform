@@ -208,11 +208,14 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
             'expiry_month',
             'expiry_year',
             'holder_name',
-            'provider_token',
+            'provider',
+            'token_status',
             'is_default',
             'created_at',
         ]
-        read_only_fields = ['id', 'provider_token', 'created_at', 'last4']
+        read_only_fields = [
+            'id', 'provider', 'token_status', 'created_at', 'last4',
+        ]
 
 
 class NotificationPreferenceSerializer(serializers.ModelSerializer):
@@ -263,6 +266,16 @@ class BookingSerializer(serializers.ModelSerializer):
     ticket_url = serializers.SerializerMethodField()
     verification_url = serializers.SerializerMethodField()
     invoice_download_url = serializers.SerializerMethodField()
+    invoice_url = serializers.SerializerMethodField()
+    is_cancellable = serializers.SerializerMethodField()
+    cancellation_reason = serializers.SerializerMethodField()
+    cancellation_refund_amount = serializers.SerializerMethodField()
+    cancellation_refund_percentage = serializers.SerializerMethodField()
+    cancellation_deadline = serializers.SerializerMethodField()
+    refund_status = serializers.SerializerMethodField()
+    refund_amount = serializers.SerializerMethodField()
+    refund_requested_at = serializers.SerializerMethodField()
+    refunded_at = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
@@ -309,6 +322,16 @@ class BookingSerializer(serializers.ModelSerializer):
             'ticket_url',
             'verification_url',
             'invoice_download_url',
+            'invoice_url',
+            'is_cancellable',
+            'cancellation_reason',
+            'cancellation_refund_amount',
+            'cancellation_refund_percentage',
+            'cancellation_deadline',
+            'refund_status',
+            'refund_amount',
+            'refund_requested_at',
+            'refunded_at',
             'created_at',
         ]
         read_only_fields = [
@@ -339,8 +362,54 @@ class BookingSerializer(serializers.ModelSerializer):
             'ticket_url',
             'verification_url',
             'invoice_download_url',
+            'invoice_url',
+            'is_cancellable',
+            'cancellation_reason',
+            'cancellation_refund_amount',
+            'cancellation_refund_percentage',
+            'cancellation_deadline',
+            'refund_status',
+            'refund_amount',
+            'refund_requested_at',
+            'refunded_at',
             'created_at',
         ]
+
+    def _cancellation_quote(self, obj):
+        cached = getattr(obj, "_cancellation_quote_cache", None)
+        if cached is None:
+            from travel_services.cancellation import cancellation_quote
+
+            cached = cancellation_quote(obj)
+            obj._cancellation_quote_cache = cached
+        return cached
+
+    def get_is_cancellable(self, obj):
+        return bool(self._cancellation_quote(obj)["cancellable"])
+
+    def get_cancellation_reason(self, obj):
+        return self._cancellation_quote(obj)["reason"]
+
+    def get_cancellation_refund_amount(self, obj):
+        return str(self._cancellation_quote(obj)["refund_amount"])
+
+    def get_cancellation_refund_percentage(self, obj):
+        return int(self._cancellation_quote(obj)["refund_percentage"])
+
+    def get_cancellation_deadline(self, obj):
+        return self._cancellation_quote(obj)["free_cancellation_deadline"]
+
+    def get_refund_status(self, obj):
+        return obj.refund_status or "none"
+
+    def get_refund_amount(self, obj):
+        return str(obj.refund_amount) if obj.refund_amount is not None else "0.00"
+
+    def get_refund_requested_at(self, obj):
+        return obj.refund_requested_at.isoformat() if obj.refund_requested_at else None
+
+    def get_refunded_at(self, obj):
+        return obj.refunded_at.isoformat() if obj.refunded_at else None
 
     def get_ticket_download_url(self, obj):
         return f"/api/notifications/bookings/{obj.booking_id}/ticket/"
@@ -353,3 +422,6 @@ class BookingSerializer(serializers.ModelSerializer):
 
     def get_invoice_download_url(self, obj):
         return f"/api/notifications/bookings/{obj.booking_id}/invoice/"
+
+    def get_invoice_url(self, obj):
+        return f"/booking/invoice/{obj.verification_token}/"

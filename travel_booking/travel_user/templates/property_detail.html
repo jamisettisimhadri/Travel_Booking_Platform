@@ -1,227 +1,456 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Property Details | Tripway</title>
-<meta name="description" content="View approved Tripway property details, photos, amenities and live partner pricing."/>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Property Details | Tripway</title>
+  <meta name="description"
+    content="View approved Tripway property details, photos, amenities and live partner pricing." />
 
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+    rel="stylesheet" />
 
-<link href="{% static 'css/home.css' %}" rel="stylesheet"/>
-<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
-{% include 'partials/notifications.html' %}
+  <link href="{% static 'css/home.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/global.css' %}?v=20261110_auth" rel="stylesheet" />
+  {% include 'partials/notifications.html' %}
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script id="tailwind-config">
-tailwind.config = {
-  darkMode: "class",
-  theme: {
-    extend: {
-      "colors": {"tertiary-container":"#003e27","on-tertiary":"#ffffff","background":"#f3fcf4","surface-container-high":"#e1eae3","on-tertiary-fixed-variant":"#005235","surface-tint":"#3b6756","on-secondary-fixed-variant":"#0e5138","primary":"#00261a","error-container":"#ffdad6","on-secondary-container":"#316e52","surface":"#f3fcf4","on-error-container":"#93000a","surface-bright":"#f3fcf4","primary-container":"#0f3d2e","primary-fixed":"#beedd7","on-tertiary-container":"#4bb082","error":"#ba1a1a","on-primary-fixed-variant":"#234f3f","tertiary-fixed":"#92f7c3","secondary":"#2c694e","surface-container-highest":"#dce5de","surface-container-lowest":"#ffffff","inverse-on-surface":"#eaf3ec","on-primary":"#ffffff","surface-variant":"#dce5de","primary-fixed-dim":"#a2d1bb","on-secondary-fixed":"#002114","secondary-container":"#aeeecb","outline-variant":"#c0c8c3","on-background":"#151d19","surface-container":"#e7f0e9","surface-dim":"#d3dcd5","on-primary-container":"#7ba894","secondary-fixed":"#b1f0ce","on-surface":"#151d19","tertiary":"#002617","on-tertiary-fixed":"#002113","inverse-surface":"#2a322e","tertiary-fixed-dim":"#75daa8","on-error":"#ffffff","inverse-primary":"#a2d1bb","secondary-fixed-dim":"#95d4b3","on-secondary":"#ffffff","on-primary-fixed":"#002116","surface-container-low":"#edf6ef","on-surface-variant":"#414944","outline":"#717974"},
-      "borderRadius": {"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},
-      "spacing": {"margin-mobile":"1rem","margin":"2rem","space-xl":"2.5rem","space-sm":"0.5rem","gutter-mobile":"1rem","gutter":"1.5rem","space-xs":"0.25rem","space-md":"1rem","space-2xl":"4rem","space-lg":"1.5rem"},
-      "fontFamily": {"body-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"]},
-      "fontSize": {"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-lg":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.05em","fontWeight":"700"}]}
-    }
-  }
-};
-</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": { "tertiary-container": "#003e27", "on-tertiary": "#ffffff", "background": "#f3fcf4", "surface-container-high": "#e1eae3", "on-tertiary-fixed-variant": "#005235", "surface-tint": "#3b6756", "on-secondary-fixed-variant": "#0e5138", "primary": "#00261a", "error-container": "#ffdad6", "on-secondary-container": "#316e52", "surface": "#f3fcf4", "on-error-container": "#93000a", "surface-bright": "#f3fcf4", "primary-container": "#0f3d2e", "primary-fixed": "#beedd7", "on-tertiary-container": "#4bb082", "error": "#ba1a1a", "on-primary-fixed-variant": "#234f3f", "tertiary-fixed": "#92f7c3", "secondary": "#2c694e", "surface-container-highest": "#dce5de", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#eaf3ec", "on-primary": "#ffffff", "surface-variant": "#dce5de", "primary-fixed-dim": "#a2d1bb", "on-secondary-fixed": "#002114", "secondary-container": "#aeeecb", "outline-variant": "#c0c8c3", "on-background": "#151d19", "surface-container": "#e7f0e9", "surface-dim": "#d3dcd5", "on-primary-container": "#7ba894", "secondary-fixed": "#b1f0ce", "on-surface": "#151d19", "tertiary": "#002617", "on-tertiary-fixed": "#002113", "inverse-surface": "#2a322e", "tertiary-fixed-dim": "#75daa8", "on-error": "#ffffff", "inverse-primary": "#a2d1bb", "secondary-fixed-dim": "#95d4b3", "on-secondary": "#ffffff", "on-primary-fixed": "#002116", "surface-container-low": "#edf6ef", "on-surface-variant": "#414944", "outline": "#717974" },
+          "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          "spacing": { "margin-mobile": "1rem", "margin": "2rem", "space-xl": "2.5rem", "space-sm": "0.5rem", "gutter-mobile": "1rem", "gutter": "1.5rem", "space-xs": "0.25rem", "space-md": "1rem", "space-2xl": "4rem", "space-lg": "1.5rem" },
+          "fontFamily": { "body-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"] },
+          "fontSize": { "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "700" }] }
+        }
+      }
+    };
+  </script>
 </head>
 
 <body class="bg-surface font-body-md text-on-surface antialiased">
 
-{% include 'partials/global_header.html' %}
+  {% include 'partials/global_header.html' %}
 
-<main class="w-full bg-surface min-h-screen pt-24 pb-space-2xl">
-  <div class="max-w-[1180px] mx-auto px-margin">
-    <nav class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-space-md" aria-label="Breadcrumb">
-      <a class="hover:text-primary transition-colors" href="{% url 'home' %}">Home</a>
-      <span aria-hidden="true">/</span>
-      <a class="hover:text-primary transition-colors" href="{% url 'search_results' %}" id="back-to-results">Search results</a>
-      <span aria-hidden="true">/</span>
-      <span class="text-primary" id="crumb-name">Property details</span>
-    </nav>
+  <main class="w-full bg-surface min-h-screen pt-24 pb-space-2xl">
+    <div class="max-w-[1180px] mx-auto px-margin">
+      <nav class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-space-md"
+        aria-label="Breadcrumb">
+        <a class="hover:text-primary transition-colors" href="{% url 'home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <a class="hover:text-primary transition-colors" href="{% url 'search_results' %}" id="back-to-results">Search
+          results</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-primary" id="crumb-name">Property details</span>
+      </nav>
 
-    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 shadow-sm p-space-xl text-center" id="detail-loading">
-      <span class="material-symbols-outlined text-4xl text-secondary animate-spin">progress_activity</span>
-      <p class="font-body-md text-body-md text-on-surface-variant mt-space-sm">Loading property details…</p>
+      <div
+        class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 shadow-sm p-space-xl text-center"
+        id="detail-loading">
+        <span class="material-symbols-outlined text-4xl text-secondary animate-spin">progress_activity</span>
+        <p class="font-body-md text-body-md text-on-surface-variant mt-space-sm">Loading property details…</p>
+      </div>
+
+      <div
+        class="hidden bg-surface-container-lowest border border-dashed border-outline-variant rounded-2xl p-space-xl text-center"
+        id="detail-error">
+        <span class="material-symbols-outlined text-4xl text-error">error</span>
+        <p class="font-headline-sm text-headline-sm text-primary font-bold mt-space-sm">This property is not available
+        </p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs" id="detail-error-message">It may have
+          been unpublished or removed by the partner.</p>
+        <a class="inline-flex items-center gap-2 px-space-lg py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors mt-space-md"
+          href="{% url 'search_results' %}">
+          <span class="material-symbols-outlined text-lg">search</span>
+          <span>Back to search results</span>
+        </a>
+      </div>
+
+      <div class="hidden" id="detail-content"></div>
     </div>
+  </main>
 
-    <div class="hidden bg-surface-container-lowest border border-dashed border-outline-variant rounded-2xl p-space-xl text-center" id="detail-error">
-      <span class="material-symbols-outlined text-4xl text-error">error</span>
-      <p class="font-headline-sm text-headline-sm text-primary font-bold mt-space-sm">This property is not available</p>
-      <p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs" id="detail-error-message">It may have been unpublished or removed by the partner.</p>
-      <a class="inline-flex items-center gap-2 px-space-lg py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors mt-space-md" href="{% url 'search_results' %}">
-        <span class="material-symbols-outlined text-lg">search</span>
-        <span>Back to search results</span>
-      </a>
-    </div>
+  {% include 'partials/global_footer.html' %}
 
-    <div class="hidden" id="detail-content"></div>
-  </div>
-</main>
+  <script>
+    (function () {
+      'use strict';
+      var PROPERTY_ID = "{{ property_id|escapejs }}";
+    var loadingEl = document.getElementById('detail-loading');
+    var errorEl = document.getElementById('detail-error');
+    var errorMsg = document.getElementById('detail-error-message');
+    var contentEl = document.getElementById('detail-content');
+    var crumbName = document.getElementById('crumb-name');
+    var backLink = document.getElementById('back-to-results');
 
-{% include 'partials/global_footer.html' %}
+    var CATEGORY_LABELS = {
+      stay: 'Stay & Lodge',
+      adventure: 'Adventure Tour',
+      trek: 'Guided Trek',
+      car_rental: 'Car Rental',
+      bike_rental: 'Bike Rental',
+      multi_city: 'Multi-City Circuit',
+      flight: 'Flight',
+      train: 'Train',
+      bus: 'Bus'
+    };
+    var CATEGORY_ICONS = {
+      stay: 'cabin',
+      adventure: 'paragliding',
+      trek: 'hiking',
+      car_rental: 'electric_car',
+      bike_rental: 'two_wheeler',
+      multi_city: 'alt_route',
+      flight: 'flight',
+      train: 'train',
+      bus: 'directions_bus'
+    };
+    var BOOK_LABELS = {
+      stay: 'Book this Stay',
+      adventure: 'Book this Adventure',
+      trek: 'Book this Trek',
+      car_rental: 'Rent this Car',
+      bike_rental: 'Rent this Bike',
+      multi_city: 'Book this Trip',
+      flight: 'Book this Flight',
+      train: 'Book this Train',
+      bus: 'Book this Bus'
+    };
+    var SELECTION_LABELS = {
+      stay: { checkin: 'Check-in', checkout: 'Check-out', guests: 'Guests' },
+      car_rental: { checkin: 'Pick-up date', checkout: 'Drop-off date', guests: 'Drivers & passengers' },
+      bike_rental: { checkin: 'Pick-up date', checkout: 'Drop-off date', guests: 'Riders' },
+      multi_city: { checkin: 'Start date', checkout: 'Return date', guests: 'Travellers' },
+      flight: { checkin: 'Departure date', checkout: 'Return date', guests: 'Passengers' },
+      train: { checkin: 'Travel date', checkout: '', guests: 'Passengers' },
+      bus: { checkin: 'Travel date', checkout: '', guests: 'Passengers' },
+      adventure: { checkin: 'Experience date', checkout: '', guests: 'Travellers' },
+      trek: { checkin: 'Departure date', checkout: '', guests: 'Travellers' }
+    };
 
-<script>
-(function () {
-  'use strict';
-  var PROPERTY_ID = {{ property_id }};
-  var loadingEl = document.getElementById('detail-loading');
-  var errorEl = document.getElementById('detail-error');
-  var errorMsg = document.getElementById('detail-error-message');
-  var contentEl = document.getElementById('detail-content');
-  var crumbName = document.getElementById('crumb-name');
-  var backLink = document.getElementById('back-to-results');
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-  var CATEGORY_LABELS = {
-    stay: 'Stay & Lodge',
-    adventure: 'Adventure Tour',
-    trek: 'Guided Trek',
-    car_rental: 'Car Rental',
-    multi_city: 'Multi-City Circuit',
-    flight: 'Flight',
-    train: 'Train',
-    bus: 'Bus'
-  };
-  var CATEGORY_ICONS = {
-    stay: 'cabin',
-    adventure: 'paragliding',
-    trek: 'hiking',
-    car_rental: 'electric_car',
-    multi_city: 'alt_route',
-    flight: 'flight',
-    train: 'train',
-    bus: 'directions_bus'
-  };
+    function money(value) {
+      var number = Number(value);
+      if (!isFinite(number)) return '';
+      return '\u20B9' + number.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
 
-  function escapeHtml(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+    function priceSuffix(category) {
+      if (category === 'stay') return ' / night';
+      if (category === 'car_rental' || category === 'bike_rental') return ' / day';
+      if (category === 'adventure' || category === 'trek' || category === 'multi_city') return ' / person';
+      return '';
+    }
 
-  function money(value) {
-    var number = Number(value);
-    if (!isFinite(number)) return '';
-    return '$' + number.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  }
+    function metaValue(metadata, keys) {
+      metadata = metadata || {};
+      for (var i = 0; i < keys.length; i += 1) {
+        var value = metadata[keys[i]];
+        if (value !== null && value !== undefined && String(value).trim() !== '') return value;
+      }
+      return '';
+    }
 
-  function priceSuffix(category) {
-    if (category === 'stay') return ' / night';
-    if (category === 'car_rental') return ' / day';
-    if (category === 'adventure' || category === 'trek' || category === 'multi_city') return ' / person';
-    return '';
-  }
+    function valueOrDash(value) {
+      return value === null || value === undefined || String(value).trim() === ''
+        ? '&mdash;'
+        : escapeHtml(value);
+    }
 
-  // Carry the traveller's search dates and party size through to booking.
-  var searchParams = new URLSearchParams(window.location.search);
-  var stayCheckIn = searchParams.get('check_in') || searchParams.get('checkin') || '';
-  var stayCheckOut = searchParams.get('check_out') || searchParams.get('checkout') || '';
-  var stayGuests = searchParams.get('guests') || searchParams.get('max_guests') || '';
+    function normalizeLabel(value) {
+      return String(value == null ? '' : value)
+        .toLowerCase()
+        .replace(/&/g, ' and ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/s$/, '');
+    }
 
-  if (backLink && document.referrer && document.referrer.indexOf(window.location.origin) === 0) {
-    backLink.setAttribute('href', 'javascript:history.back()');
-  }
+    function formatDate(value) {
+      if (!value) return '';
+      var raw = String(value);
+      var parts = raw.slice(0, 10).split('-');
+      if (parts.length === 3) {
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (!isNaN(date.getTime())) {
+          return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+      }
+      return raw;
+    }
 
-  fetch('/api/properties/' + encodeURIComponent(PROPERTY_ID) + '/', {
-    headers: { Accept: 'application/json' },
-    credentials: 'same-origin'
-  })
-    .then(function (res) {
-      if (!res.ok) throw new Error('This property is not available.');
-      return res.json();
+    function scheduleLabel(item, prefix) {
+      var date = formatDate(item[prefix + '_date']);
+      var time = item[prefix + '_time'] || '';
+      var bits = [];
+      if (date) bits.push(date);
+      if (time) bits.push(time);
+      return bits.join(' \u00b7 ');
+    }
+
+    function statGrid(category, item) {
+      var rows;
+      if (category === 'bike_rental') {
+        rows = [
+          ['Seating Capacity', item.seating_capacity || item.max_guests],
+          ['Available Bikes', item.available_rooms]
+        ];
+      } else if (category === 'car_rental') {
+        rows = [
+          ['Seating Capacity', item.seating_capacity || metaValue(item.metadata, ['seating_capacity']) || item.max_guests],
+          ['Available Cars', item.available_rooms]
+        ];
+      } else if (category === 'stay') {
+        rows = [
+          ['Max Guests', item.max_guests],
+          ['Rooms Available', item.available_rooms]
+        ];
+      } else if (category === 'bus') {
+        rows = [
+          ['Seating Type', item.bus_type_label || item.bus_type],
+          ['Available Seats', item.available_seats != null ? item.available_seats : item.total_seats]
+        ];
+      } else if (category === 'flight') {
+        rows = [
+          ['Stops', item.stops_label],
+          ['Available Seats', item.available_seats != null ? item.available_seats : item.total_seats]
+        ];
+      } else if (category === 'train') {
+        rows = [
+          ['Departure', scheduleLabel(item, 'departure')],
+          ['Available Seats', item.available_seats != null ? item.available_seats : item.total_seats]
+        ];
+      } else {
+        rows = [
+          ['Group Size', item.max_guests],
+          ['Spots Left', item.available_rooms]
+        ];
+      }
+      rows = rows.filter(function (row) {
+        return row[1] !== null && row[1] !== undefined && String(row[1]).trim() !== '';
+      });
+      if (!rows.length) return '';
+      return '<div class="mt-space-md grid grid-cols-2 gap-space-sm">' + rows.map(function (row) {
+        return '<div class="bg-surface-container-low rounded-xl p-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant block">' + escapeHtml(row[0]) + '</span><span class="font-headline-sm text-headline-sm text-primary font-extrabold">' + escapeHtml(row[1]) + '</span></div>';
+      }).join('') + '</div>';
+    }
+
+    function specRows(category, item) {
+      var meta = item.metadata || {};
+      if (category === 'bike_rental') {
+        var mileage = metaValue(meta, ['mileage']);
+        if (mileage !== '') {
+          mileage = String(mileage) + (String(metaValue(meta, ['fuel_type'])) === 'Electric' ? ' km range' : ' kmpl');
+        }
+        return [
+          ['Bike Type', metaValue(meta, ['bike_type'])],
+          ['Engine Capacity (CC)', metaValue(meta, ['engine_capacity'])],
+          ['Fuel Type', metaValue(meta, ['fuel_type'])],
+          ['Transmission', metaValue(meta, ['transmission'])],
+          ['Mileage', mileage],
+          ['Seating Capacity', item.seating_capacity || item.max_guests],
+          ['Helmet Availability', item.helmet_available === true ? 'Helmet included' : (item.helmet_available === false ? 'Not included' : '')]
+        ];
+      }
+      if (category === 'car_rental') {
+        return [
+          ['Car Type', metaValue(meta, ['car_type'])],
+          ['Fuel Type', metaValue(meta, ['fuel_type'])],
+          ['Transmission', metaValue(meta, ['transmission'])],
+          ['Seating Capacity', metaValue(meta, ['seating_capacity']) || item.max_guests],
+          ['Air Conditioning', metaValue(meta, ['ac'])]
+        ];
+      }
+      if (category === 'stay') {
+        return [
+          ['Check-in time', item.check_in_time],
+          ['Check-out time', item.check_out_time]
+        ];
+      }
+      if (category === 'bus') {
+        return [
+          ['Bus Type', item.bus_type_name || ''],
+          ['Boarding Point', (item.boarding_points || []).join(', ')],
+          ['Dropping Point', (item.dropping_points || []).join(', ')]
+        ];
+      }
+      if (category === 'flight') {
+        return [
+          ['Airline', item.airline || item.airline_name || ''],
+          ['Departure', scheduleLabel(item, 'departure')],
+          ['Arrival', scheduleLabel(item, 'arrival')],
+          ['Travel Class', (item.travel_classes || []).join(', ')],
+          ['Baggage Allowance', item.baggage_allowance || '']
+        ];
+      }
+      if (category === 'train') {
+        return [
+          ['Arrival', scheduleLabel(item, 'arrival')]
+        ];
+      }
+      return [];
+    }
+
+    function specSection(category, item) {
+      var rows = specRows(category, item).filter(function (row) {
+        return row[1] !== null && row[1] !== undefined && String(row[1]).trim() !== '';
+      });
+      if (!rows.length) return '';
+      var titles = {
+        stay: 'Stay details',
+        bike_rental: 'Bike specifications',
+        car_rental: 'Car details',
+        bus: 'Bus details',
+        flight: 'Flight details',
+        train: 'Train details',
+        adventure: 'Trip details',
+        trek: 'Trek details',
+        multi_city: 'Trip details'
+      };
+      return '<div class="mt-space-lg"><h2 class="font-headline-sm text-headline-sm text-primary font-bold mb-2">' + escapeHtml(titles[category] || 'Listing details') + '</h2><div>' + rows.map(function (row) {
+        return '<div class="flex items-start justify-between gap-4 py-2.5 border-b border-surface-container last:border-b-0"><span class="font-body-sm text-body-sm text-on-surface-variant">' + escapeHtml(row[0]) + '</span><span class="font-body-md text-body-md text-primary font-semibold text-right">' + escapeHtml(row[1]) + '</span></div>';
+      }).join('') + '</div></div>';
+    }
+
+    // Carry the traveller's search dates and party size through to booking.
+    var searchParams = new URLSearchParams(window.location.search);
+    var stayCheckIn = searchParams.get('check_in') || searchParams.get('checkin') || '';
+    var stayCheckOut = searchParams.get('check_out') || searchParams.get('checkout') || '';
+    var stayGuests = searchParams.get('guests') || searchParams.get('max_guests') || '';
+
+    if (backLink && document.referrer && document.referrer.indexOf(window.location.origin) === 0) {
+      backLink.setAttribute('href', 'javascript:history.back()');
+    }
+
+    function selectionBadge(category) {
+      if (!stayCheckIn && !stayCheckOut && !stayGuests) return '';
+      var labels = SELECTION_LABELS[category] || SELECTION_LABELS.stay;
+      var rows = [];
+      if (stayCheckIn && labels.checkin) rows.push([labels.checkin, stayCheckIn]);
+      if (stayCheckOut && labels.checkout) rows.push([labels.checkout, stayCheckOut]);
+      if (stayGuests && labels.guests) rows.push([labels.guests, stayGuests]);
+      if (!rows.length) return '';
+      return '<div class="mt-space-md rounded-xl bg-surface-container-low p-space-sm font-body-sm text-body-sm text-on-surface-variant">' + rows.map(function (row) {
+        return '<span class="block"><strong class="text-primary">' + escapeHtml(row[0]) + ':</strong> ' + escapeHtml(row[1]) + '</span>';
+      }).join('') + '</div>';
+    }
+
+    var isTransportDetail = /^(flight|bus|train)-/i.test(String(PROPERTY_ID));
+    var detailUrl = isTransportDetail
+      ? '/api/transport/' + encodeURIComponent(PROPERTY_ID) + '/'
+      : '/api/properties/' + encodeURIComponent(PROPERTY_ID) + '/';
+
+    fetch(detailUrl, {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin'
     })
-    .then(function (item) {
-      var category = item.category || 'stay';
-      var label = CATEGORY_LABELS[category] || item.category_label || 'Listing';
-      var images = (item.images || []).filter(Boolean);
-      var primary = item.image || images[0] || '';
-      var gallery = images.slice(0, 5).map(function (url) {
-        return '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-40 md:h-56 object-cover rounded-xl" loading="lazy"/>';
-      }).join('');
-      var amenities = (item.amenities || []).map(function (amenity) {
-        return '<span class="px-space-sm py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">' + escapeHtml(amenity) + '</span>';
-      }).join('');
-      var bookUrl = '/booking/?type=' + encodeURIComponent(category) +
-        '&item=' + encodeURIComponent(item.name || '') +
-        '&location=' + encodeURIComponent(item.location || '') +
-        '&price=' + encodeURIComponent(item.price || 0) +
-        '&partner=' + encodeURIComponent(item.partner_id || '') +
-        '&vendor=' + encodeURIComponent(item.vendor || '') +
-        '&service=' + encodeURIComponent(item.category_label || '') +
-        (primary ? '&image=' + encodeURIComponent(primary) : '');
-      if (stayCheckIn) bookUrl += '&check_in=' + encodeURIComponent(stayCheckIn);
-      if (stayCheckOut) bookUrl += '&check_out=' + encodeURIComponent(stayCheckOut);
-      if (stayGuests) bookUrl += '&guests=' + encodeURIComponent(stayGuests);
+      .then(function (res) {
+        if (!res.ok) throw new Error('This property is not available.');
+        return res.json();
+      })
+      .then(function (item) {
+        var category = item.category || 'stay';
+        var label = CATEGORY_LABELS[category] || item.category_label || 'Listing';
+        var propertyType = (item.property_type || '').trim();
+        var showPropertyType = propertyType && normalizeLabel(propertyType) !== normalizeLabel(label);
+        var images = (item.images || []).filter(Boolean);
+        var primary = item.image || images[0] || '';
+        var gallery = images.slice(0, 5).map(function (url) {
+          return '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-40 md:h-56 object-cover rounded-xl" loading="lazy"/>';
+        }).join('');
+        var amenities = (item.amenities || []).map(function (amenity) {
+          return '<span class="px-space-sm py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">' + escapeHtml(amenity) + '</span>';
+        }).join('');
+        var serviceId = item.service_id != null ? item.service_id : item.id;
+        var bookUrl = '/booking/?type=' + encodeURIComponent(category) +
+          '&item=' + encodeURIComponent(item.name || '') +
+          '&location=' + encodeURIComponent(item.location || '') +
+          '&price=' + encodeURIComponent(item.price || 0) +
+          '&partner=' + encodeURIComponent(item.partner_id || '') +
+          '&vendor=' + encodeURIComponent(item.vendor || '') +
+          '&service=' + encodeURIComponent(item.category_label || '') +
+          '&service_id=' + encodeURIComponent(serviceId != null ? serviceId : '');
+        if (primary) bookUrl += '&image=' + encodeURIComponent(primary);
+        if (stayCheckIn) bookUrl += '&check_in=' + encodeURIComponent(stayCheckIn);
+        if (stayCheckOut) bookUrl += '&check_out=' + encodeURIComponent(stayCheckOut);
+        if (stayGuests) bookUrl += '&guests=' + encodeURIComponent(stayGuests);
+        if (item.departure_date) bookUrl += '&date=' + encodeURIComponent(item.departure_date);
 
-      var stayBadge = (stayCheckIn || stayCheckOut || stayGuests)
-        ? '<div class="mt-space-md rounded-xl bg-surface-container-low p-space-sm font-body-sm text-body-sm text-on-surface-variant">' +
-            (stayCheckIn ? '<span class="block"><strong class="text-primary">Check-in:</strong> ' + escapeHtml(stayCheckIn) + '</span>' : '') +
-            (stayCheckOut ? '<span class="block"><strong class="text-primary">Check-out:</strong> ' + escapeHtml(stayCheckOut) + '</span>' : '') +
-            (stayGuests ? '<span class="block"><strong class="text-primary">Guests:</strong> ' + escapeHtml(stayGuests) + '</span>' : '') +
-          '</div>'
-        : '';
+        var description = item.description || (
+          category === 'flight' ? 'Live schedule and fare information for this flight.' :
+            category === 'bus' ? 'Live schedule and fare information for this bus trip.' :
+              category === 'train' ? 'Live schedule and fare information for this train journey.' :
+                'No description provided.'
+        );
+        var media = primary
+          ? '<div class="rounded-2xl overflow-hidden bg-surface-container-low mb-space-md"><img src="' + escapeHtml(primary) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-64 md:h-[24rem] object-cover" loading="lazy" onerror="this.parentNode.innerHTML=\'\'"/></div>'
+          : '<div class="rounded-2xl bg-surface-container-low mb-space-md h-56 md:h-80 flex flex-col items-center justify-center gap-2 text-secondary"><span class="material-symbols-outlined text-5xl">' + (CATEGORY_ICONS[category] || 'travel_explore') + '</span><span class="font-label-md text-label-md">No photo available</span></div>';
 
-      var media = primary
-        ? '<div class="rounded-2xl overflow-hidden bg-surface-container-low mb-space-md"><img src="' + escapeHtml(primary) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-64 md:h-[24rem] object-cover" loading="lazy" onerror="this.parentNode.innerHTML=\'\'"/></div>'
-        : '<div class="rounded-2xl bg-surface-container-low mb-space-md h-56 md:h-80 flex flex-col items-center justify-center gap-2 text-secondary"><span class="material-symbols-outlined text-5xl">' + (CATEGORY_ICONS[category] || 'travel_explore') + '</span><span class="font-label-md text-label-md">' + escapeHtml(label) + '</span></div>';
-
-      contentEl.innerHTML =
-        '<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg items-start">' +
+        contentEl.innerHTML =
+          '<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg items-start">' +
           '<div class="lg:col-span-2 min-w-0">' +
-            media +
-            (gallery ? '<div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-space-lg">' + gallery + '</div>' : '') +
-            '<div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg shadow-sm">' +
-              '<div class="flex flex-wrap items-center gap-2 mb-space-xs">' +
-                '<span class="px-space-sm py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[11px] font-bold">' + escapeHtml(label) + '</span>' +
-                (item.property_type ? '<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-[11px] font-semibold">' + escapeHtml(item.property_type) + '</span>' : '') +
-              '</div>' +
-              '<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary font-extrabold tracking-tight" id="property-title">' + escapeHtml(item.name) + '</h1>' +
-              '<p class="font-body-md text-body-md text-on-surface-variant mt-1"><span class="material-symbols-outlined text-base align-middle mr-1">location_on</span>' + escapeHtml(item.location || 'Location not provided') + '</p>' +
-              '<p class="font-body-md text-body-md text-on-surface mt-space-md leading-relaxed">' + escapeHtml(item.description || 'No description provided.') + '</p>' +
-              (amenities ? '<div class="mt-space-lg"><h2 class="font-headline-sm text-headline-sm text-primary font-bold mb-2">Facilities &amp; services</h2><div class="flex flex-wrap gap-1.5">' + amenities + '</div></div>' : '') +
-            '</div>' +
+          media +
+          (gallery ? '<div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-space-lg">' + gallery + '</div>' : '') +
+          '<div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg shadow-sm">' +
+          '<div class="flex flex-wrap items-center gap-2 mb-space-xs">' +
+          '<span class="px-space-sm py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[11px] font-bold">' + escapeHtml(label) + '</span>' +
+          (showPropertyType ? '<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-[11px] font-semibold">' + escapeHtml(propertyType) + '</span>' : '') +
+          '</div>' +
+          '<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary font-extrabold tracking-tight" id="property-title">' + escapeHtml(item.name) + '</h1>' +
+          '<p class="font-body-md text-body-md text-on-surface-variant mt-1"><span class="material-symbols-outlined text-base align-middle mr-1">location_on</span>' + escapeHtml(item.location || 'Location not provided') + '</p>' +
+          '<p class="font-body-md text-body-md text-on-surface mt-space-md leading-relaxed">' + escapeHtml(description) + '</p>' +
+          specSection(category, item) +
+          (amenities ? '<div class="mt-space-lg"><h2 class="font-headline-sm text-headline-sm text-primary font-bold mb-2">Facilities &amp; services</h2><div class="flex flex-wrap gap-1.5">' + amenities + '</div></div>' : '') +
+          '</div>' +
           '</div>' +
           '<aside class="lg:sticky lg:top-24">' +
-            '<div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg shadow-sm">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">From</span>' +
-                (item.rating ? '<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-bold"><span class="material-symbols-outlined text-sm text-amber-500">star</span>' + escapeHtml(item.rating) + '</span>' : '') +
-              '</div>' +
-              '<p class="font-headline-lg text-headline-lg text-primary font-extrabold mt-1">' + (item.price ? money(item.price) + '<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">' + escapeHtml(priceSuffix(category)) + '</span>' : 'On request') + '</p>' +
-              '<div class="mt-space-md grid grid-cols-2 gap-space-sm">' +
-                '<div class="bg-surface-container-low rounded-xl p-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant block">Max guests</span><span class="font-headline-sm text-headline-sm text-primary font-extrabold">' + escapeHtml(item.max_guests || 1) + '</span></div>' +
-                '<div class="bg-surface-container-low rounded-xl p-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant block">Rooms left</span><span class="font-headline-sm text-headline-sm text-primary font-extrabold">' + escapeHtml(item.available_rooms == null ? '—' : item.available_rooms) + '</span></div>' +
-              '</div>' +
-              stayBadge +
-              '<a class="mt-space-md w-full inline-flex items-center justify-center gap-2 px-space-lg py-space-md bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors" href="' + escapeHtml(bookUrl) + '">Book this listing<span class="material-symbols-outlined text-sm">arrow_forward</span></a>' +
-              '<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm"><span class="material-symbols-outlined text-sm align-middle mr-1">storefront</span>Verified partner: ' + escapeHtml(item.vendor || 'Tripway partner') + '</p>' +
-              '<p class="font-label-sm text-label-sm text-on-surface-variant mt-1"><span class="material-symbols-outlined text-sm align-middle mr-1">verified</span>Admin approved &amp; published</p>' +
-            '</div>' +
+          '<div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg shadow-sm">' +
+          '<div class="flex items-center justify-between gap-2">' +
+          '<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">From</span>' +
+          (item.rating ? '<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-bold"><span class="material-symbols-outlined text-sm text-amber-500">star</span>' + escapeHtml(item.rating) + '</span>' : '') +
+          '</div>' +
+          '<p class="font-headline-lg text-headline-lg text-primary font-extrabold mt-1">' + (item.price ? money(item.price) + '<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">' + escapeHtml(priceSuffix(category)) + '</span>' : 'On request') + '</p>' +
+          statGrid(category, item) +
+          selectionBadge(category) +
+          '<a class="mt-space-md w-full inline-flex items-center justify-center gap-2 px-space-lg py-space-md bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors" href="' + escapeHtml(bookUrl) + '">' + escapeHtml(BOOK_LABELS[category] || 'Book this listing') + '<span class="material-symbols-outlined text-sm">arrow_forward</span></a>' +
+          '<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm"><span class="material-symbols-outlined text-sm align-middle mr-1">storefront</span>Verified partner: ' + escapeHtml(item.vendor || 'Tripway partner') + '</p>' +
+          '<p class="font-label-sm text-label-sm text-on-surface-variant mt-1"><span class="material-symbols-outlined text-sm align-middle mr-1">verified</span>Admin approved &amp; published</p>' +
+          '</div>' +
           '</aside>' +
-        '</div>';
+          '</div>';
 
-      loadingEl.classList.add('hidden');
-      contentEl.classList.remove('hidden');
-      crumbName.textContent = item.name || 'Property details';
-      document.title = (item.name || 'Property') + ' | Tripway';
-    })
-    .catch(function (err) {
-      loadingEl.classList.add('hidden');
-      errorEl.classList.remove('hidden');
-      if (errorMsg) errorMsg.textContent = err && err.message ? err.message : 'It may have been unpublished or removed by the partner.';
-    });
-})();
-</script>
+        loadingEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+        crumbName.textContent = item.name || 'Property details';
+        document.title = (item.name || 'Property') + ' | Tripway';
+      })
+      .catch(function (err) {
+        loadingEl.classList.add('hidden');
+        errorEl.classList.remove('hidden');
+        if (errorMsg) errorMsg.textContent = err && err.message ? err.message : 'It may have been unpublished or removed by the partner.';
+      });
+}) ();
+  </script>
 
 </body>
+
 </html>

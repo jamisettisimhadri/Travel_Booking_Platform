@@ -6,7 +6,7 @@
 <p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#414944;">Hi {{ customer_name }}, we have started a refund for booking <strong>{{ booking_reference }}</strong>.</p>
 
 <div style="background:#edf6ef;border-left:4px solid #2c694e;padding:12px 14px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;color:#00261a;margin:0 0 16px 0;">
-  <strong>Refund amount:</strong> {{ total_display }}<br/>
+  <strong>Refund amount:</strong> {{ refund_amount_display|default:total_display }}<br/>
   <strong>Payment reference:</strong> {{ booking.payment_reference|default:"—" }}<br/>
   Refunds are returned to the original payment method and may take up to 10 business days to appear.
 </div>

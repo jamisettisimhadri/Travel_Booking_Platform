@@ -747,16 +747,53 @@
     span.style.display = 'none';
   }
 
-  // Skip DOM work when the visible identity is unchanged (prevents render → image → render cascades).
-  var lastRenderedIdentity = '';
+  function applyHeaderAuthState(authed) {
+    if (!global.document) return;
+    var docEl = global.document.documentElement;
+    var body = global.document.body;
+    if (authed) {
+      if (docEl) { docEl.classList.add('tw-user-logged-in'); docEl.classList.remove('tw-user-logged-out'); }
+      if (body) { body.classList.add('tw-user-logged-in'); body.classList.remove('tw-user-logged-out'); }
+    } else {
+      if (docEl) { docEl.classList.add('tw-user-logged-out'); docEl.classList.remove('tw-user-logged-in'); }
+      if (body) { body.classList.add('tw-user-logged-out'); body.classList.remove('tw-user-logged-in'); }
+    }
+    var authOutElements = global.document.querySelectorAll('.tw-header__auth-out, #tw-auth-login');
+    authOutElements.forEach(function (el) {
+      el.hidden = authed;
+      if (authed) {
+        el.style.setProperty('display', 'none', 'important');
+      } else {
+        el.style.setProperty('display', 'inline-flex', 'important');
+      }
+    });
+    var authInElements = global.document.querySelectorAll('.tw-header__auth-in, #tw-profile-container');
+    authInElements.forEach(function (el) {
+      el.hidden = !authed;
+      if (authed) {
+        el.style.setProperty('display', 'inline-flex', 'important');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  // Render the shared identity into every avatar/name slot on the page.
+  //
+  // Deliberately no "identity unchanged" early return: this function is called
+  // first from the header (before <main> exists) and again from page scripts.
+  // Caching the identity meant the second call was skipped, leaving page-level
+  // avatars (profile card, photo preview) on their static placeholder. setAvatar
+  // already avoids redundant image reloads, so re-running is safe and cheap.
   function renderHeaderUser(user) {
     user = normalizeUser(user) || {};
+    var isAuthed = !!(user && (user.id || user.user_id || user.email || user.first_name));
+    applyHeaderAuthState(isAuthed);
+    if (!isAuthed) return;
+
     var displayName = displayNameOf(user);
     var initials = initialsOf(user);
     var photo = photoUrlOf(user);
-    var identityKey = displayName + '|' + initials + '|' + photo + '|' + (user.role || '');
-    if (identityKey === lastRenderedIdentity) return; // nothing new to show
-    lastRenderedIdentity = identityKey;
     var roleLabel = roleLabelOf(user.role);
 
     // Header avatar
@@ -796,13 +833,21 @@
   function saveSession(data) {
     if (!data) return;
     try {
-      if (data.access) global.localStorage.setItem('access_token', data.access);
+      if (data.access) {
+        global.localStorage.setItem('access_token', data.access);
+        try {
+          if (global.document) {
+            global.document.cookie = "access_token=" + encodeURIComponent(data.access) + "; path=/; max-age=2592000; SameSite=Lax";
+          }
+        } catch (ce) { }
+      }
       if (data.refresh) global.localStorage.setItem('refresh_token', data.refresh);
       if (data.user) {
         var normalized = normalizeUser(data.user);
         global.localStorage.setItem('tripway_user', JSON.stringify(normalized));
         emitUserUpdated(normalized);
       }
+      applyHeaderAuthState(true);
     } catch (error) { }
   }
 
@@ -910,9 +955,15 @@
       global.localStorage.removeItem('tripway_admin_token');
       global.localStorage.removeItem('tripway_admin_refresh');
       global.localStorage.removeItem('tripway_admin_user');
+      try {
+        if (global.document) {
+          global.document.cookie = "access_token=; path=/; max-age=0; SameSite=Lax";
+        }
+      } catch (ce) { }
     } catch (error) {
       /* ignore */
     }
+    applyHeaderAuthState(false);
     // Let the global header re-render immediately on the current page.
     try {
       global.dispatchEvent(new global.CustomEvent('tripway:user-updated', { detail: { user: null } }));
@@ -957,6 +1008,12 @@
     // token is renewed automatically on the next API call.
     if (tokenIsValid(getRefreshToken())) {
       refreshAccessToken();
+      return true;
+    }
+
+    // User session fallback: if a user profile is saved in localStorage, treat as logged in
+    var u = currentUser();
+    if (u && (u.email || u.id || u.user_id || u.first_name)) {
       return true;
     }
 
@@ -1049,6 +1106,7 @@
     photoUrl: photoUrlOf,
     roleLabel: roleLabelOf,
     renderHeaderUser: renderHeaderUser,
+    applyHeaderAuthState: applyHeaderAuthState,
     clearSession: clearSession,
     currentUser: currentUser,
     isAuthenticated: isAuthenticated,
@@ -1062,10 +1120,20 @@
   // Reload the latest profile from the DB on every page load (single flight).
   // This keeps header name/photo/role in sync across navigation without
   // duplicate calls within the same page.
-  if (global.document && global.document.readyState !== 'loading') {
+  function initHeaderAuth() {
+    try {
+      var tok = global.localStorage.getItem('access_token');
+      if (tok && global.document && !global.document.cookie.includes('access_token=')) {
+        global.document.cookie = "access_token=" + encodeURIComponent(tok) + "; path=/; max-age=2592000; SameSite=Lax";
+      }
+    } catch (ce) { }
+    applyHeaderAuthState(isAuthenticated());
     syncProfile();
+  }
+  if (global.document && global.document.readyState !== 'loading') {
+    initHeaderAuth();
   } else if (global.document) {
-    global.document.addEventListener('DOMContentLoaded', function () { syncProfile(); });
+    global.document.addEventListener('DOMContentLoaded', initHeaderAuth);
   }
 
   // Short alias used by pages that want a plain fetch + automatic toasts.

@@ -512,7 +512,7 @@
 
     if (role === 'vendor') return '/vendor-dashboard/';
     if (ADMIN_ROLES.indexOf(role) !== -1) return '/admin-dashboard/';
-    return '/dashboard/';
+    return '/';
   }
 
   function postLoginMessage(target, role) {
@@ -1171,23 +1171,50 @@
 
     setBusy(regBtn, true);
     try {
+      const email = document.getElementById('reg-email').value.trim();
+      const password = regPassword.value;
       const data = await api.call('register', {
         first_name: document.getElementById('reg-name').value.trim(),
         last_name:  document.getElementById('reg-last-name').value.trim(),
         phone:      document.getElementById('reg-phone').value.trim(),
-        email:      document.getElementById('reg-email').value.trim(),
-        password:   regPassword.value
+        email:      email,
+        password:   password
       }, { notifySuccess: false });
 
-      identifier.value = document.getElementById('reg-email').value.trim();
+      identifier.value = email;
       regForm.reset();
       regForm.classList.remove('was-validated');
-      bootstrap.Tab.getOrCreateInstance(document.getElementById('signin-tab')).show();
 
-      showNotification(data.message || 'Account created successfully.', 'success', {
-        title: 'Welcome to Tripway',
-        duration: 5000
-      });
+      // Sign the new account in immediately so registration ends the same way
+      // as a normal login: session saved, then straight to the homepage.
+      let session = null;
+      try {
+        session = await api.call('login', {
+          identifier: email,
+          password:   password,
+          rememberMe: true
+        }, { notifySuccess: false });
+      } catch (loginErr) {
+        session = null;
+      }
+
+      if (session) {
+        const role = session.user?.role || 'user';
+        const target = postLoginTarget(role);
+        TripwayAuth.saveSession(session);
+        showNotification('Account created. ' + postLoginMessage(target, role), 'success', {
+          title: 'Welcome to Tripway',
+          duration: 2500
+        });
+        setTimeout(() => { window.location.href = target; }, 1500);
+      } else {
+        // Account exists; ask the traveller to sign in normally.
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('signin-tab')).show();
+        showNotification(data.message || 'Account created successfully. Please sign in.', 'success', {
+          title: 'Welcome to Tripway',
+          duration: 5000
+        });
+      }
 
     } catch (err) {
       if (!err.notified) {

@@ -1,4 +1,35 @@
 {% load static %}
+<style>
+  /* Enforce auth state visibility strictly across all pages */
+  html.tw-user-logged-in .tw-header__auth-out,
+  html.tw-user-logged-in #tw-auth-login,
+  body.tw-user-logged-in .tw-header__auth-out,
+  body.tw-user-logged-in #tw-auth-login,
+  .tw-header__auth-out[hidden],
+  #tw-auth-login[hidden] {
+    display: none !important;
+  }
+  html.tw-user-logged-in .tw-header__auth-in,
+  html.tw-user-logged-in #tw-profile-container,
+  body.tw-user-logged-in .tw-header__auth-in,
+  body.tw-user-logged-in #tw-profile-container {
+    display: inline-flex !important;
+  }
+  html.tw-user-logged-out .tw-header__auth-in,
+  html.tw-user-logged-out #tw-profile-container,
+  body.tw-user-logged-out .tw-header__auth-in,
+  body.tw-user-logged-out #tw-profile-container,
+  .tw-header__auth-in[hidden],
+  #tw-profile-container[hidden] {
+    display: none !important;
+  }
+  html.tw-user-logged-out .tw-header__auth-out,
+  html.tw-user-logged-out #tw-auth-login,
+  body.tw-user-logged-out .tw-header__auth-out,
+  body.tw-user-logged-out #tw-auth-login {
+    display: inline-flex !important;
+  }
+</style>
 <header class="tw-header" id="tw-header">
   <div class="tw-header__inner">
     <!-- Logo -->
@@ -25,18 +56,43 @@
         <span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">search</span>
       </button>
 
-      <!-- Visible when signed out -->
-      <!-- <a class="tw-header__cta tw-header__cta--primary tw-header__auth-out" href="{% url 'login' %}" id="tw-auth-login">
+      <!-- Visible when signed out (hidden by default to eliminate flicker on authenticated page loads) -->
+      <a class="tw-header__cta tw-header__cta--primary tw-header__auth-out" href="{% url 'login' %}" id="tw-auth-login" hidden>
         <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">login</span>
         <span>Login / Register</span>
-      </a> -->
-
-      <!-- Visible when signed in: dynamic photo/initials, name and role from profile DB -->
-      <a class="tw-header__cta tw-header__cta--ghost tw-header__auth-in" href="{% url 'profile' %}" id="tw-auth-profile" hidden>
-        <span class="tw-header__avatar" id="tw-auth-avatar" aria-hidden="true"><span class="tw-header__initials" data-initials>T</span></span>
-        <span id="tw-auth-name">Profile</span>
-        <span class="tw-header__role" id="tw-auth-role">Traveller</span>
       </a>
+
+      <!-- Visible when signed in: profile section container (relative wrapper) -->
+      <div class="tw-header__profile-container tw-header__auth-in" id="tw-profile-container" hidden>
+        <!-- Visible in navbar: only avatar, username, role badge, and arrow in one horizontal row -->
+        <button type="button" class="tw-header__profile-trigger" id="tw-auth-profile" aria-expanded="false" aria-haspopup="true">
+          <span class="tw-header__avatar" id="tw-auth-avatar" aria-hidden="true"><span class="tw-header__initials" data-initials>T</span></span>
+          <span class="tw-header__name" id="tw-auth-name">Traveller</span>
+          <span class="tw-header__role" id="tw-auth-role">Traveller</span>
+          <span class="tw-header__dropdown-arrow" aria-hidden="true">▾</span>
+        </button>
+
+        <!-- Dropdown menu panel: hidden by default, positioned directly below profile section -->
+        <div class="tw-header__dropdown" id="tw-header-dropdown" role="menu" aria-label="User navigation" style="display: none;">
+          <a href="{% url 'profile' %}" class="tw-header__dropdown-item" id="tw-nav-profile" role="menuitem">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            <span>My Profile</span>
+          </a>
+          <a href="{% url 'dashboard' %}" class="tw-header__dropdown-item" id="tw-nav-bookings" role="menuitem">
+            <span class="material-symbols-outlined" aria-hidden="true">luggage</span>
+            <span>My Bookings</span>
+          </a>
+          <a href="{% url 'profile' %}#security" class="tw-header__dropdown-item" id="tw-nav-settings" role="menuitem">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+          <div class="tw-header__dropdown-divider"></div>
+          <button class="tw-header__dropdown-item tw-header__dropdown-item--logout" id="tw-nav-logout" type="button" role="menuitem">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
 
       <!-- Mobile toggle -->
       <button class="tw-header__menu-btn" id="tw-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tw-mobile-nav">
@@ -55,7 +111,9 @@
     <a class="tw-header__link" href="{% url 'search_results' %}?category=car_rental">Car Rentals</a>
     <a class="tw-header__link" href="{% url 'dashboard' %}">My Bookings</a>
     <a class="tw-header__link tw-header__auth-out" href="{% url 'login' %}">Login / Register</a>
-    <a class="tw-header__link tw-header__auth-in" href="{% url 'profile' %}" hidden>User Profile</a>
+    <a class="tw-header__link tw-header__auth-in" href="{% url 'profile' %}" hidden id="tw-mobile-profile">Profile</a>
+    <a class="tw-header__link tw-header__auth-in" href="{% url 'profile' %}" hidden id="tw-mobile-settings">Settings</a>
+    <a class="tw-header__link tw-header__auth-in" href="#" hidden id="tw-mobile-logout">Logout</a>
   </nav>
 
   <script>
@@ -67,38 +125,136 @@
           var open = panel.classList.toggle('open');
           btn.setAttribute('aria-expanded', open ? 'true' : 'false');
           btn.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'menu';
+          if (open) closeProfileDropdown();
+        });
+      }
+
+      var profileTrigger = document.getElementById('tw-auth-profile');
+      var dropdown = document.getElementById('tw-header-dropdown');
+      var dropdownOpen = false;
+
+      function toggleProfileDropdown() {
+        if (!profileTrigger || !dropdown) return;
+        dropdownOpen = !dropdownOpen;
+        dropdown.classList.toggle('open', dropdownOpen);
+        profileTrigger.setAttribute('aria-expanded', dropdownOpen ? 'true' : 'false');
+      }
+
+      function closeProfileDropdown() {
+        if (dropdown) {
+          dropdownOpen = false;
+          dropdown.classList.remove('open');
+          if (profileTrigger) profileTrigger.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      if (profileTrigger) {
+        profileTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleProfileDropdown();
+        });
+      }
+
+      if (dropdown) {
+        dropdown.addEventListener('click', function (e) {
+          e.stopPropagation();
+          closeProfileDropdown();
+        });
+      }
+
+      document.addEventListener('click', function () {
+        closeProfileDropdown();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' || e.key === 'Esc') {
+          closeProfileDropdown();
+        }
+      });
+
+      var logoutBtn = document.getElementById('tw-nav-logout');
+      if (logoutBtn && window.TripwayAuth) {
+        logoutBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeProfileDropdown();
+          window.TripwayAuth.logout({ redirectTo: '{% url "login" %}' });
+        });
+      }
+
+      var mobileLogout = document.getElementById('tw-mobile-logout');
+      if (mobileLogout && window.TripwayAuth) {
+        mobileLogout.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.TripwayAuth.logout({ redirectTo: '{% url "login" %}' });
         });
       }
 
       function syncAuth(forceRefresh) {
         var authed = false;
         try {
-          if (window.TripwayAuth) {
+          if (window.TripwayAuth && typeof TripwayAuth.isAuthenticated === 'function') {
             authed = TripwayAuth.isAuthenticated();
-            if (authed && TripwayAuth.renderHeaderUser) {
-              TripwayAuth.renderHeaderUser(TripwayAuth.currentUser() || {});
+          }
+          if (!authed) {
+            var raw = localStorage.getItem('tripway_user');
+            if (raw) {
+              var u = JSON.parse(raw);
+              if (u && (u.email || u.id || u.user_id || u.first_name)) {
+                authed = true;
+              }
             }
           }
+          if (authed && window.TripwayAuth && TripwayAuth.renderHeaderUser) {
+            var curr = (TripwayAuth.currentUser && TripwayAuth.currentUser()) || {};
+            TripwayAuth.renderHeaderUser(curr);
+          }
         } catch (e) { }
-        document.querySelectorAll('.tw-header__auth-in').forEach(function (el) { el.hidden = !authed; });
-        document.querySelectorAll('.tw-header__auth-out').forEach(function (el) { el.hidden = authed; });
-        // Refresh from DB only when explicitly asked (page load / profile save).
-        // Do NOT refetch on every tripway:user-updated — that emit is caused
-        // by syncProfile itself, so refetching there loops forever and burns
-        // through the profile rate limit (HTTP 429).
+
+        if (window.TripwayAuth && typeof TripwayAuth.applyHeaderAuthState === 'function') {
+          TripwayAuth.applyHeaderAuthState(authed);
+        } else {
+          var docEl = document.documentElement;
+          var body = document.body;
+          if (authed) {
+            if (docEl) { docEl.classList.add('tw-user-logged-in'); docEl.classList.remove('tw-user-logged-out'); }
+            if (body) { body.classList.add('tw-user-logged-in'); body.classList.remove('tw-user-logged-out'); }
+          } else {
+            if (docEl) { docEl.classList.add('tw-user-logged-out'); docEl.classList.remove('tw-user-logged-in'); }
+            if (body) { body.classList.add('tw-user-logged-out'); body.classList.remove('tw-user-logged-in'); }
+          }
+
+          document.querySelectorAll('.tw-header__auth-in, #tw-profile-container').forEach(function (el) {
+            el.hidden = !authed;
+            if (authed) el.style.setProperty('display', 'inline-flex', 'important');
+            else el.style.setProperty('display', 'none', 'important');
+          });
+
+          document.querySelectorAll('.tw-header__auth-out, #tw-auth-login').forEach(function (el) {
+            el.hidden = authed;
+            if (authed) el.style.setProperty('display', 'none', 'important');
+            else el.style.setProperty('display', 'inline-flex', 'important');
+          });
+        }
+
+        closeProfileDropdown();
         if (forceRefresh && authed && window.TripwayAuth && TripwayAuth.syncProfile) {
           TripwayAuth.syncProfile().then(function () { syncAuth(false); });
         }
       }
 
       function bind() {
-        syncAuth(false); // render cached user immediately without triggering fetch storm
+        syncAuth(false);
         window.addEventListener('storage', function (e) {
           if (e.key === 'tripway_user' || e.key === 'access_token') syncAuth(false);
         });
         window.addEventListener('tripway:user-updated', function () { syncAuth(false); });
+        window.addEventListener('pageshow', function () { syncAuth(false); });
       }
 
+      // Execute immediately (since <header> is already parsed at this point)
+      syncAuth(false);
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bind);
       } else {

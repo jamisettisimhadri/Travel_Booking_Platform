@@ -15,7 +15,7 @@
 
 <!-- Custom styles -->
 <link href="{% static 'css/home.css' %}" rel="stylesheet"/>
-<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+<link href="{% static 'css/global.css' %}?v=20261110_auth" rel="stylesheet"/>
 <!-- Global notifications + session helpers -->
 {% include 'partials/notifications.html' %}
 
@@ -117,6 +117,10 @@ tailwind.config = {
           <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="car_rental" type="button">
             <span class="material-symbols-outlined text-base">electric_car</span>
             <span>Car Rentals</span>
+          </button>
+          <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="bike_rental" type="button">
+            <span class="material-symbols-outlined text-base">two_wheeler</span>
+            <span>Bike Rentals</span>
           </button>
           <button class="tab-btn flex shrink-0 items-center gap-1.5 rounded-full bg-transparent px-3.5 py-2 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low hover:text-on-surface sm:px-4" data-category="multi_city" type="button">
             <span class="material-symbols-outlined text-base">alt_route</span>
@@ -515,7 +519,7 @@ tailwind.config = {
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-space-md">
+        <!-- <div class="flex flex-wrap items-center gap-space-md">
           <button class="px-space-xl py-space-md bg-secondary-container text-on-secondary-container hover:bg-tertiary-fixed rounded-xl font-headline-sm text-headline-sm font-bold transition-all shadow-lg flex items-center gap-space-xs" type="button">
             <span>Join Explorer Club for Free</span>
             <span class="material-symbols-outlined">arrow_forward</span>
@@ -524,7 +528,7 @@ tailwind.config = {
             <span>Explore Member Tiers &amp; Perks</span>
             <span class="material-symbols-outlined text-sm">open_in_new</span>
           </a>
-        </div>
+        </div> -->
       </div>
 
       <div class="lg:col-span-5 flex justify-center">
@@ -618,7 +622,7 @@ tailwind.config = {
           </div>
           <div class="pt-space-md flex items-center justify-between">
             <span class="font-body-sm text-body-sm text-secondary font-semibold">42 Stays Available</span>
-            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="#">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="{% url 'search_results' %}?category=stay&amp;amenity=Spa">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
           </div>
         </div>
       </div>
@@ -646,7 +650,7 @@ tailwind.config = {
           </div>
           <div class="pt-space-md flex items-center justify-between">
             <span class="font-body-sm text-body-sm text-secondary font-semibold">28 Stays Available</span>
-            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="#">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="{% url 'search_results' %}?category=stay&amp;amenity=Solar%20Power">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
           </div>
         </div>
       </div>
@@ -674,7 +678,7 @@ tailwind.config = {
           </div>
           <div class="pt-space-md flex items-center justify-between">
             <span class="font-body-sm text-body-sm text-secondary font-semibold">35 Stays Available</span>
-            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="#">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+            <a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-0.5" href="{% url 'search_results' %}?category=stay&amp;amenity=Sea%20View">Explore <span class="material-symbols-outlined text-sm">chevron_right</span></a>
           </div>
         </div>
       </div>
@@ -931,6 +935,12 @@ tailwind.config = {
         { name: 'pickup_date', label: 'Pickup Date', icon: 'date_range', type: 'date' },
         { name: 'return_date', label: 'Return Date', icon: 'event', type: 'date' }
       ],
+      bike_rental: [
+        { name: 'pickup_location', label: 'Pickup Location', icon: 'location_on', type: 'text', placeholder: 'Pickup city or rental hub' },
+        { name: 'dropoff_location', label: 'Drop-off Location', icon: 'wrong_location', type: 'text', placeholder: 'Drop-off city or rental hub' },
+        { name: 'pickup_date', label: 'Pickup Date', icon: 'date_range', type: 'date' },
+        { name: 'return_date', label: 'Return Date', icon: 'event', type: 'date' }
+      ],
       multi_city: [],
       train: [
         { name: 'from', label: 'From Station', icon: 'train', type: 'text', placeholder: 'From station or city' },
@@ -984,6 +994,7 @@ tailwind.config = {
     function categoryIcon(category) {
       const icons = {
         stay: 'cabin', adventure: 'hiking', trek: 'hiking', car_rental: 'electric_car',
+        bike_rental: 'two_wheeler',
         multi_city: 'alt_route', flight: 'flight', train: 'train', bus: 'directions_bus'
       };
       return icons[category] || 'place';
@@ -1044,70 +1055,149 @@ tailwind.config = {
       activeSuggestion = -1;
     }
 
+    function highlightMatch(text, query) {
+      if (!text) return '';
+      const str = String(text);
+      const q = String(query || '').trim();
+      if (!q) return escapeAttr(str);
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const parts = str.split(new RegExp('(' + escaped + ')', 'gi'));
+      return parts.map((part) => {
+        if (part.toLowerCase() === q.toLowerCase()) {
+          return '<span class="font-extrabold text-primary bg-secondary-container/40 rounded-xs px-0.5">' + escapeAttr(part) + '</span>';
+        }
+        return escapeAttr(part);
+      }).join('');
+    }
+
+    function showSuggestionsLoading(query) {
+      if (!suggestionsEl || !suggestionTarget) return;
+      suggestionsEl.innerHTML = '<div class="px-5 py-3.5 flex items-center gap-3 text-xs text-on-surface-variant font-medium">' +
+          '<div class="w-4 h-4 border-2 border-secondary border-t-transparent rounded-full animate-spin flex-shrink-0"></div>' +
+          '<span class="truncate">Searching suggestions for "<strong>' + escapeAttr(query) + '</strong>"…</span>' +
+        '</div>';
+      suggestionsEl.classList.remove('hidden');
+      suggestionTarget.setAttribute('aria-expanded', 'true');
+      positionSuggestions();
+    }
+
     function positionSuggestions() {
       if (!suggestionTarget || !suggestionsEl || suggestionsEl.classList.contains('hidden')) return;
-      const rect = suggestionTarget.getBoundingClientRect();
-      const desiredWidth = Math.max(rect.width, 320);
-      const width = Math.min(desiredWidth, window.innerWidth - 24);
-      const left = Math.min(Math.max(12, rect.left + (rect.width - width) / 2), window.innerWidth - width - 12);
+      const isHero = suggestionTarget === heroInput;
+      const anchor = isHero
+        ? (suggestionTarget.closest('.rounded-full') || suggestionTarget.closest('#booking-console') || suggestionTarget)
+        : (suggestionTarget.closest('.flex-col') || suggestionTarget);
+      const rect = anchor.getBoundingClientRect();
+      const margin = 12;
+      const width = Math.min(rect.width, window.innerWidth - (margin * 2));
+      const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
       const height = suggestionsEl.offsetHeight || 0;
       let top = rect.bottom + 8;
-      if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - height - 8);
+      if (top + height > window.innerHeight - margin) {
+        top = Math.max(margin, rect.top - height - 8);
+      }
       suggestionsEl.style.width = width + 'px';
       suggestionsEl.style.left = left + 'px';
       suggestionsEl.style.top = top + 'px';
     }
 
-    function renderSuggestions(data) {
+    function renderSuggestions(data, query) {
       if (!suggestionsEl || !suggestionTarget) return;
+      const suggestions = (data && data.suggestions) || [];
       const destinations = (data && data.destinations) || [];
       const properties = (data && data.properties) || [];
 
-      if (!destinations.length && !properties.length) {
-        suggestionsEl.innerHTML = '<div class="px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">No destinations or properties found.</div>';
+      let items = [];
+      if (suggestions.length) {
+        items = suggestions;
       } else {
-        let html = '';
-        if (destinations.length) {
-          html += '<div class="px-4 pt-3 pb-1 font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Destinations</div>';
-          html += destinations.map((row) => {
-            const count = Number(row.count || 0);
-            return '<button class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low text-left transition-colors" data-label="' + escapeAttr(row.label) + '" data-suggestion="destination" data-value="' + escapeAttr(row.value) + '" role="option" type="button">' +
-                '<span class="material-symbols-outlined text-secondary text-xl">location_on</span>' +
-                '<span class="min-w-0 flex-1">' +
-                  '<span class="block font-body-md text-body-md text-on-surface font-semibold truncate">' + escapeAttr(row.label) + '</span>' +
-                  '<span class="block font-label-sm text-label-sm text-on-surface-variant">' + count + ' ' + (count === 1 ? 'property' : 'properties') + ' available</span>' +
-                '</span>' +
-                '<span class="material-symbols-outlined text-on-surface-variant text-lg">north_east</span>' +
-              '</button>';
-          }).join('');
-        }
-        if (properties.length) {
-          html += '<div class="px-4 pt-3 pb-1 font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold border-t border-surface-container mt-1">Lodges &amp; experiences</div>';
-          html += properties.map((row) => {
-            const meta = [row.location, row.category_label].filter(Boolean).join(' · ');
-            return '<button class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-surface-container-low text-left transition-colors" data-suggestion="property" data-value="' + escapeAttr(row.name) + '" role="option" type="button">' +
-                '<span class="material-symbols-outlined text-secondary text-xl">' + categoryIcon(row.category) + '</span>' +
-                '<span class="min-w-0 flex-1">' +
-                  '<span class="block font-body-md text-body-md text-on-surface font-semibold truncate">' + escapeAttr(row.name) + '</span>' +
-                  '<span class="block font-label-sm text-label-sm text-on-surface-variant truncate">' + escapeAttr(meta) + '</span>' +
-                '</span>' +
-                '<span class="material-symbols-outlined text-on-surface-variant text-lg">arrow_forward</span>' +
-              '</button>';
-          }).join('');
-        }
-        suggestionsEl.innerHTML = html;
+        destinations.forEach((d) => {
+          items.push({
+            id: 'dest-' + d.value,
+            name: d.name || d.value,
+            label: d.label || d.value,
+            location: d.location || '',
+            value: d.value,
+            type: d.type || 'destination',
+            type_label: d.type_label || 'Destination',
+            icon: d.icon || 'location_on',
+            count: d.count || 0
+          });
+        });
+        properties.forEach((p) => {
+          items.push({
+            id: 'prop-' + p.id,
+            name: p.name,
+            label: p.name,
+            location: p.location || '',
+            value: p.name,
+            type: p.type || 'stay',
+            type_label: p.type_label || p.category_label || 'Property',
+            icon: p.icon || categoryIcon(p.category),
+            category: p.category
+          });
+        });
       }
 
+      if (!items.length) {
+        suggestionsEl.innerHTML = '<div class="px-5 py-6 text-center text-xs text-on-surface-variant space-y-1">' +
+            '<span class="material-symbols-outlined text-3xl text-on-surface-variant/40 block mb-1">search_off</span>' +
+            '<p class="font-bold text-on-surface text-sm">No results found for "' + escapeAttr(query) + '"</p>' +
+            '<p class="text-[11px] text-on-surface-variant/75">Try checking for typos or search for a destination, city, resort or trek.</p>' +
+          '</div>';
+        suggestionsEl.classList.remove('hidden');
+        positionSuggestions();
+        return;
+      }
+
+      let html = '<div class="py-1.5 max-h-[380px] overflow-y-auto divide-y divide-surface-container/30">';
+      html += items.map((item, index) => {
+        const highlightedTitle = highlightMatch(item.name || item.value, query);
+        const locationText = item.location ? escapeAttr(item.location) : '';
+        const typeBadge = item.type_label ? escapeAttr(item.type_label) : '';
+        const iconName = item.icon || (item.type === 'trek' ? 'hiking' : (item.type === 'destination' ? 'location_on' : 'cottage'));
+
+        return '<div class="suggestion-row group flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 text-left transition-colors hover:bg-surface-container-low cursor-pointer"' +
+               ' data-suggestion-index="' + index + '"' +
+               ' data-suggestion="' + escapeAttr(item.type || 'item') + '"' +
+               ' data-value="' + escapeAttr(item.value || item.name) + '"' +
+               ' data-label="' + escapeAttr(item.label || item.name) + '"' +
+               ' data-category="' + escapeAttr(item.category || '') + '"' +
+               ' role="option"' +
+               ' aria-selected="false">' +
+            '<div class="flex items-center gap-3 min-w-0 flex-1">' +
+              '<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0 group-hover:bg-secondary-container transition-colors">' +
+                '<span class="material-symbols-outlined text-[19px]">' + escapeAttr(iconName) + '</span>' +
+              '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="font-body-md text-body-md text-on-surface font-semibold truncate leading-snug">' +
+                  highlightedTitle +
+                '</div>' +
+                '<div class="flex items-center gap-2 text-[11px] text-on-surface-variant font-medium truncate mt-0.5">' +
+                  (typeBadge ? '<span class="px-1.5 py-0.5 rounded bg-surface-container-high/60 text-primary font-bold text-[10px] uppercase tracking-wider">' + typeBadge + '</span>' : '') +
+                  (locationText ? '<span class="truncate">' + locationText + '</span>' : '') +
+                  (item.count ? '<span>· ' + item.count + ' stay' + (item.count === 1 ? '' : 's') + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="shrink-0 p-1.5 rounded-full text-on-surface-variant/40 hover:text-primary hover:bg-surface-container-high/60 transition-colors" data-fill-only title="Insert into search bar" aria-label="Insert ' + escapeAttr(item.name || item.value) + '">' +
+              '<span class="material-symbols-outlined text-[18px]">north_west</span>' +
+            '</button>' +
+          '</div>';
+      }).join('');
+      html += '</div>';
+
+      suggestionsEl.innerHTML = html;
       suggestionsEl.classList.remove('hidden');
       suggestionTarget.setAttribute('aria-expanded', 'true');
-      suggestionItems = Array.prototype.slice.call(suggestionsEl.querySelectorAll('[data-suggestion]'));
+      suggestionItems = Array.prototype.slice.call(suggestionsEl.querySelectorAll('.suggestion-row'));
       activeSuggestion = -1;
       positionSuggestions();
     }
 
     function requestSuggestions(term, input) {
       const query = String(term || '').trim();
-      if (!input || query.length < 2) {
+      if (!input || query.length < 1) {
         closeSuggestions();
         return;
       }
@@ -1118,6 +1208,8 @@ tailwind.config = {
       const requestCategory = supportsDestinationSearch(activeCategory) ? activeCategory : '';
       const url = '/api/search/suggestions/?q=' + encodeURIComponent(query) +
         (requestCategory ? '&category=' + encodeURIComponent(requestCategory) : '');
+
+      showSuggestionsLoading(query);
 
       fetch(url, {
         headers: { Accept: 'application/json' },
@@ -1130,7 +1222,7 @@ tailwind.config = {
         })
         .then((data) => {
           if (seq !== suggestionSeq || !input.isConnected || input !== suggestionTarget) return;
-          renderSuggestions(data);
+          renderSuggestions(data, query);
         })
         .catch((err) => {
           if (err && err.name === 'AbortError') return;
@@ -1141,14 +1233,15 @@ tailwind.config = {
     function scheduleSuggestions(input, term) {
       if (suggestionTimer) window.clearTimeout(suggestionTimer);
       const query = String(term || '').trim();
-      if (query.length < 2) {
+      if (query.length < 1) {
         closeSuggestions();
         return;
       }
+      showSuggestionsLoading(query);
       suggestionTimer = window.setTimeout(() => {
         suggestionTimer = null;
         requestSuggestions(query, input);
-      }, 220);
+      }, 300);
     }
 
     function highlightSuggestion(index) {
@@ -1159,20 +1252,38 @@ tailwind.config = {
         item.classList.toggle('bg-surface-container-low', selected);
         item.setAttribute('aria-selected', selected ? 'true' : 'false');
       });
-      suggestionItems[activeSuggestion].scrollIntoView({ block: 'nearest' });
+      const activeItem = suggestionItems[activeSuggestion];
+      if (activeItem) {
+        activeItem.scrollIntoView({ block: 'nearest' });
+        if (suggestionTarget) {
+          const val = activeItem.dataset.value || activeItem.dataset.label || '';
+          suggestionTarget.value = val;
+          destinationState.value = val;
+        }
+      }
     }
 
-    function applySuggestion(button) {
-      if (!button) return;
+    function applySuggestion(element, autoSubmit) {
+      if (!element) return;
+      const row = element.closest('.suggestion-row') || element;
       const target = suggestionTarget || heroInput;
-      const kind = button.dataset.suggestion;
-      const value = button.dataset.value || '';
-      if (kind === 'destination') setDestination(button.dataset.label || value, value);
-      else setDestination(value, value);
+      const value = row.dataset.value || '';
+      const label = row.dataset.label || value;
+      const category = row.dataset.category || '';
+
+      setDestination(value, value);
+      if (category && supportsDestinationSearch(category) && category !== activeCategory) {
+        selectCategory(category);
+      }
       closeSuggestions();
-      if (target && target.isConnected && document.activeElement !== target) {
-        suppressNextDestinationFocus = true;
-        target.focus({ preventScroll: true });
+
+      if (autoSubmit) {
+        submitSearch();
+      } else {
+        if (target && target.isConnected) {
+          suppressNextDestinationFocus = true;
+          target.focus({ preventScroll: true });
+        }
       }
     }
 
@@ -1326,6 +1437,7 @@ tailwind.config = {
         flight: 'xl:grid-cols-5',
         adventure: 'xl:grid-cols-3',
         car_rental: 'xl:grid-cols-4',
+        bike_rental: 'xl:grid-cols-4',
         multi_city: 'xl:grid-cols-1',
         train: 'xl:grid-cols-4',
         bus: 'xl:grid-cols-4'
@@ -1595,6 +1707,7 @@ tailwind.config = {
       trek: 'hiking',
       adventure: 'paragliding',
       car_rental: 'electric_car',
+      bike_rental: 'two_wheeler',
       multi_city: 'alt_route',
       flight: 'flight'
     };
@@ -1604,6 +1717,7 @@ tailwind.config = {
       trek: 'Guided Trek',
       adventure: 'Adventure Tour',
       car_rental: 'Car Rental',
+      bike_rental: 'Bike Rental',
       multi_city: 'Multi-City Circuit',
       flight: 'Flight'
     };
@@ -1620,12 +1734,12 @@ tailwind.config = {
     function money(value) {
       var number = Number(value);
       if (!isFinite(number)) return '';
-      return '$' + number.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      return '₹' + number.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
     function priceSuffix(category) {
       if (category === 'stay') return ' / night';
-      if (category === 'car_rental') return ' / day';
+      if (category === 'car_rental' || category === 'bike_rental') return ' / day';
       if (category === 'adventure' || category === 'trek' || category === 'multi_city') return ' / person';
       return '';
     }
@@ -1638,7 +1752,7 @@ tailwind.config = {
       }
       return '<div class="w-full h-full bg-surface-container-high flex flex-col items-center justify-center text-secondary">' +
         '<span class="material-symbols-outlined text-4xl">' + icon + '</span>' +
-        '<span class="font-label-sm text-label-sm mt-1">' + escapeHtml(CATEGORY_LABELS[item.category] || 'Tripway listing') + '</span>' +
+        '<span class="font-label-sm text-label-sm mt-1">No photo available</span>' +
         '</div>';
     }
 
@@ -1758,6 +1872,8 @@ tailwind.config = {
       trek: 'trek', treks: 'trek', hiking: 'trek',
       rental: 'car_rental', rentals: 'car_rental', car: 'car_rental', cars: 'car_rental',
       'car-rental': 'car_rental', car_rental: 'car_rental',
+      bike: 'bike_rental', bikes: 'bike_rental', 'bike-rental': 'bike_rental', bike_rental: 'bike_rental',
+      motorcycle: 'bike_rental', motorcycles: 'bike_rental', 'two-wheeler': 'bike_rental',
       'multi-city': 'multi_city', multi_city: 'multi_city', circuit: 'multi_city', circuits: 'multi_city',
       train: 'train', trains: 'train', bus: 'bus', buses: 'bus'
     };

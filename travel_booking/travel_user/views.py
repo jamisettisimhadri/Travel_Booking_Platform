@@ -5,7 +5,7 @@ import secrets
 from django.db import connection, models
 import logging
 from django.contrib.auth import logout as django_logout
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from rest_framework.views import APIView
@@ -141,6 +141,8 @@ def dashboard_view(request):
 
 
 class RegisterAPI(APIView):
+    # Public endpoint: never let a stale token/cookie block registration.
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"
@@ -178,6 +180,29 @@ class RegisterAPI(APIView):
                 {"message": "Registration failed", "detail": str(e)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+        # Create the Razorpay customer up front so saved cards are tied to this
+        # account. Best-effort only: a gateway outage must never block signup;
+        # the payment flow retries lazily when needed.
+        try:
+            from travel_notifications import razorpay_gateway
+
+            customer = razorpay_gateway.create_customer(
+                name=(
+                    f"{first_name} {last_name}".strip()
+                    if len(f"{first_name} {last_name}".strip()) >= 3
+                    else email.split("@")[0]
+                ),
+                email=email,
+                contact=phone or None,
+                notes={"user_id": str(user.pk)},
+            )
+            customer_id = str((customer or {}).get("id") or "").strip()
+            if customer_id:
+                user.razorpay_customer_id = customer_id
+                user.save(update_fields=["razorpay_customer_id", "updated_at"])
+        except Exception:
+            logger.info("Razorpay customer not created at registration for %s", email)
 
         return Response(
             {
@@ -965,6 +990,8 @@ class LoginAPI(APIView):
     If application_status != 'APPROVED' or account_status != 'ACTIVE', access is denied
     with status code 403 and redirection to /vendor-application-status/.
     """
+    # Public endpoint: a stale access token/cookie must not block sign-in.
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"
@@ -1748,6 +1775,7 @@ def verify_user_otp(user, otp, identifier=""):
 
 
 class VerifyOTPAPI(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"
@@ -1801,6 +1829,7 @@ class VerifyOTPAPI(APIView):
 class ResetPasswordAPI(APIView):
     """Reset a forgotten password after proving ownership with an OTP."""
 
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"
@@ -1879,6 +1908,7 @@ class ResetPasswordAPI(APIView):
 
 
 class SendOTPAPI(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"
@@ -1992,7 +2022,9 @@ class SendOTPAPI(APIView):
 
         return Response(payload, status=status.HTTP_200_OK)
 class GoogleLoginView(APIView):
-    # Sign-in must work for anonymous visitors.
+    # Sign-in must work for anonymous visitors (and must ignore stale
+    # credentials a browser may still be holding).
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"
@@ -2316,72 +2348,163 @@ class WishlistDetailAPI(APIView):
         return Response({"message": "Removed from wishlist."})
 
 
+def _razorpay_gateway():
+    """Import the gateway lazily so profile import never depends on keys."""
+    from travel_notifications import razorpay_gateway
+
+    return razorpay_gateway
+
+
+def _token_to_method_fields(token):
+    """Map a Razorpay token entity to PaymentMethod fields (never raw data)."""
+    card = (token or {}).get("card") or {}
+    last4 = str(card.get("last4") or "").strip()
+    if not last4:
+        return None
+    gateway = _razorpay_gateway()
+    fields = {
+        "brand": gateway.brand_from_network(card.get("network")),
+        "last4": last4[:4],
+        "card_id": str((token or {}).get("card_id") or "")[:64],
+        "provider": "razorpay",
+        "token_status": str((token or {}).get("status") or "active")[:20],
+    }
+    for key in ("expiry_month", "expiry_year"):
+        value = card.get(key)
+        if value in (None, ""):
+            continue
+        try:
+            fields[key] = int(value)
+        except (TypeError, ValueError):
+            pass
+    return fields
+
+
+def _upsert_razorpay_token(user, token, *, make_default=None):
+    """Create/update a saved card from a genuine Razorpay token entity."""
+    token_id = str((token or {}).get("id") or "").strip()
+    gateway = _razorpay_gateway()
+    if not gateway.is_provider_token(token_id):
+        return None
+    status = str((token or {}).get("status") or "").strip().lower()
+    if status in ("deactivated", "suspended", "expired", "deleted"):
+        return None
+    fields = _token_to_method_fields(token)
+    if not fields:
+        return None
+    existing = PaymentMethod.objects.filter(provider_token=token_id).first()
+    if existing:
+        if existing.user_id != user.pk:
+            logger.warning(
+                "Razorpay token %s already belongs to another Tripway user.", token_id
+            )
+            return None
+        for key, value in fields.items():
+            setattr(existing, key, value)
+        existing.save(update_fields=list(fields.keys()))
+        return existing
+    is_first = not PaymentMethod.objects.filter(
+        user=user, provider_token__startswith="token_"
+    ).exists()
+    return PaymentMethod.objects.create(
+        user=user,
+        provider_token=token_id,
+        is_default=is_first if make_default is None else bool(make_default),
+        **fields,
+    )
+
+
+def _sync_saved_cards(user):
+    """Best-effort sync of genuine Razorpay tokens into the local profile list.
+
+    Standard Checkout saves the card on Razorpay's side. Listing the customer's
+    tokens keeps Profile → Payment Methods in step even when the verify
+    callback never reached us. The provider call is throttled because it adds
+    latency to every profile visit.
+    """
+    customer_id = (getattr(user, "razorpay_customer_id", "") or "").strip()
+    if not customer_id:
+        return
+    now = timezone.now()
+    last = getattr(user, "saved_cards_synced_at", None)
+    if last and (now - last) < timedelta(minutes=5):
+        return
+    gateway = _razorpay_gateway()
+    try:
+        tokens = gateway.list_customer_tokens(customer_id)
+    except Exception:
+        logger.info("Saved-card sync skipped for user %s", user.pk)
+        return
+    user.saved_cards_synced_at = now
+    user.save(update_fields=["saved_cards_synced_at"])
+    if not tokens:
+        return
+    for token in tokens:
+        try:
+            _upsert_razorpay_token(user, token)
+        except Exception:
+            logger.exception("Could not sync Razorpay token %s", token.get("id"))
+
+
 class PaymentMethodListAPI(APIView):
-    """Saved payment methods — tokenised, never stores raw card data."""
+    """Saved payment methods — genuine Razorpay tokens only, never raw cards."""
 
     def get(self, request):
-        methods = PaymentMethod.objects.filter(user=request.user)
+        _sync_saved_cards(request.user)
+        # Only genuine Razorpay tokens are shown. Legacy locally-hashed tokens
+        # (from the old profile form) cannot be used by Razorpay and must never
+        # be presented as saved cards.
+        methods = PaymentMethod.objects.filter(
+            user=request.user, provider_token__startswith="token_"
+        )
         return Response({"methods": PaymentMethodSerializer(methods, many=True).data})
 
     def post(self, request):
-        card_number = (request.data.get("card_number") or "").replace(" ", "").replace("-", "")
-        holder = (request.data.get("holder_name") or "").strip()
-        expiry_month = request.data.get("expiry_month")
-        expiry_year = request.data.get("expiry_year")
-        brand_raw = (request.data.get("brand") or "other").strip().lower()
+        """Register an existing genuine Razorpay token for this customer.
 
-        if not card_number or not holder or not expiry_month or not expiry_year:
+        Cards cannot be tokenised from the profile form: Razorpay only creates
+        a token after an authenticated card payment. The checkout flow stores
+        it automatically, so this endpoint only accepts a token that already
+        belongs to the signed-in user's Razorpay customer.
+        """
+        token_id = str(request.data.get("provider_token") or "").strip()
+        if not token_id:
             return Response(
-                {"message": "Card number, holder name and expiry are required."},
+                {
+                    "message": (
+                        "Cards are saved securely during Razorpay checkout. "
+                        "Tick the save-card option on the payment screen to add one."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if not card_number.isdigit() or len(card_number) < 13 or len(card_number) > 19:
+        gateway = _razorpay_gateway()
+        if not gateway.is_provider_token(token_id):
             return Response(
-                {"message": "Enter a valid card number."}, status=status.HTTP_400_BAD_REQUEST
+                {"message": "That is not a valid Razorpay card token."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
-
+        customer_id = (getattr(request.user, "razorpay_customer_id", "") or "").strip()
+        if not customer_id:
+            return Response(
+                {"message": "Saved cards are not set up for this account yet."},
+                status=status.HTTP_409_CONFLICT,
+            )
         try:
-            month_i = int(expiry_month)
-            year_i = int(expiry_year)
-        except (TypeError, ValueError):
+            token = gateway.fetch_token(token_id)
+        except Exception:
+            token = None
+        if not token or str(token.get("customer_id") or "") != customer_id:
             return Response(
-                {"message": "Expiry must be a valid month and year."},
+                {"message": "That saved card could not be verified with Razorpay."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if year_i < 100:
-            year_i += 2000
-        if month_i < 1 or month_i > 12:
+        obj = _upsert_razorpay_token(request.user, token)
+        if not obj:
             return Response(
-                {"message": "Expiry month must be between 1 and 12."},
+                {"message": "That saved card is no longer available."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-        first = card_number[0]
-        brand = "other"
-        if first == "4":
-            brand = "visa"
-        elif first == "5":
-            brand = "mastercard"
-        elif first == "3" and card_number[:2] in ("34", "37"):
-            brand = "amex"
-        elif brand_raw in ("visa", "mastercard", "amex", "upi", "other"):
-            brand = brand_raw
-
-        # Tokenise: store only last4 + a hash token. Raw PAN and CVV are discarded.
-        payload = f"{card_number}|{holder}|{month_i}|{year_i}".encode()
-        token = "tok_" + hashlib.sha256(payload).hexdigest()[:32]
-
-        is_first = not PaymentMethod.objects.filter(user=request.user).exists()
-        obj = PaymentMethod.objects.create(
-            user=request.user,
-            brand=brand,
-            last4=card_number[-4:],
-            expiry_month=month_i,
-            expiry_year=year_i,
-            holder_name=holder,
-            provider_token=token,
-            is_default=is_first,
-        )
         return Response(
             {
                 "message": "Payment method saved securely.",
@@ -2418,10 +2541,32 @@ class PaymentMethodDetailAPI(APIView):
         obj = self._owned(request, pk)
         if not obj:
             return Response({"message": "Payment method not found."}, status=status.HTTP_404_NOT_FOUND)
+        gateway = _razorpay_gateway()
+        if gateway.is_provider_token(obj.provider_token):
+            customer_id = (getattr(request.user, "razorpay_customer_id", "") or "").strip()
+            try:
+                gateway.delete_token(obj.provider_token, customer_id=customer_id or None)
+            except Exception as exc:
+                # Keep the local row so Profile and Razorpay do not drift.
+                logger.warning(
+                    "Could not delete Razorpay token %s for user %s: %s",
+                    obj.provider_token, request.user.pk, exc,
+                )
+                return Response(
+                    {
+                        "message": (
+                            "Razorpay could not remove this saved card. "
+                            "Please try again in a moment."
+                        )
+                    },
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
         was_default = obj.is_default
         obj.delete()
         if was_default:
-            first = PaymentMethod.objects.filter(user=request.user).first()
+            first = PaymentMethod.objects.filter(
+                user=request.user, provider_token__startswith="token_"
+            ).first()
             if first:
                 first.is_default = True
                 first.save(update_fields=["is_default"])
@@ -2577,7 +2722,9 @@ class DownloadDataAPI(APIView):
         travellers = SavedTraveller.objects.filter(user=user).values()
         wishlist = WishlistItem.objects.filter(user=user).values()
         methods = []
-        for m in PaymentMethod.objects.filter(user=user):
+        for m in PaymentMethod.objects.filter(
+            user=user, provider_token__startswith="token_"
+        ):
             methods.append(
                 {
                     "brand": m.brand,
@@ -2674,13 +2821,14 @@ class BookingListCreateAPI(APIView):
     MAX_NIGHTS = 365
     TAX_RATE = Decimal("0.08")
     FEE_RATE = Decimal("0.02")
-    DATE_RANGE_SERVICES = ("stay", "car_rental", "multi_city")
+    DATE_RANGE_SERVICES = ("stay", "car_rental", "bike_rental", "multi_city")
     SERVICE_TYPES = (
         "stay",
         "trek",
         "adventure",
         "flight",
         "car_rental",
+        "bike_rental",
         "multi_city",
         "train",
         "bus",
@@ -3117,11 +3265,13 @@ def admin_dashboard_view(request):
     return render(request, 'admin_dashboard.html')
 
 
+@never_cache
 def admin_login_view(request):
     return redirect('admin_dashboard')
 
 
 class AdminLoginAPI(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["AuthThrottle"]).AuthThrottle]
     throttle_scope = "auth"

@@ -86,6 +86,18 @@ class User(models.Model):
     otp_channel = models.CharField(max_length=20, blank=True, default="")
     active = models.BooleanField(default=True)
 
+    # Razorpay customer used for saved-card tokenisation. Created lazily (and
+    # best-effort at registration) so checkout can pass ``customer_id`` and
+    # Razorpay can authenticate the customer and list their saved cards.
+    razorpay_customer_id = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+        help_text="Razorpay customer id used for saved-card tokenisation.",
+    )
+    saved_cards_synced_at = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -141,6 +153,12 @@ class User(models.Model):
     @property
     def is_anonymous(self):
         return False
+
+    def get_full_name(self):
+        return f"{self.first_name or ''} {self.last_name or ''}".strip()
+
+    def get_short_name(self):
+        return (self.first_name or "").strip() or (self.email or "").split("@")[0]
 
     def __str__(self):
         return self.email
@@ -321,7 +339,11 @@ class PaymentMethod(models.Model):
         ("visa", "Visa"),
         ("mastercard", "Mastercard"),
         ("amex", "Amex"),
-        ("upi", "UPI"),
+        ("rupay", "RuPay"),
+        ("maestro", "Maestro"),
+        ("diners", "Diners Club"),
+        ("jcb", "JCB"),
+        ("unionpay", "Union Pay"),
         ("other", "Other"),
     )
     id = models.AutoField(primary_key=True)
@@ -331,7 +353,13 @@ class PaymentMethod(models.Model):
     expiry_month = models.PositiveSmallIntegerField(null=True, blank=True)
     expiry_year = models.PositiveSmallIntegerField(null=True, blank=True)
     holder_name = models.CharField(max_length=150, blank=True, default="")
+    # Genuine provider token (``token_...`` from Razorpay). Legacy local-only
+    # rows may still hold a ``tok_...`` value; those are never sent to Razorpay.
     provider_token = models.CharField(max_length=120, unique=True)
+    provider = models.CharField(max_length=20, blank=True, default="razorpay")
+    # Razorpay card id returned with the payment, when available.
+    card_id = models.CharField(max_length=64, blank=True, default="")
+    token_status = models.CharField(max_length=20, blank=True, default="active")
     is_default = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -10,12 +10,12 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from travel_services.models import Booking
-from travel_user.models import Vendor
+from travel_user.models import PaymentMethod, Vendor
 
 from .models import EmailNotification
 from . import razorpay_gateway
@@ -117,6 +117,120 @@ def _get_payable_booking(booking_id):
         return Booking.objects.select_for_update().filter(pk=booking_id).first()
 
 
+def _ensure_razorpay_customer(user):
+    """Return the user's Razorpay customer id, creating it when needed.
+
+    Saved cards at Standard Checkout require a ``customer_id``. Customer
+    creation is best-effort: a Razorpay outage must never block a payment, so
+    we fall back to an empty id and checkout simply shows the add-card form.
+    """
+    existing = (getattr(user, "razorpay_customer_id", "") or "").strip()
+    if existing:
+        return existing
+    email = (getattr(user, "email", "") or "").strip()
+    if not email:
+        return ""
+    name = (user.get_full_name() or "").strip() or email.split("@")[0]
+    if len(name) < 3:
+        name = (email.split("@")[0] or "Tripway traveller").strip()
+    contact = (getattr(user, "phone_number", "") or "").strip()
+    try:
+        customer = razorpay_gateway.create_customer(
+            name=name,
+            email=email,
+            contact=contact or None,
+            notes={"user_id": str(user.pk)},
+        )
+    except RazorpayConfigError:
+        raise
+    except RazorpayGatewayError:
+        logger.warning("Could not create Razorpay customer for user %s", user.pk)
+        return ""
+    customer_id = str((customer or {}).get("id") or "").strip()
+    if customer_id:
+        user.razorpay_customer_id = customer_id
+        user.save(update_fields=["razorpay_customer_id", "updated_at"])
+    return customer_id
+
+
+def _persist_saved_card(user, payment, customer_id=""):
+    """Store the genuine Razorpay token returned after a card payment.
+
+    Razorpay only creates the token after successful 3DS authentication, so a
+    missing ``token_id`` means tokenisation did not complete. We never invent
+    a local token; the payment itself still succeeds.
+    """
+    details = razorpay_gateway.card_token_from_payment(payment)
+    if not details:
+        return None
+    token_id = (details.get("token_id") or "").strip()
+    if not token_id:
+        logger.info(
+            "Card payment %s completed without a Razorpay token; card not saved.",
+            (payment or {}).get("id"),
+        )
+        return None
+
+    # Enrich from the token entity only when the payment response is sparse.
+    if not details.get("last4") or not details.get("network"):
+        token = razorpay_gateway.fetch_token(token_id) or {}
+        card = token.get("card") or {}
+        details["last4"] = details.get("last4") or str(card.get("last4") or "")
+        details["network"] = details.get("network") or card.get("network") or ""
+        details["brand"] = (
+            razorpay_gateway.brand_from_network(details["network"])
+            if details["network"]
+            else details.get("brand") or "other"
+        )
+        for key in ("expiry_month", "expiry_year"):
+            if details.get(key) in (None, "") and card.get(key) not in (None, ""):
+                try:
+                    details[key] = int(card.get(key))
+                except (TypeError, ValueError):
+                    pass
+
+    fields = {
+        "brand": details.get("brand") or "other",
+        "last4": (details.get("last4") or "")[:4],
+        "card_id": (details.get("card_id") or "")[:64],
+        "token_status": "active",
+        "provider": "razorpay",
+    }
+    if details.get("expiry_month"):
+        fields["expiry_month"] = details["expiry_month"]
+    if details.get("expiry_year"):
+        fields["expiry_year"] = details["expiry_year"]
+
+    existing = PaymentMethod.objects.filter(provider_token=token_id).first()
+    if existing and existing.user_id != user.pk:
+        logger.warning(
+            "Razorpay token %s already belongs to another Tripway user; skipping.",
+            token_id,
+        )
+        return None
+    if existing:
+        for key, value in fields.items():
+            setattr(existing, key, value)
+        existing.save(update_fields=list(fields.keys()))
+        return existing
+
+    if not fields.get("last4"):
+        # A card without masked digits is unusable in the profile UI.
+        logger.info("Razorpay token %s has no card metadata; not saving.", token_id)
+        return None
+
+    is_first = not PaymentMethod.objects.filter(
+        user=user, provider_token__startswith="token_"
+    ).exists()
+    return PaymentMethod.objects.create(
+        user=user,
+        provider_token=token_id,
+        is_default=is_first,
+        holder_name=(details.get("name") or user.get_full_name() or "")[:150],
+        **fields,
+    )
+
+
 class BookingPaymentAPI(APIView):
     """Create a Razorpay checkout order for an unpaid booking.
 
@@ -175,6 +289,7 @@ class BookingPaymentAPI(APIView):
             }
 
         try:
+            razorpay_customer_id = _ensure_razorpay_customer(request.user)
             order = razorpay_gateway.create_order(
                 amount=total_amount, receipt=receipt, notes=notes
             )
@@ -220,11 +335,12 @@ class BookingPaymentAPI(APIView):
                 "amount": order.get("amount"),
                 "amount_subunits": order.get("amount"),
                 "currency": booking.payment_currency,
+                "customer_id": razorpay_customer_id or "",
                 "description": f"Tripway booking {booking.booking_reference}",
                 "prefill": {
-                    "name": guest_name,
-                    "email": guest_email,
-                    "contact": guest_phone,
+                    "name": request.user.get_full_name() or guest_name,
+                    "email": getattr(request.user, "email", "") or guest_email,
+                    "contact": getattr(request.user, "phone_number", "") or guest_phone,
                 },
                 "booking": _booking_payment_payload(booking),
             }
@@ -262,6 +378,9 @@ class BookingPaymentVerifyAPI(APIView):
                 {"message": "Razorpay payment details are incomplete."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        save_card_requested = str(request.data.get("save_card") or "").strip().lower() in (
+            "1", "true", "yes", "on"
+        )
 
         with transaction.atomic():
             booking = Booking.objects.select_for_update().filter(pk=booking_id).first()
@@ -396,18 +515,40 @@ class BookingPaymentVerifyAPI(APIView):
                 "razorpay_payment_id", "paid_at", "confirmed_at", "updated_at",
             ])
 
+        # Persist the genuine Razorpay token only after the booking is safely
+        # confirmed. Tokenisation is best-effort and must never roll back a
+        # successful, signature-verified payment.
+        saved_card = None
+        try:
+            saved_card = _persist_saved_card(
+                request.user,
+                payment,
+                (getattr(request.user, "razorpay_customer_id", "") or ""),
+            )
+        except Exception:
+            logger.exception(
+                "Could not store saved-card token for booking %s",
+                booking.booking_reference,
+            )
+
         from .services import booking_email_status, notify_payment_success_async
 
         notify_payment_success_async(booking)
         booking.refresh_from_db(fields=["confirmation_email_sent"])
-        return Response(
-            {
-                "message": "Payment verified. Your booking is confirmed.",
-                "booking": _booking_payment_payload(
-                    booking, booking_email_status(booking)
-                ),
-            }
-        )
+        payload = {
+            "message": "Payment verified. Your booking is confirmed.",
+            "booking": _booking_payment_payload(
+                booking, booking_email_status(booking)
+            ),
+        }
+        if save_card_requested:
+            payload["saved_card"] = bool(saved_card)
+            if not saved_card:
+                payload["saved_card_message"] = (
+                    "Payment succeeded, but Razorpay could not save this card. "
+                    "You can save it on your next booking."
+                )
+        return Response(payload)
 
 
 class BookingPaymentFailAPI(APIView):
@@ -485,35 +626,236 @@ class BookingPaymentFailAPI(APIView):
 
 
 
+def _cancellation_payload(booking):
+    """Small response payload with the cancellation/refund state."""
+    return {
+        "booking_id": booking.booking_id,
+        "booking_reference": booking.booking_reference,
+        "status": booking.status,
+        "payment_status": booking.payment_status,
+        "refund_status": booking.refund_status,
+        "refund_id": booking.refund_id,
+        "refund_amount": (
+            str(booking.refund_amount) if booking.refund_amount is not None else "0.00"
+        ),
+        "refund_requested_at": (
+            booking.refund_requested_at.isoformat()
+            if booking.refund_requested_at
+            else None
+        ),
+        "refunded_at": booking.refunded_at.isoformat() if booking.refunded_at else None,
+        "cancelled_at": booking.cancelled_at.isoformat() if booking.cancelled_at else None,
+    }
+
+
 class BookingCancelAPI(APIView):
+    """Cancel a booking owned by the signed-in traveller.
+
+    Paid bookings with a genuine Razorpay payment id are refunded through the
+    Razorpay Refund API. The booking is marked cancelled inside a locked
+    transaction (so duplicate requests cannot race), but a refund only becomes
+    ``processed`` after Razorpay confirms it. A failed refund leaves the
+    cancellation intact and flags the refund for support follow-up.
+    """
+
     throttle_classes = [__import__("travel_booking.throttling", fromlist=["BookingCreateThrottle"]).BookingCreateThrottle]
     throttle_scope = "booking_create"
 
     def post(self, request, booking_id):
+        from decimal import Decimal
+
         from django.db import transaction
 
+        from travel_services.cancellation import cancellation_quote, money
+
         with transaction.atomic():
-            booking = Booking.objects.select_for_update().filter(pk=booking_id).first()
+            booking = (
+                Booking.objects.select_for_update()
+                .select_related("user")
+                .filter(pk=booking_id)
+                .first()
+            )
             if not booking:
                 raise Http404("Booking not found.")
             if not _is_owner_or_admin(request.user, booking):
-                return Response({"message": "You cannot cancel this booking."}, status=status.HTTP_403_FORBIDDEN)
-            if booking.status == "cancelled":
-                return Response({"message": "This booking is already cancelled."})
+                return Response(
+                    {"message": "You cannot cancel this booking."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
+            quote = cancellation_quote(booking)
+            if not quote["cancellable"]:
+                response_status = (
+                    status.HTTP_409_CONFLICT
+                    if booking.status == "cancelled"
+                    else status.HTTP_400_BAD_REQUEST
+                )
+                return Response(
+                    {
+                        "message": quote["reason"]
+                        or "This booking cannot be cancelled.",
+                        "booking": _cancellation_payload(booking),
+                    },
+                    status=response_status,
+                )
+
+            now = timezone.now()
             booking.status = "cancelled"
-            booking.cancelled_at = timezone.now()
-            booking.save(update_fields=["status", "cancelled_at", "updated_at"])
+            booking.cancelled_at = now
+            update_fields = ["status", "cancelled_at", "updated_at"]
+
+            refund_amount = money(quote["refund_amount"])
+            if quote["refund_available"] and refund_amount > 0:
+                booking.refund_amount = refund_amount
+                booking.refund_status = "pending"
+                booking.refund_requested_at = now
+                update_fields += [
+                    "refund_amount",
+                    "refund_status",
+                    "refund_requested_at",
+                ]
+            elif booking.payment_status == "PAID":
+                # A paid booking without a genuine Razorpay transaction must
+                # never be sent to the refund API. Cancel it and flag the
+                # refund for manual reconciliation.
+                booking.refund_amount = money(0)
+                booking.refund_status = "failed"
+                booking.refund_requested_at = now
+                update_fields += [
+                    "refund_amount",
+                    "refund_status",
+                    "refund_requested_at",
+                ]
+            else:
+                booking.refund_amount = money(0)
+                booking.refund_status = "not_required"
+                update_fields += ["refund_amount", "refund_status"]
+
+            booking.save(update_fields=update_fields)
+
             from travel_services.seats import release_booking_seats
 
             release_booking_seats(booking)
+
+        refund_error = ""
+        if booking.refund_status == "pending" and booking.refund_amount:
+            try:
+                refund = razorpay_gateway.create_refund(
+                    booking.razorpay_payment_id,
+                    amount=booking.refund_amount,
+                    notes={
+                        "booking_id": str(booking.booking_id),
+                        "booking_reference": booking.booking_reference,
+                        "reason": "customer_cancellation",
+                    },
+                )
+            except (RazorpayConfigError, RazorpayGatewayError) as exc:
+                refund_error = str(exc)
+                logger.warning(
+                    "Refund failed for cancelled booking %s: %s",
+                    booking.booking_reference,
+                    exc,
+                )
+            except Exception as exc:  # defensive: never lose the cancellation
+                refund_error = "Razorpay could not process the refund."
+                logger.exception(
+                    "Unexpected refund error for cancelled booking %s: %s",
+                    booking.booking_reference,
+                    exc,
+                )
+            else:
+                provider_status = (
+                    str((refund or {}).get("status") or "processed").strip().lower()
+                )
+                refund_id = str((refund or {}).get("id") or "").strip()
+                if provider_status == "failed" or not refund_id:
+                    refund_error = "Razorpay rejected the refund."
+                else:
+                    booking.refund_id = refund_id
+                    response_amount = (refund or {}).get("amount")
+                    if response_amount is not None:
+                        booking.refund_amount = money(
+                            Decimal(str(response_amount)) / Decimal(100)
+                        )
+                    if provider_status == "pending":
+                        booking.refund_status = "pending"
+                        booking.save(
+                            update_fields=[
+                                "refund_id",
+                                "refund_amount",
+                                "refund_status",
+                                "updated_at",
+                            ]
+                        )
+                        try:
+                            notify_refund(booking, initiated=True)
+                        except Exception:
+                            logger.exception("Refund-initiated email dispatch failed")
+                    else:
+                        booking.refund_status = "processed"
+                        booking.refunded_at = timezone.now()
+                        booking.payment_status = (
+                            "REFUNDED"
+                            if (booking.refund_amount or Decimal("0"))
+                            >= (booking.total_amount or Decimal("0"))
+                            else "PARTIALLY_REFUNDED"
+                        )
+                        booking.save(
+                            update_fields=[
+                                "refund_id",
+                                "refund_amount",
+                                "refund_status",
+                                "refunded_at",
+                                "payment_status",
+                                "updated_at",
+                            ]
+                        )
+                        try:
+                            notify_refund(booking, initiated=False)
+                        except Exception:
+                            logger.exception("Refund-completed email dispatch failed")
+
+        if refund_error:
+            booking.refund_status = "failed"
+            booking.save(update_fields=["refund_status", "updated_at"])
+
+        try:
             from .services import notify_generic_async
 
             notify_generic_async(booking, "cancelled")
+        except Exception:
+            logger.exception("Cancellation email dispatch failed")
+
+        if booking.refund_status == "processed":
+            message = (
+                "Booking cancelled. A refund of "
+                f"₹{booking.refund_amount:,.2f} has been processed to your "
+                "original payment method."
+            )
+        elif booking.refund_status == "pending":
+            message = (
+                "Booking cancelled. A refund of "
+                f"₹{booking.refund_amount:,.2f} is being processed and will "
+                "reach your original payment method shortly."
+            )
+        elif booking.refund_status == "failed":
+            message = (
+                "Booking cancelled. The refund could not be completed "
+                "automatically — our support team will follow up."
+            )
+        else:
+            message = "Booking cancelled."
+
+        quote_response = dict(quote)
+        quote_response["refund_amount"] = str(quote_response["refund_amount"])
+        quote_response["refund_percentage"] = quote["refund_percentage"]
+
         return Response(
             {
-                "message": "Booking cancelled. A cancellation email has been sent.",
-                "booking": {"booking_reference": booking.booking_reference, "status": booking.status},
+                "message": message,
+                "refund_error": refund_error,
+                "booking": _cancellation_payload(booking),
+                "cancellation": quote_response,
             }
         )
 
@@ -686,35 +1028,93 @@ def booking_ticket_view(request, token):
     )
 
 
+def booking_invoice_view(request, token):
+    booking = Booking.objects.filter(verification_token=token).select_related("user", "partner").first()
+    if not booking:
+        raise Http404("Booking not found.")
+    pdf_bytes = build_booking_invoice_pdf(booking)
+    filename = build_booking_invoice_filename(booking)
+    from io import BytesIO
+
+    as_attachment = request.GET.get("download") in ("1", "true")
+    return FileResponse(
+        BytesIO(pdf_bytes),
+        as_attachment=as_attachment,
+        filename=filename,
+        content_type="application/pdf",
+    )
+
+
 class BookingPDFAPI(APIView):
+    permission_classes = [AllowAny]
+
     def get(self, request, booking_id):
         booking = Booking.objects.filter(pk=booking_id).select_related("user", "partner").first()
         if not booking:
             raise Http404("Booking not found.")
-        if not _is_owner_or_admin(request.user, booking):
-            return Response({"message": "You cannot download this ticket."}, status=status.HTTP_403_FORBIDDEN)
+
+        user = request.user
+        if not user or not user.is_authenticated:
+            token = (
+                request.query_params.get("token")
+                or request.query_params.get("auth")
+                or request.query_params.get("access_token")
+                or request.COOKIES.get("access_token")
+                or ""
+            ).strip()
+            if token:
+                try:
+                    from travel_user.authentication import TripwayJWTAuthentication
+                    auth = TripwayJWTAuthentication()
+                    validated_token = auth.get_validated_token(token)
+                    user = auth.get_user(validated_token)
+                except Exception:
+                    user = None
+
+            v_token = (request.query_params.get("verification_token") or "").strip()
+            if v_token and str(booking.verification_token) == v_token:
+                user = booking.user
+
+        if user and user.is_authenticated:
+            if not _is_owner_or_admin(user, booking):
+                return Response({"message": "You cannot download this ticket."}, status=status.HTTP_403_FORBIDDEN)
+
         from io import BytesIO
 
+        as_attachment = request.query_params.get("download") in ("1", "true")
         return FileResponse(
             BytesIO(build_booking_pdf(booking)),
-            as_attachment=True,
+            as_attachment=as_attachment,
             filename=build_booking_pdf_filename(booking),
             content_type="application/pdf",
         )
 
 
 class BookingInvoiceAPI(APIView):
+    """Download an invoice for a booking the signed-in traveller owns.
+
+    Missing or invalid credentials are rejected by DRF with 401 before this
+    handler runs; a signed-in user asking for somebody else's invoice gets
+    403. Public, tokenised invoice links (used in emails) are served by
+    ``booking_invoice_view`` instead.
+    """
+
+    permission_classes = [IsAuthenticated]
+
     def get(self, request, booking_id):
         booking = Booking.objects.filter(pk=booking_id).select_related("user", "partner").first()
         if not booking:
             raise Http404("Booking not found.")
+
         if not _is_owner_or_admin(request.user, booking):
             return Response({"message": "You cannot download this invoice."}, status=status.HTTP_403_FORBIDDEN)
+
         from io import BytesIO
 
+        as_attachment = request.query_params.get("download") in ("1", "true")
         return FileResponse(
             BytesIO(build_booking_invoice_pdf(booking)),
-            as_attachment=True,
+            as_attachment=as_attachment,
             filename=build_booking_invoice_filename(booking),
             content_type="application/pdf",
         )

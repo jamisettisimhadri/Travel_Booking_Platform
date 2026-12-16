@@ -132,7 +132,7 @@ def booking_display_dates(booking):
     service = booking.service_type or booking.item_type
     start = booking.travel_date or booking.check_in
     end = booking.return_date or booking.check_out
-    if service in ("stay", "car_rental", "multi_city") and start and end:
+    if service in ("stay", "car_rental", "bike_rental", "multi_city") and start and end:
         return f"{_date(start)} – {_date(end)}"
     return _date(start)
 
@@ -170,6 +170,11 @@ def build_context(booking, notification_type, recipient_type, recipient_email, e
             "taxes_display": _money(booking.taxes),
             "fees_display": _money(booking.fees),
             "total_display": _money(booking.total_amount),
+            "refund_amount_display": _money(
+                booking.refund_amount
+                if booking.refund_amount is not None
+                else booking.total_amount
+            ),
             "paid_at_display": _date(booking.paid_at) if booking.paid_at else "—",
             "verification_url": f"{ctx['site_url']}/booking/verify/{booking.verification_token}/",
             "ticket_url": f"{ctx['site_url']}/booking/ticket/{booking.verification_token}/",

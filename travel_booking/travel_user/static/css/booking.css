@@ -312,6 +312,37 @@
   margin-bottom: 16px;
 }
 
+.booking-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: -4px 0 16px;
+  padding: 12px 14px;
+  background: #f3fcf4;
+  border: 1px solid #c0c8c3;
+  border-radius: 12px;
+}
+
+.booking-consent[hidden] {
+  display: none !important;
+}
+
+.booking-consent input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: #2c694e;
+}
+
+.booking-consent label {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #414944;
+  cursor: pointer;
+}
+
 .booking-dates {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -4,6 +4,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
+from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -14,6 +15,7 @@ from travel_services.models import (
     BusService,
     FlightSeat,
     FlightService,
+    HotelService,
     ServiceProvider,
 )
 from travel_services.seats import (
@@ -519,3 +521,333 @@ class BusSeatInventoryTests(TestCase):
         ensure_bus_seats(self.bus)
         numbers = list(self.bus.seat_inventory.values_list("seat_number", flat=True))
         self.assertEqual(len(numbers), len(set(numbers)))
+
+
+def make_listing(provider, name, category, price, metadata=None, rating="4.5", location="Goa", property_type="", amenities=""):
+    return HotelService.objects.create(
+        vendor=provider,
+        room_type=name,
+        category=category,
+        property_type=property_type,
+        location=location,
+        amenities=amenities,
+        metadata=metadata or {},
+        rating=rating,
+        total_rooms=5,
+        available_rooms=5,
+        room_price=Decimal(price),
+        approval_status="APPROVED",
+        publication_status="PUBLISHED",
+        is_active=True,
+        operational_status="Active",
+    )
+
+
+def at_hour(hour, days=10):
+    value = timezone.localtime(timezone.now()) + timedelta(days=days)
+    return value.replace(hour=hour, minute=0, second=0, microsecond=0)
+
+
+def make_flight_row(provider, number, airline, dep_hour, arr_hour, stops, classes, baggage, rating, price):
+    departure = at_hour(dep_hour)
+    arrival_base = departure if arr_hour > dep_hour else departure + timedelta(days=1)
+    arrival = arrival_base.replace(hour=arr_hour, minute=0, second=0, microsecond=0)
+    return FlightService.objects.create(
+        vendor=provider,
+        airline_name=airline,
+        flight_number=number,
+        departure_airport="KTM",
+        arrival_airport="DEL",
+        departure_datetime=departure,
+        arrival_datetime=arrival,
+        price=Decimal(price),
+        total_seats=40,
+        stops=stops,
+        travel_classes=classes,
+        baggage_allowance=baggage,
+        rating=rating,
+    )
+
+
+def make_bus_row(provider, number, name, price, bus_type, is_ac, is_volvo, bus_category, rating, boarding, dropping, dep_hour=9, arr_hour=15):
+    departure = at_hour(dep_hour)
+    arrival_base = departure if arr_hour > dep_hour else departure + timedelta(days=1)
+    arrival = arrival_base.replace(hour=arr_hour, minute=0, second=0, microsecond=0)
+    return BusService.objects.create(
+        vendor=provider,
+        bus_name=name,
+        bus_number=number,
+        departure_location="Kathmandu",
+        arrival_location="Pokhara",
+        departure_datetime=departure,
+        arrival_datetime=arrival,
+        price=Decimal(price),
+        total_seats=30,
+        bus_type=bus_type,
+        is_ac=is_ac,
+        is_volvo=is_volvo,
+        bus_category=bus_category,
+        rating=rating,
+        boarding_points=boarding,
+        dropping_points=dropping,
+    )
+
+
+def facet_map(rows):
+    return {row["value"]: row["count"] for row in rows}
+
+
+class CategoryFilterAPITests(TestCase):
+    """Dynamic category filters, multi-select semantics and facet counts."""
+
+    def setUp(self):
+        cache.clear()
+        HotelService.objects.all().delete()
+        FlightService.objects.all().delete()
+        BusService.objects.all().delete()
+        Booking.objects.all().delete()
+        ServiceProvider.objects.all().delete()
+        User.objects.all().delete()
+
+        self.user = make_user("filters@example.test")
+        self.provider = make_provider(self.user, name="Filter Fleet")
+        self.client = APIClient()
+
+        self.car_suv_electric = make_listing(
+            self.provider, "Electric SUV", "car_rental", "120",
+            {"car_type": "SUV", "fuel_type": "Electric", "transmission": "Automatic", "seating_capacity": "5", "ac": "AC"},
+            rating="4.8", location="Goa", property_type="Car Rental", amenities="GPS, Insurance",
+        )
+        self.car_sedan_petrol = make_listing(
+            self.provider, "Petrol Sedan", "car_rental", "60",
+            {"car_type": "Sedan", "fuel_type": "Petrol", "transmission": "Manual", "seating_capacity": "5", "ac": "Non-AC"},
+            rating="4.2", location="Jaipur", property_type="Car Rental", amenities="Bluetooth",
+        )
+        self.car_suv_diesel = make_listing(
+            self.provider, "Diesel SUV", "car_rental", "160",
+            {"car_type": "SUV", "fuel_type": "Diesel", "transmission": "Automatic", "seating_capacity": "7", "ac": "AC"},
+            rating="4.6", location="Delhi", property_type="Car Rental", amenities="GPS",
+        )
+
+        self.bike_sports = make_listing(
+            self.provider, "Sports 150", "bike_rental", "30",
+            {"bike_type": "Sports", "engine_capacity": "150cc", "fuel_type": "Petrol", "transmission": "Manual", "mileage": 45},
+            rating="4.6", location="Goa", property_type="Bike Rental",
+        )
+        self.bike_scooter = make_listing(
+            self.provider, "Electric Scooter", "bike_rental", "20",
+            {"bike_type": "Scooter", "engine_capacity": "100cc", "fuel_type": "Electric", "transmission": "Automatic", "mileage": 150},
+            rating="4.3", location="Mumbai", property_type="Bike Rental",
+        )
+        self.bike_cruiser = make_listing(
+            self.provider, "Highway Cruiser", "bike_rental", "55",
+            {"bike_type": "Cruiser", "engine_capacity": "350cc+", "fuel_type": "Petrol", "transmission": "Manual", "mileage": 30},
+            rating="4.8", location="Leh", property_type="Bike Rental",
+        )
+
+        self.flight_airone_nonstop = make_flight_row(
+            self.provider, "FA-100", "AirOne", 8, 10, 0, "Economy", "20 kg", "4.8", "100"
+        )
+        self.flight_airtwo_one_stop = make_flight_row(
+            self.provider, "FB-200", "AirTwo", 14, 18, 1, "Economy,Premium Economy", "25 kg", "4.4", "180"
+        )
+        self.flight_airone_two_stop = make_flight_row(
+            self.provider, "FA-300", "AirOne", 22, 23, 2, "Economy,Business", "30 kg", "4.7", "300"
+        )
+
+        self.bus_volvo = make_bus_row(
+            self.provider, "BUS-1", "Volvo Sleeper", "50", "sleeper", True, True, "Luxury", "4.8",
+            ["Kalanki", "Balaju"], ["Lakeside"], dep_hour=8, arr_hour=15,
+        )
+        self.bus_standard = make_bus_row(
+            self.provider, "BUS-2", "Standard Seater", "20", "seater", False, False, "Standard", "4.2",
+            ["Gongabu"], ["Baglung"], dep_hour=10, arr_hour=18,
+        )
+        self.bus_semi = make_bus_row(
+            self.provider, "BUS-3", "AC Semi-Sleeper", "35", "semi_sleeper", True, False, "Standard", "4.5",
+            ["Kalanki"], ["Lakeside", "Prithvi Chowk"], dep_hour=20, arr_hour=23,
+        )
+
+    def property_search(self, **params):
+        payload = {"category": "car_rental"}
+        payload.update(params)
+        response = self.client.get("/api/properties/", payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def transport_search(self, category, **params):
+        payload = {"category": category}
+        payload.update(params)
+        response = self.client.get("/api/search/", payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def test_car_filters_are_multi_select_and_grouped_with_and(self):
+        self.assertEqual(self.property_search()["count"], 3)
+        # Repeated values inside one group are OR-ed.
+        self.assertEqual(self.property_search(car_type=["SUV", "Sedan"])["count"], 3)
+        self.assertEqual(self.property_search(car_type=["SUV"])["count"], 2)
+        # Different groups are AND-ed.
+        self.assertEqual(self.property_search(car_type=["SUV"], fuel_type=["Diesel"])["count"], 1)
+        self.assertEqual(self.property_search(transmission=["Automatic"], seating_capacity=["7"])["count"], 1)
+        self.assertEqual(self.property_search(ac=["Non-AC"])["count"], 1)
+        self.assertEqual(self.property_search(min_rating="4.5")["count"], 2)
+
+    def test_car_facets_report_category_options_and_counts(self):
+        facets = self.property_search()["facets"]
+        self.assertEqual(facet_map(facets["car_types"]), {"SUV": 2, "Sedan": 1})
+        self.assertEqual(facet_map(facets["fuel_types"]), {"Petrol": 1, "Diesel": 1, "Electric": 1})
+        self.assertEqual(facet_map(facets["car_transmissions"]), {"Automatic": 2, "Manual": 1})
+        self.assertEqual(facet_map(facets["seating_capacities"]), {"5": 2, "7": 1})
+        self.assertEqual(facet_map(facets["ac_options"]), {"AC": 2, "Non-AC": 1})
+
+    def test_bike_filters_include_engine_and_mileage_range(self):
+        payload = self.property_search(category="bike_rental")
+        self.assertEqual(payload["count"], 3)
+
+        payload = self.property_search(category="bike_rental", bike_type=["Scooter"], fuel_type=["Electric"])
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(payload["results"][0]["name"], "Electric Scooter")
+
+        # OR within the bike-type group.
+        payload = self.property_search(category="bike_rental", bike_type=["Sports", "Cruiser"])
+        self.assertEqual(payload["count"], 2)
+
+        payload = self.property_search(category="bike_rental", engine_capacity=["350cc+"])
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(payload["results"][0]["name"], "Highway Cruiser")
+
+        payload = self.property_search(category="bike_rental", mileage_min="40", mileage_max="60")
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(payload["results"][0]["name"], "Sports 150")
+
+        facets = payload["facets"]
+        self.assertEqual(facet_map(facets["bike_types"]), {"Sports": 1, "Scooter": 1, "Cruiser": 1})
+        self.assertEqual(facet_map(facets["engine_capacities"]), {"150cc": 1, "100cc": 1, "350cc+": 1})
+        self.assertEqual(facet_map(facets["bike_fuel_types"]), {"Petrol": 2, "Electric": 1})
+
+    def test_flight_filters_time_buckets_stops_class_and_baggage(self):
+        self.assertEqual(self.transport_search("flight")["count"], 3)
+        self.assertEqual(self.transport_search("flight", airline=["AirOne"])["count"], 2)
+        # OR within stops.
+        self.assertEqual(self.transport_search("flight", stops=["0", "1"])["count"], 2)
+        self.assertEqual(self.transport_search("flight", stops=["2+"])["count"], 1)
+        self.assertEqual(self.transport_search("flight", travel_class=["Business"])["count"], 1)
+        self.assertEqual(self.transport_search("flight", baggage=["25 kg"])["count"], 1)
+        self.assertEqual(self.transport_search("flight", departure_time=["morning"])["count"], 1)
+        self.assertEqual(self.transport_search("flight", departure_time=["afternoon"])["count"], 1)
+        self.assertEqual(self.transport_search("flight", departure_time=["night"])["count"], 1)
+        self.assertEqual(self.transport_search("flight", min_rating="4.6")["count"], 2)
+
+        facets = self.transport_search("flight")["facets"]
+        self.assertEqual(facet_map(facets["airlines"]), {"AirOne": 2, "AirTwo": 1})
+        self.assertEqual(facet_map(facets["stops"]), {"0": 1, "1": 1, "2+": 1})
+        self.assertEqual(facet_map(facets["travel_classes"]), {"Economy": 3, "Premium Economy": 1, "Business": 1})
+        self.assertEqual(facet_map(facets["departure_times"]), {"morning": 1, "afternoon": 1, "night": 1})
+
+    def test_bus_filters_and_facets(self):
+        self.assertEqual(self.transport_search("bus")["count"], 3)
+        self.assertEqual(self.transport_search("bus", bus_type=["volvo"])["count"], 1)
+        self.assertEqual(self.transport_search("bus", seating_type=["sleeper"], bus_category=["Luxury"])["count"], 1)
+        self.assertEqual(self.transport_search("bus", seating_type=["seater", "semi_sleeper"])["count"], 2)
+        self.assertEqual(self.transport_search("bus", boarding_point=["Kalanki"])["count"], 2)
+        self.assertEqual(self.transport_search("bus", dropping_point=["Lakeside"])["count"], 2)
+        self.assertEqual(self.transport_search("bus", max_price="30")["count"], 1)
+        self.assertEqual(self.transport_search("bus", min_rating="4.5")["count"], 2)
+
+        facets = self.transport_search("bus")["facets"]
+        self.assertEqual(facet_map(facets["bus_types"]), {"ac": 2, "non_ac": 1, "volvo": 1})
+        self.assertEqual(facet_map(facets["seating_types"]), {"sleeper": 1, "semi_sleeper": 1, "seater": 1})
+        self.assertEqual(facet_map(facets["bus_categories"]), {"Luxury": 1, "Standard": 2})
+        self.assertEqual(facet_map(facets["boarding_points"])["Kalanki"], 2)
+        self.assertEqual(facet_map(facets["dropping_points"])["Lakeside"], 2)
+
+
+class ListingDetailPayloadTests(TestCase):
+    """Detail payloads expose only the DB-backed fields each category needs."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.user = make_user("details@example.test")
+        self.provider = make_provider(self.user, name="Detail Fleet")
+
+        self.bike = make_listing(
+            self.provider, "Harley Street 750", "bike_rental", "55",
+            {"bike_type": "Cruiser", "engine_capacity": "350cc+", "fuel_type": "Petrol",
+             "transmission": "Manual", "mileage": 30},
+            rating="4.9", location="Jaipur", property_type="Bike Rental",
+            amenities="Helmet, Leather Saddle Bags, Roadside Assistance",
+        )
+        self.car = make_listing(
+            self.provider, "Electric SUV", "car_rental", "120",
+            {"car_type": "SUV", "fuel_type": "Electric", "transmission": "Automatic",
+             "seating_capacity": "7", "ac": "AC"},
+            rating="4.8", location="Goa", property_type="Car Rental", amenities="GPS, Insurance",
+        )
+        self.stay = make_listing(
+            self.provider, "Heritage Stay", "stay", "90",
+            {"check_in_time": "14:00 PM", "check_out_time": "11:00 AM"},
+            rating="4.7", location="Hyderabad", property_type="Eco Lodge", amenities="WiFi, Breakfast",
+        )
+        self.flight = make_flight_row(
+            self.provider, "FA-100", "AirOne", 8, 10, 0, "Economy,Business", "25 kg", "4.8", "100"
+        )
+        self.bus = make_bus_row(
+            self.provider, "BUS-9", "Volvo Sleeper", "50", "sleeper", True, True, "Luxury", "4.8",
+            ["Kalanki", "Balaju"], ["Lakeside", "Prithvi Chowk"],
+        )
+
+    def test_bike_detail_uses_bike_fields_from_database(self):
+        response = self.client.get(f"/api/properties/{self.bike.pk}/")
+        self.assertEqual(response.status_code, 200)
+        data = response.data
+        self.assertEqual(data["service_id"], self.bike.pk)
+        self.assertEqual(data["seating_capacity"], "2")
+        self.assertTrue(data["helmet_available"])
+        self.assertEqual(data["available_rooms"], 5)
+        self.assertEqual(data["metadata"]["bike_type"], "Cruiser")
+        self.assertEqual(data["metadata"]["engine_capacity"], "350cc+")
+        self.assertIn("Leather Saddle Bags", data["amenities"])
+        self.assertNotIn("check_in_time", data["metadata"])
+
+    def test_car_and_stay_details_expose_their_own_fields(self):
+        car = self.client.get(f"/api/properties/{self.car.pk}/").data
+        self.assertEqual(car["seating_capacity"], "7")
+        self.assertEqual(car["metadata"]["car_type"], "SUV")
+        self.assertIsNone(car["helmet_available"])
+
+        stay = self.client.get(f"/api/properties/{self.stay.pk}/").data
+        self.assertEqual(stay["check_in_time"], "14:00 PM")
+        self.assertEqual(stay["check_out_time"], "11:00 AM")
+        self.assertEqual(stay["max_guests"], 2)
+        self.assertEqual(stay["available_rooms"], 5)
+
+    def test_flight_transport_detail_payload(self):
+        response = self.client.get(f"/api/transport/flight-{self.flight.pk}/")
+        self.assertEqual(response.status_code, 200)
+        data = response.data
+        self.assertEqual(data["id"], f"flight-{self.flight.pk}")
+        self.assertEqual(data["service_id"], self.flight.pk)
+        self.assertEqual(data["airline"], "AirOne")
+        self.assertEqual(data["stops_label"], "Non-stop")
+        self.assertEqual(data["travel_classes"], ["Economy", "Business"])
+        self.assertEqual(data["available_seats"], 40)
+        self.assertEqual(data["vendor"], "Detail Fleet")
+        self.assertTrue(data["departure_date"])
+
+    def test_bus_transport_detail_payload(self):
+        response = self.client.get(f"/api/transport/bus-{self.bus.pk}/")
+        self.assertEqual(response.status_code, 200)
+        data = response.data
+        self.assertEqual(data["service_id"], self.bus.pk)
+        self.assertEqual(data["bus_type_label"], "Sleeper")
+        self.assertEqual(data["bus_type_name"], "Volvo \u00b7 Luxury")
+        self.assertEqual(data["boarding_points"], ["Kalanki", "Balaju"])
+        self.assertEqual(data["dropping_points"], ["Lakeside", "Prithvi Chowk"])
+        self.assertEqual(data["available_seats"], 30)
+
+    def test_unknown_transport_detail_returns_404(self):
+        response = self.client.get("/api/transport/flight-999999/")
+        self.assertEqual(response.status_code, 404)
+        response = self.client.get("/api/transport/unknown-1/")
+        self.assertEqual(response.status_code, 404)

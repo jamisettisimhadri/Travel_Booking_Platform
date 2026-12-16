@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 
 <link href="{% static 'css/home.css' %}" rel="stylesheet"/>
-<link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+<link href="{% static 'css/global.css' %}?v=20261110_auth" rel="stylesheet"/>
 {% include 'partials/notifications.html' %}
 
 <script src="https://cdn.tailwindcss.com"></script>
@@ -81,6 +81,7 @@ tailwind.config = {
               <option value="adventure">Adventure Tours</option>
               <option value="trek">Guided Treks</option>
               <option value="car_rental">Car Rentals</option>
+              <option value="bike_rental">Bike Rentals</option>
               <option value="multi_city">Multi-City Circuits</option>
               <option value="flight">Flights</option>
               <option value="train">Trains</option>
@@ -153,6 +154,11 @@ tailwind.config = {
 
           <div class="p-space-md space-y-space-lg max-h-[calc(100vh-12rem)] overflow-y-auto">
             <div>
+              <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Location</h3>
+              <input class="w-full bg-surface-container-low rounded-lg px-2 py-1.5 font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-secondary-container" id="filter-location" placeholder="City, area or station" type="text"/>
+            </div>
+
+            <div>
               <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Price range (USD)</h3>
               <div class="flex items-center gap-2">
                 <input class="w-full bg-surface-container-low rounded-lg px-2 py-1.5 font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-secondary-container" id="filter-min-price" min="0" placeholder="Min" type="number"/>
@@ -162,22 +168,27 @@ tailwind.config = {
               <button class="mt-2 w-full px-space-sm py-1.5 rounded-lg bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold hover:brightness-95 transition" id="filter-price-apply" type="button">Apply price</button>
             </div>
 
-            <div>
-              <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Property type</h3>
-              <div class="space-y-1.5" id="filter-types">
-                <p class="font-body-sm text-body-sm text-on-surface-variant">Loading options…</p>
+            <div class="space-y-space-lg" id="generic-filter-sections">
+              <div>
+                <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Property type</h3>
+                <div class="space-y-1.5" id="filter-types">
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Loading options…</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Amenities</h3>
+                <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1" id="filter-amenities">
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Loading options…</p>
+                </div>
               </div>
             </div>
 
-            <div>
-              <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Amenities</h3>
-              <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1" id="filter-amenities">
-                <p class="font-body-sm text-body-sm text-on-surface-variant">Loading options…</p>
-              </div>
-            </div>
+            <!-- Category-specific filter groups are rendered here. -->
+            <div class="space-y-space-lg" id="category-filter-sections"></div>
 
             <div>
-              <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Guest rating</h3>
+              <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Rating</h3>
               <div class="space-y-1.5" id="filter-ratings">
                 <label class="flex items-center gap-2 cursor-pointer"><input class="accent-primary-container" name="rating" type="radio" value=""/><span class="font-body-sm text-body-sm">Any rating</span></label>
                 <label class="flex items-center gap-2 cursor-pointer"><input class="accent-primary-container" name="rating" type="radio" value="4.5"/><span class="font-body-sm text-body-sm">4.5 &amp; above</span></label>
@@ -188,8 +199,13 @@ tailwind.config = {
 
             <div>
               <h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">Availability</h3>
-              <label class="flex items-center gap-2 cursor-pointer"><input checked class="accent-primary-container" id="filter-available" type="checkbox"/><span class="font-body-sm text-body-sm">Only available during my dates</span></label>
-              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Set check-in and check-out to apply.</p>
+              <label class="flex items-center gap-2 cursor-pointer"><input checked class="accent-primary-container" id="filter-available" type="checkbox"/><span class="font-body-sm text-body-sm">Only show available options</span></label>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Set dates above to check date-specific availability.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-space-sm border-t border-surface-container">
+              <button class="w-full px-space-sm py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md font-bold hover:bg-surface-container transition" id="filters-reset" type="button">Reset Filters</button>
+              <button class="w-full px-space-sm py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition" id="filters-apply" type="button">Apply Filters</button>
             </div>
           </div>
         </div>
@@ -272,6 +288,11 @@ tailwind.config = {
   var amenitiesEl = document.getElementById('filter-amenities');
   var minPriceEl = document.getElementById('filter-min-price');
   var maxPriceEl = document.getElementById('filter-max-price');
+  var filterLocationEl = document.getElementById('filter-location');
+  var genericFilterSections = document.getElementById('generic-filter-sections');
+  var categoryFilterSections = document.getElementById('category-filter-sections');
+  var applyFiltersBtn = document.getElementById('filters-apply');
+  var resetFiltersBtn = document.getElementById('filters-reset');
   var clearBtn = document.getElementById('filters-clear');
   var emptyClearBtn = document.getElementById('results-empty-clear');
   var retryBtn = document.getElementById('results-retry');
@@ -284,6 +305,7 @@ tailwind.config = {
     adventure: 'adventure', adventures: 'adventure', tour: 'adventure', tours: 'adventure',
     trek: 'trek', treks: 'trek', hiking: 'trek', hikes: 'trek',
     car_rental: 'car_rental', 'car-rental': 'car_rental', car: 'car_rental', cars: 'car_rental', rental: 'car_rental', rentals: 'car_rental',
+    bike_rental: 'bike_rental', 'bike-rental': 'bike_rental', bike: 'bike_rental', bikes: 'bike_rental', motorcycle: 'bike_rental', motorcycles: 'bike_rental', 'two-wheeler': 'bike_rental', 'two wheeler': 'bike_rental',
     multi_city: 'multi_city', 'multi-city': 'multi_city', circuit: 'multi_city', circuits: 'multi_city',
     flight: 'flight', flights: 'flight',
     train: 'train', trains: 'train',
@@ -295,6 +317,7 @@ tailwind.config = {
     adventure: 'Adventure Tour',
     trek: 'Guided Trek',
     car_rental: 'Car Rental',
+    bike_rental: 'Bike Rental',
     multi_city: 'Multi-City Circuit',
     flight: 'Flight',
     train: 'Train',
@@ -306,6 +329,7 @@ tailwind.config = {
     adventure: 'paragliding',
     trek: 'hiking',
     car_rental: 'electric_car',
+    bike_rental: 'two_wheeler',
     multi_city: 'alt_route',
     flight: 'flight',
     train: 'train',
@@ -314,6 +338,7 @@ tailwind.config = {
 
   var state = {
     destination: '',
+    filter_location: '',
     category: '',
     check_in: '',
     check_out: '',
@@ -336,6 +361,28 @@ tailwind.config = {
     amenities: [],
     min_rating: '',
     only_available: true,
+    car_types: [],
+    fuel_types: [],
+    transmissions: [],
+    seating_capacities: [],
+    ac_options: [],
+    bike_types: [],
+    engine_capacities: [],
+    bike_fuel_types: [],
+    bike_transmissions: [],
+    mileage_min: '',
+    mileage_max: '',
+    bus_types: [],
+    seating_types: [],
+    bus_categories: [],
+    boarding_points: [],
+    dropping_points: [],
+    airlines: [],
+    departure_times: [],
+    arrival_times: [],
+    stops: [],
+    travel_classes: [],
+    baggage_allowances: [],
     offset: 0,
     limit: PAGE_SIZE,
     count: 0,
@@ -350,6 +397,17 @@ tailwind.config = {
     var raw = String(value || '').trim().toLowerCase();
     if (!raw) return '';
     return CATEGORY_ALIASES[raw] || raw;
+  }
+
+  function getAllValues(params, key) {
+    var values = [];
+    params.getAll(key).forEach(function (raw) {
+      String(raw || '').split(/[;,]/).forEach(function (part) {
+        var value = part.trim();
+        if (value) values.push(value);
+      });
+    });
+    return values;
   }
 
   function isTransportCategory(category) {
@@ -368,15 +426,114 @@ tailwind.config = {
   function money(value) {
     var number = Number(value);
     if (!isFinite(number)) return '';
-    return '$' + number.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    return '₹' + number.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
   function priceSuffix(category) {
     if (category === 'stay') return ' / night';
-    if (category === 'car_rental') return ' / day';
+    if (category === 'car_rental' || category === 'bike_rental') return ' / day';
     if (category === 'adventure' || category === 'trek' || category === 'multi_city') return ' / person';
     return '';
   }
+
+  var FILTER_CONFIG = {
+    car_rental: [
+      { key: 'car_type', stateKey: 'car_types', label: 'Car Type', facetKey: 'car_types', options: [
+        { value: 'SUV', label: 'SUV' }, { value: 'Sedan', label: 'Sedan' },
+        { value: 'Hatchback', label: 'Hatchback' }, { value: 'MUV', label: 'MUV' }
+      ] },
+      { key: 'fuel_type', stateKey: 'fuel_types', label: 'Fuel Type', facetKey: 'fuel_types', options: [
+        { value: 'Petrol', label: 'Petrol' }, { value: 'Diesel', label: 'Diesel' },
+        { value: 'CNG', label: 'CNG' }, { value: 'Electric', label: 'Electric' }
+      ] },
+      { key: 'transmission', stateKey: 'transmissions', label: 'Transmission', facetKey: 'car_transmissions', options: [
+        { value: 'Manual', label: 'Manual' }, { value: 'Automatic', label: 'Automatic' }
+      ] },
+      { key: 'seating_capacity', stateKey: 'seating_capacities', label: 'Seating Capacity', facetKey: 'seating_capacities', options: [
+        { value: '4', label: '4 seats' }, { value: '5', label: '5 seats' },
+        { value: '7', label: '7 seats' }, { value: '8', label: '8 seats' }
+      ] },
+      { key: 'ac', stateKey: 'ac_options', label: 'Air Conditioning', facetKey: 'ac_options', options: [
+        { value: 'AC', label: 'AC' }, { value: 'Non-AC', label: 'Non-AC' }
+      ] }
+    ],
+    bike_rental: [
+      { key: 'bike_type', stateKey: 'bike_types', label: 'Bike Type', facetKey: 'bike_types', options: [
+        { value: 'Sports', label: 'Sports' }, { value: 'Scooter', label: 'Scooter' },
+        { value: 'Cruiser', label: 'Cruiser' }, { value: 'Standard', label: 'Standard' }
+      ] },
+      { key: 'engine_capacity', stateKey: 'engine_capacities', label: 'Engine Capacity', facetKey: 'engine_capacities', options: [
+        { value: '100cc', label: '100cc' }, { value: '125cc', label: '125cc' },
+        { value: '150cc', label: '150cc' }, { value: '200cc', label: '200cc' },
+        { value: '350cc+', label: '350cc+' }
+      ] },
+      { key: 'fuel_type', stateKey: 'bike_fuel_types', label: 'Fuel Type', facetKey: 'bike_fuel_types', options: [
+        { value: 'Petrol', label: 'Petrol' }, { value: 'Electric', label: 'Electric' }
+      ] },
+      { key: 'transmission', stateKey: 'bike_transmissions', label: 'Transmission', facetKey: 'bike_transmissions', options: [
+        { value: 'Manual', label: 'Manual' }, { value: 'Automatic', label: 'Automatic' }
+      ] },
+      { type: 'range', label: 'Mileage Range (kmpl)', minKey: 'mileage_min', maxKey: 'mileage_max', minPlaceholder: 'Min', maxPlaceholder: 'Max' }
+    ],
+    bus: [
+      { key: 'bus_type', stateKey: 'bus_types', label: 'Bus Type', facetKey: 'bus_types', options: [
+        { value: 'ac', label: 'AC' }, { value: 'non_ac', label: 'Non-AC' }, { value: 'volvo', label: 'Volvo' }
+      ] },
+      { key: 'seating_type', stateKey: 'seating_types', label: 'Seating Type', facetKey: 'seating_types', options: [
+        { value: 'sleeper', label: 'Sleeper' }, { value: 'semi_sleeper', label: 'Semi-Sleeper' },
+        { value: 'seater', label: 'Seater' }
+      ] },
+      { key: 'bus_category', stateKey: 'bus_categories', label: 'Bus Category', facetKey: 'bus_categories', options: [
+        { value: 'Luxury', label: 'Luxury' }, { value: 'Standard', label: 'Standard' }
+      ] },
+      { key: 'boarding_point', stateKey: 'boarding_points', label: 'Boarding Point', facetKey: 'boarding_points', dynamic: true },
+      { key: 'dropping_point', stateKey: 'dropping_points', label: 'Dropping Point', facetKey: 'dropping_points', dynamic: true }
+    ],
+    flight: [
+      { key: 'airline', stateKey: 'airlines', label: 'Airlines', facetKey: 'airlines', dynamic: true },
+      { key: 'departure_time', stateKey: 'departure_times', label: 'Departure Time', facetKey: 'departure_times', options: [
+        { value: 'morning', label: 'Morning (06:00–11:59)' },
+        { value: 'afternoon', label: 'Afternoon (12:00–17:59)' },
+        { value: 'evening', label: 'Evening (18:00–20:59)' },
+        { value: 'night', label: 'Night (21:00–05:59)' }
+      ] },
+      { key: 'arrival_time', stateKey: 'arrival_times', label: 'Arrival Time', facetKey: 'arrival_times', options: [
+        { value: 'morning', label: 'Morning (06:00–11:59)' },
+        { value: 'afternoon', label: 'Afternoon (12:00–17:59)' },
+        { value: 'evening', label: 'Evening (18:00–20:59)' },
+        { value: 'night', label: 'Night (21:00–05:59)' }
+      ] },
+      { key: 'stops', stateKey: 'stops', label: 'Stops', facetKey: 'stops', options: [
+        { value: '0', label: 'Non-stop' }, { value: '1', label: '1 Stop' },
+        { value: '2+', label: '2+ Stops' }
+      ] },
+      { key: 'travel_class', stateKey: 'travel_classes', label: 'Travel Class', facetKey: 'travel_classes', options: [
+        { value: 'Economy', label: 'Economy' }, { value: 'Premium Economy', label: 'Premium Economy' },
+        { value: 'Business', label: 'Business' }, { value: 'First', label: 'First Class' }
+      ] },
+      { key: 'baggage', stateKey: 'baggage_allowances', label: 'Baggage Allowance', facetKey: 'baggage_allowances', dynamic: true }
+    ]
+  };
+
+  var ALL_CATEGORY_FILTER_STATES = [
+    'car_types', 'fuel_types', 'transmissions', 'seating_capacities', 'ac_options',
+    'bike_types', 'engine_capacities', 'bike_fuel_types', 'bike_transmissions',
+    'mileage_min', 'mileage_max', 'bus_types', 'seating_types', 'bus_categories',
+    'boarding_points', 'dropping_points', 'airlines', 'departure_times',
+    'arrival_times', 'stops', 'travel_classes', 'baggage_allowances'
+  ];
+
+  var CATEGORY_FILTER_PARAM_KEYS = [
+    'car_type', 'car_types', 'fuel_type', 'fuel_types', 'transmission', 'transmissions',
+    'seating_capacity', 'seats', 'ac', 'air_conditioning',
+    'bike_type', 'bike_types', 'engine_capacity', 'engine_cc',
+    'mileage_min', 'min_mileage', 'mileage_max', 'max_mileage',
+    'bus_type', 'bus_types', 'seating_type', 'bus_seating_type',
+    'bus_category', 'bus_categories', 'boarding_point', 'boarding_points',
+    'dropping_point', 'dropping_points', 'airline', 'airlines',
+    'departure_time', 'arrival_time', 'stops', 'travel_class', 'baggage',
+    'baggage_allowance'
+  ];
 
   function identityTokens() {
     var tokens = [];
@@ -444,10 +601,10 @@ tailwind.config = {
 
     var destination = p.get('destination') || p.get('q') || p.get('location') || '';
     // Old links used ?q= for the destination. Normalise to ?destination= once.
+    // Keep ?location= so the sidebar Location filter also survives a refresh.
     if (!p.get('destination') && destination) {
       p.set('destination', destination);
       p.delete('q');
-      p.delete('location');
       changed = true;
     }
     if (changed) {
@@ -484,20 +641,43 @@ tailwind.config = {
     state.guests = p.get('guests') || p.get('max_guests') || state.passengers || '';
     state.destination = destination;
     if (!state.destination) {
-      if (state.category === 'car_rental') state.destination = state.pickup_location;
+      if (state.category === 'car_rental' || state.category === 'bike_rental') state.destination = state.pickup_location;
       else if (isTransportCategory(state.category)) state.destination = state.from;
       else if (state.category === 'multi_city' && state.legs.length) state.destination = state.legs[0].city;
     }
     state.sort = p.get('sort') || 'popularity';
     state.min_price = p.get('min_price') || p.get('price_min') || '';
     state.max_price = p.get('max_price') || p.get('price_max') || '';
+    state.filter_location = p.get('location') || '';
     state.property_types = p.getAll('property_type').filter(Boolean);
     if (!state.property_types.length && p.get('adventure_type')) {
       state.property_types = [p.get('adventure_type')];
     }
     state.amenities = p.getAll('amenity').filter(Boolean);
     state.min_rating = p.get('min_rating') || p.get('rating_min') || '';
-    state.only_available = p.get('only_available') !== '0';
+    state.only_available = p.get('only_available') !== '0' && p.get('available') !== '0';
+    state.car_types = getAllValues(p, 'car_type');
+    state.fuel_types = getAllValues(p, 'fuel_type');
+    state.transmissions = getAllValues(p, 'transmission');
+    state.seating_capacities = getAllValues(p, 'seating_capacity');
+    state.ac_options = getAllValues(p, 'ac');
+    state.bike_types = getAllValues(p, 'bike_type');
+    state.engine_capacities = getAllValues(p, 'engine_capacity');
+    state.bike_fuel_types = getAllValues(p, 'fuel_type');
+    state.bike_transmissions = getAllValues(p, 'transmission');
+    state.mileage_min = p.get('mileage_min') || p.get('min_mileage') || '';
+    state.mileage_max = p.get('mileage_max') || p.get('max_mileage') || '';
+    state.bus_types = getAllValues(p, 'bus_type');
+    state.seating_types = getAllValues(p, 'seating_type');
+    state.bus_categories = getAllValues(p, 'bus_category');
+    state.boarding_points = getAllValues(p, 'boarding_point');
+    state.dropping_points = getAllValues(p, 'dropping_point');
+    state.airlines = getAllValues(p, 'airline');
+    state.departure_times = getAllValues(p, 'departure_time');
+    state.arrival_times = getAllValues(p, 'arrival_time');
+    state.stops = getAllValues(p, 'stops');
+    state.travel_classes = getAllValues(p, 'travel_class');
+    state.baggage_allowances = getAllValues(p, 'baggage');
 
     destinationInput.value = state.destination;
     categoryInput.value = state.category;
@@ -508,20 +688,36 @@ tailwind.config = {
     sortSelect.value = state.sort;
     minPriceEl.value = state.min_price;
     maxPriceEl.value = state.max_price;
+    if (filterLocationEl) filterLocationEl.value = state.filter_location;
     document.querySelectorAll('input[name="rating"]').forEach(function (radio) {
       radio.checked = String(radio.value) === String(state.min_rating);
     });
     document.getElementById('filter-available').checked = state.only_available;
   }
 
+  function appendCategoryFilterParams(params) {
+    (FILTER_CONFIG[state.category] || []).forEach(function (group) {
+      if (group.type === 'range') {
+        if (state[group.minKey]) params.set(group.minKey, state[group.minKey]);
+        if (state[group.maxKey]) params.set(group.maxKey, state[group.maxKey]);
+        return;
+      }
+      (state[group.stateKey] || []).forEach(function (value) {
+        if (value) params.append(group.key, value);
+      });
+    });
+  }
+
   function syncUrl() {
     var url = new URL(window.location.href);
     var p = url.searchParams;
-    ['destination', 'q', 'location', 'category', 'service_type', 'check_in', 'checkin', 'check_out', 'checkout',
+    [
+      'destination', 'q', 'location', 'category', 'service_type', 'check_in', 'checkin', 'check_out', 'checkout',
       'guests', 'max_guests', 'sort', 'min_price', 'price_min', 'max_price', 'price_max', 'min_rating',
-      'rating_min', 'property_type', 'adventure_type', 'amenity', 'only_available', 'rooms',
+      'rating_min', 'property_type', 'adventure_type', 'amenity', 'amenities', 'only_available', 'available', 'rooms',
       'from', 'to', 'travel_date', 'departure', 'return', 'passengers', 'class', 'cabin_class',
-      'pickup_location', 'dropoff_location', 'pickup_date', 'return_date', 'leg_destination', 'leg_date'].forEach(function (key) {
+      'pickup_location', 'dropoff_location', 'pickup_date', 'return_date', 'leg_destination', 'leg_date'
+    ].concat(CATEGORY_FILTER_PARAM_KEYS).forEach(function (key) {
       p.delete(key);
     });
 
@@ -531,13 +727,18 @@ tailwind.config = {
     if (state.check_out) p.set('check_out', state.check_out);
     if (state.rooms) p.set('rooms', state.rooms);
     if (state.guests) p.set('guests', state.guests);
+    if (state.filter_location) p.set('location', state.filter_location);
     if (state.sort && state.sort !== 'popularity') p.set('sort', state.sort);
     if (state.min_price) p.set('min_price', state.min_price);
     if (state.max_price) p.set('max_price', state.max_price);
     if (state.min_rating) p.set('min_rating', state.min_rating);
-    if (!state.only_available) p.set('only_available', '0');
-    state.property_types.forEach(function (value) { p.append('property_type', value); });
-    state.amenities.forEach(function (value) { p.append('amenity', value); });
+    if (!state.only_available) p.set('available', '0');
+    appendCategoryFilterParams(p);
+
+    if (!isTransportCategory(state.category)) {
+      state.property_types.forEach(function (value) { p.append('property_type', value); });
+      state.amenities.forEach(function (value) { p.append('amenity', value); });
+    }
 
     if (isTransportCategory(state.category)) {
       if (state.from) p.set('from', state.from);
@@ -552,7 +753,7 @@ tailwind.config = {
       if (state.cabin_class) p.set('class', state.cabin_class);
     }
 
-    if (state.category === 'car_rental') {
+    if (state.category === 'car_rental' || state.category === 'bike_rental') {
       if (state.destination) p.set('pickup_location', state.destination);
       if (state.dropoff_location) p.set('dropoff_location', state.dropoff_location);
       if (state.check_in) p.set('pickup_date', state.check_in);
@@ -569,41 +770,48 @@ tailwind.config = {
     window.history.replaceState({}, document.title, url.pathname + (p.toString() ? '?' + p.toString() : '') + url.hash);
   }
 
-  function buildParams() {
+  function buildParams(forTransport) {
     var params = new URLSearchParams();
     params.set('limit', String(state.limit));
     params.set('offset', String(state.offset));
     if (state.destination) params.set('q', state.destination);
     if (state.category) params.set('category', state.category);
-    if (state.check_in) params.set('check_in', state.check_in);
-    if (state.check_out) params.set('check_out', state.check_out);
-    if (state.rooms) params.set('rooms', state.rooms);
-    if (state.guests) params.set('guests', state.guests);
-    if (state.dropoff_location) params.set('dropoff_location', state.dropoff_location);
+    if (state.filter_location) params.set('location', state.filter_location);
     if (state.sort && state.sort !== 'popularity') params.set('sort', state.sort);
     if (state.min_price) params.set('min_price', state.min_price);
     if (state.max_price) params.set('max_price', state.max_price);
     if (state.min_rating) params.set('min_rating', state.min_rating);
-    if (state.property_types.length) params.set('property_type', state.property_types.join(','));
-    if (state.amenities.length) params.set('amenities', state.amenities.join(','));
+    if (state.only_available) params.set('available', '1');
+    appendCategoryFilterParams(params);
+
+    if (forTransport) {
+      if (state.from) params.set('from', state.from);
+      if (state.to) params.set('to', state.to);
+      if (state.category === 'flight') {
+        if (state.check_in) params.set('departure', state.check_in);
+        if (state.check_out) params.set('return', state.check_out);
+      } else if (state.check_in) {
+        params.set('travel_date', state.check_in);
+      }
+      if (state.guests) params.set('passengers', state.guests);
+      if (state.cabin_class) params.set('class', state.cabin_class);
+    } else {
+      if (state.check_in) params.set('check_in', state.check_in);
+      if (state.check_out) params.set('check_out', state.check_out);
+      if (state.rooms) params.set('rooms', state.rooms);
+      if (state.guests) params.set('guests', state.guests);
+      if (state.dropoff_location) params.set('dropoff_location', state.dropoff_location);
+      if (state.property_types.length) params.set('property_type', state.property_types.join(','));
+      if (state.amenities.length) params.set('amenities', state.amenities.join(','));
+    }
     return params;
   }
 
   function apiUrl() {
     if (isTransportCategory(state.category)) {
-      var transport = new URLSearchParams();
-      if (state.from) transport.set('from', state.from);
-      if (state.to) transport.set('to', state.to);
-      if (state.check_in) {
-        transport.set(state.category === 'flight' ? 'departure' : 'travel_date', state.check_in);
-      }
-      if (state.guests) transport.set('passengers', state.guests);
-      if (state.cabin_class) transport.set('class', state.cabin_class);
-      if (!state.from && !state.to && state.destination) transport.set('q', state.destination);
-      transport.set('category', state.category);
-      return '/api/search/?' + transport.toString();
+      return '/api/search/?' + buildParams(true).toString();
     }
-    return '/api/properties/?' + buildParams().toString();
+    return '/api/properties/?' + buildParams(false).toString();
   }
 
   function setSummary(count) {
@@ -632,7 +840,8 @@ tailwind.config = {
     var image = item.image || images[0] || '';
     var icon = CATEGORY_ICONS[category] || 'travel_explore';
     var label = CATEGORY_LABELS[category] || item.category_label || 'Listing';
-    var amenities = (item.amenities || []).slice(0, 5).map(function (amenity) {
+    var chipValues = (item.filter_tags && item.filter_tags.length ? item.filter_tags : (item.amenities || []));
+    var amenities = chipValues.slice(0, 5).filter(Boolean).map(function (amenity) {
       return '<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold">' + escapeHtml(amenity) + '</span>';
     }).join('');
     var rating = item.rating
@@ -641,7 +850,7 @@ tailwind.config = {
     var price = item.price ? money(item.price) + '<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">' + escapeHtml(priceSuffix(category)) + '</span>' : '<span class="font-label-sm text-label-sm text-on-surface-variant">Price on request</span>';
     var media = image
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" onerror="this.style.display=\'none\'"/>'
-      : '<div class="w-full h-full flex flex-col items-center justify-center gap-1 text-secondary"><span class="material-symbols-outlined text-4xl">' + icon + '</span><span class="font-label-sm text-label-sm">' + escapeHtml(label) + '</span></div>';
+      : '<div class="w-full h-full flex flex-col items-center justify-center gap-1 text-secondary"><span class="material-symbols-outlined text-4xl">' + icon + '</span><span class="font-label-sm text-label-sm">No photo available</span></div>';
 
     var detailHref = '/property/' + encodeURIComponent(item.id) + '/';
     var stay = new URLSearchParams();
@@ -650,7 +859,10 @@ tailwind.config = {
     if (state.guests) stay.set('guests', state.guests);
     if (stay.toString()) detailHref += '?' + stay.toString();
     var action = isTransportCategory(category)
-      ? '<a class="inline-flex items-center gap-1 px-space-md py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors" href="/booking/?type=' + encodeURIComponent(category) + '&item=' + encodeURIComponent(item.name || '') + '&location=' + encodeURIComponent(item.location || '') + '&price=' + encodeURIComponent(item.price || 0) + '&vendor=' + encodeURIComponent(item.vendor || '') + '&service=' + encodeURIComponent(item.service_label || '') + '&service_id=' + encodeURIComponent(item.service_id || '') + '&date=' + encodeURIComponent(item.departure_date || '') + '&guests=' + encodeURIComponent(state.guests || guestsInput.value || 1) + '">Book now<span class="material-symbols-outlined text-sm">arrow_forward</span></a>'
+      ? '<div class="flex flex-wrap items-center justify-end gap-2">' +
+          '<a class="inline-flex items-center gap-1 px-space-md py-space-sm rounded-xl border border-outline-variant bg-surface-container-lowest text-primary font-label-md text-label-md font-bold hover:bg-surface-container-low transition-colors" href="' + detailHref + '">Details<span class="material-symbols-outlined text-sm">info</span></a>' +
+          '<a class="inline-flex items-center gap-1 px-space-md py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors" href="/booking/?type=' + encodeURIComponent(category) + '&item=' + encodeURIComponent(item.name || '') + '&location=' + encodeURIComponent(item.location || '') + '&price=' + encodeURIComponent(item.price || 0) + '&vendor=' + encodeURIComponent(item.vendor || '') + '&service=' + encodeURIComponent(item.service_label || '') + '&service_id=' + encodeURIComponent(item.service_id || '') + '&date=' + encodeURIComponent(item.departure_date || '') + '&guests=' + encodeURIComponent(state.guests || guestsInput.value || 1) + '">Book now<span class="material-symbols-outlined text-sm">arrow_forward</span></a>' +
+        '</div>'
       : '<a class="inline-flex items-center gap-1 px-space-md py-space-sm bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition-colors" href="' + detailHref + '">View Details<span class="material-symbols-outlined text-sm">arrow_forward</span></a>';
 
     return '<article class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col md:flex-row group">' +
@@ -704,6 +916,160 @@ tailwind.config = {
     }
   }
 
+  var FILTER_VALUE_LABELS = {
+    ac: 'AC', non_ac: 'Non-AC', volvo: 'Volvo',
+    sleeper: 'Sleeper', semi_sleeper: 'Semi-Sleeper', seater: 'Seater',
+    '0': 'Non-stop', '1': '1 Stop', '2+': '2+ Stops',
+    morning: 'Morning (06:00–11:59)',
+    afternoon: 'Afternoon (12:00–17:59)',
+    evening: 'Evening (18:00–20:59)',
+    night: 'Night (21:00–05:59)'
+  };
+
+  function optionLabel(value, options) {
+    for (var i = 0; i < (options || []).length; i += 1) {
+      if (String(options[i].value) === String(value)) return options[i].label;
+    }
+    return FILTER_VALUE_LABELS[String(value)] || String(value);
+  }
+
+  function facetRowCount(facets, key, value) {
+    var rows = (facets && facets[key]) || [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (String(rows[i].value) === String(value)) return rows[i].count || 0;
+    }
+    return 0;
+  }
+
+  function renderFilterGroup(group) {
+    var checkedValues = state[group.stateKey] || [];
+
+    if (group.type === 'range') {
+      var rangeMin = state.facets && state.facets[group.minKey];
+      var rangeMax = state.facets && state.facets[group.maxKey];
+      var minPlaceholder = rangeMin !== undefined && rangeMin !== null && rangeMin !== ''
+        ? 'Min ' + Math.floor(rangeMin)
+        : (group.minPlaceholder || 'Min');
+      var maxPlaceholder = rangeMax !== undefined && rangeMax !== null && rangeMax !== ''
+        ? 'Max ' + Math.ceil(rangeMax)
+        : (group.maxPlaceholder || 'Max');
+      return '<div>' +
+          '<h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">' + escapeHtml(group.label) + '</h3>' +
+          '<div class="flex items-center gap-2">' +
+            '<input class="w-full bg-surface-container-low rounded-lg px-2 py-1.5 font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-secondary-container" id="filter-' + escapeHtml(group.minKey.replace(/_/g, '-')) + '" min="0" placeholder="' + escapeHtml(minPlaceholder) + '" type="number" value="' + escapeHtml(state[group.minKey] || '') + '"/>' +
+            '<span class="text-on-surface-variant">–</span>' +
+            '<input class="w-full bg-surface-container-low rounded-lg px-2 py-1.5 font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-secondary-container" id="filter-' + escapeHtml(group.maxKey.replace(/_/g, '-')) + '" min="0" placeholder="' + escapeHtml(maxPlaceholder) + '" type="number" value="' + escapeHtml(state[group.maxKey] || '') + '"/>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var rows;
+    if (group.dynamic) {
+      rows = ((state.facets && state.facets[group.facetKey]) || []).map(function (row) {
+        return { value: String(row.value), label: optionLabel(row.value, group.options), count: row.count || 0 };
+      });
+    } else {
+      rows = (group.options || []).map(function (option) {
+        return {
+          value: String(option.value),
+          label: option.label,
+          count: facetRowCount(state.facets, group.facetKey, option.value)
+        };
+      });
+    }
+
+    var body;
+    if (!rows.length) {
+      body = group.dynamic && !state.facets
+        ? '<p class="font-body-sm text-body-sm text-on-surface-variant">Loading options…</p>'
+        : '<p class="font-body-sm text-body-sm text-on-surface-variant">No options for this search.</p>';
+    } else {
+      body = rows.map(function (row) {
+        var checked = checkedValues.map(String).indexOf(String(row.value)) !== -1 ? ' checked' : '';
+        return '<label class="flex items-center justify-between gap-2 cursor-pointer">' +
+            '<span class="flex items-center gap-2">' +
+              '<input class="accent-primary-container" type="checkbox" data-category-filter="' + escapeHtml(group.stateKey) + '" value="' + escapeHtml(row.value) + '"' + checked + '/>' +
+              '<span class="font-body-sm text-body-sm">' + escapeHtml(row.label) + '</span>' +
+            '</span>' +
+            (row.count ? '<span class="font-label-sm text-label-sm text-on-surface-variant">' + row.count + '</span>' : '') +
+          '</label>';
+      }).join('');
+    }
+
+    var scrollable = group.dynamic && (group.facetKey === 'boarding_points' || group.facetKey === 'dropping_points');
+    return '<div>' +
+        '<h3 class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider mb-2">' + escapeHtml(group.label) + '</h3>' +
+        '<div class="space-y-1.5' + (scrollable ? ' max-h-48 overflow-y-auto pr-1' : '') + '">' + body + '</div>' +
+      '</div>';
+  }
+
+  function renderCategoryFilters() {
+    if (!categoryFilterSections) return;
+    var config = FILTER_CONFIG[state.category] || [];
+    var panelVisible = !isTransportCategory(state.category)
+      || state.category === 'flight'
+      || state.category === 'bus';
+
+    if (genericFilterSections) {
+      genericFilterSections.classList.toggle('hidden', !panelVisible || config.length > 0 || isTransportCategory(state.category));
+    }
+
+    if (!panelVisible || !config.length) {
+      categoryFilterSections.innerHTML = '';
+      return;
+    }
+    categoryFilterSections.innerHTML = config.map(renderFilterGroup).join('');
+  }
+
+  function resetCategoryFilters() {
+    ALL_CATEGORY_FILTER_STATES.forEach(function (key) {
+      state[key] = Array.isArray(state[key]) ? [] : '';
+    });
+    state.facets = null;
+  }
+
+  function readFilterControls() {
+    if (filterLocationEl) state.filter_location = filterLocationEl.value.trim();
+    state.min_price = minPriceEl.value || '';
+    state.max_price = maxPriceEl.value || '';
+    var selectedRating = document.querySelector('input[name="rating"]:checked');
+    state.min_rating = selectedRating ? (selectedRating.value || '') : '';
+    var availableEl = document.getElementById('filter-available');
+    if (availableEl) state.only_available = !!availableEl.checked;
+    var useGeneric = !genericFilterSections || !genericFilterSections.classList.contains('hidden');
+    state.property_types = useGeneric ? Array.prototype.slice.call(document.querySelectorAll('[data-filter="property_type"]:checked')).map(function (el) { return el.value; }) : [];
+    state.amenities = useGeneric ? Array.prototype.slice.call(document.querySelectorAll('[data-filter="amenity"]:checked')).map(function (el) { return el.value; }) : [];
+
+    (FILTER_CONFIG[state.category] || []).forEach(function (group) {
+      if (group.type === 'range') {
+        var minEl = document.getElementById('filter-' + group.minKey.replace(/_/g, '-'));
+        var maxEl = document.getElementById('filter-' + group.maxKey.replace(/_/g, '-'));
+        state[group.minKey] = minEl ? minEl.value : '';
+        state[group.maxKey] = maxEl ? maxEl.value : '';
+        return;
+      }
+      state[group.stateKey] = Array.prototype.slice.call(
+        document.querySelectorAll('[data-category-filter="' + group.stateKey + '"]:checked')
+      ).map(function (el) { return el.value; });
+    });
+  }
+
+  function closeMobileFilters() {
+    if (window.innerWidth >= 1024 || !filtersPanel || !mobileFiltersBtn) return;
+    filtersPanel.classList.add('hidden');
+    filtersPanel.classList.remove('block');
+    mobileFiltersBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function applyFilters() {
+    applyFormToState();
+    readFilterControls();
+    renderCategoryFilters();
+    syncUrl();
+    fetchResults(true);
+    closeMobileFilters();
+  }
+
   function showLoading(reset) {
     if (reset) {
       list.innerHTML = '';
@@ -722,10 +1088,12 @@ tailwind.config = {
 
   function fetchResults(reset) {
     if (state.loading && !reset) return;
-    // Property filters do not apply to flights, trains and buses.
+    // Flight and bus have their own dynamic filter groups; trains keep the
+    // panel hidden because there is no category-specific filter set.
     var transportMode = isTransportCategory(state.category);
-    if (filtersPanel) filtersPanel.style.display = transportMode ? 'none' : '';
-    if (mobileFiltersBtn) mobileFiltersBtn.classList.toggle('hidden', transportMode);
+    var showFilters = !transportMode || state.category === 'flight' || state.category === 'bus';
+    if (filtersPanel) filtersPanel.style.display = showFilters ? '' : 'none';
+    if (mobileFiltersBtn) mobileFiltersBtn.classList.toggle('hidden', !showFilters);
     if (state.controller) state.controller.abort();
     state.controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var seq = ++state.requestSeq;
@@ -751,8 +1119,7 @@ tailwind.config = {
         var count = data && typeof data.count === 'number' ? data.count : results.length;
         state.count = count;
         state.hasMore = !!(data && data.has_more) && !isTransportCategory(state.category);
-        if (data && data.facets) state.facets = data.facets;
-        else if (!state.facets) state.facets = null;
+        state.facets = (data && data.facets) || null;
 
         errorEl.classList.add('hidden');
         if (reset) list.innerHTML = '';
@@ -765,7 +1132,8 @@ tailwind.config = {
           emptyHint.textContent = 'Try a different destination, date range, category or price range.';
           list.innerHTML = '';
         }
-        if (state.facets && !isTransportCategory(state.category)) renderFacets(state.facets);
+        if (!transportMode) renderFacets(state.facets);
+        renderCategoryFilters();
         setSummary(count);
       })
       .catch(function (err) {
@@ -786,8 +1154,10 @@ tailwind.config = {
   }
 
   function applyFormToState() {
+    var previousCategory = state.category;
     state.destination = destinationInput.value.trim();
     state.category = normalizeCategory(categoryInput.value);
+    if (state.category !== previousCategory) resetCategoryFilters();
     state.check_in = checkInInput.value || '';
     state.check_out = checkOutInput.value || '';
     state.rooms = roomsInput.value || '';
@@ -807,23 +1177,24 @@ tailwind.config = {
     state.min_rating = '';
     state.only_available = true;
     state.sort = 'popularity';
+    state.filter_location = '';
+    resetCategoryFilters();
     minPriceEl.value = '';
     maxPriceEl.value = '';
     sortSelect.value = 'popularity';
+    if (filterLocationEl) filterLocationEl.value = '';
     document.getElementById('filter-available').checked = true;
     document.querySelectorAll('input[name="rating"]').forEach(function (radio) { radio.checked = radio.value === ''; });
+    renderCategoryFilters();
   }
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    applyFormToState();
-    syncUrl();
-    fetchResults(true);
+    applyFilters();
   });
 
   document.getElementById('filter-price-apply').addEventListener('click', function () {
-    state.min_price = minPriceEl.value || '';
-    state.max_price = maxPriceEl.value || '';
+    readFilterControls();
     syncUrl();
     fetchResults(true);
   });
@@ -841,27 +1212,20 @@ tailwind.config = {
     }
   });
 
-  filtersPanel.addEventListener('change', function (event) {
-    var target = event.target;
-    if (!target) return;
-    if (target.getAttribute('data-filter') === 'property_type') {
-      state.property_types = Array.prototype.slice.call(document.querySelectorAll('[data-filter="property_type"]:checked')).map(function (el) { return el.value; });
-      syncUrl();
-      fetchResults(true);
-    } else if (target.getAttribute('data-filter') === 'amenity') {
-      state.amenities = Array.prototype.slice.call(document.querySelectorAll('[data-filter="amenity"]:checked')).map(function (el) { return el.value; });
-      syncUrl();
-      fetchResults(true);
-    } else if (target.name === 'rating') {
-      state.min_rating = target.value || '';
-      syncUrl();
-      fetchResults(true);
-    } else if (target.id === 'filter-available') {
-      state.only_available = !!target.checked;
-      syncUrl();
-      fetchResults(true);
-    }
+  filtersPanel.addEventListener('change', function () {
+    // Selections are staged in state; results update only when Apply is clicked.
+    readFilterControls();
   });
+
+  if (applyFiltersBtn) applyFiltersBtn.addEventListener('click', applyFilters);
+  if (resetFiltersBtn) {
+    resetFiltersBtn.addEventListener('click', function () {
+      resetFilters();
+      syncUrl();
+      fetchResults(true);
+      closeMobileFilters();
+    });
+  }
 
   sortSelect.addEventListener('change', function () {
     state.sort = sortSelect.value || 'popularity';
@@ -923,6 +1287,7 @@ tailwind.config = {
   // Load the page state from the URL so a refresh keeps every filter.
   vendorBusinessName().then(function (vendorName) {
     readState(vendorName);
+    renderCategoryFilters();
     syncUrl();
     if (state.check_in) {
       checkInInput.min = '';

@@ -1,20 +1,23 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your Profile | Tripway</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
 
   <!-- Global notifications (toasts) -->
   {% include 'partials/notifications.html' %}
-  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261106"/>
-  <link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261106" />
+  <link href="{% static 'css/global.css' %}?v=20261106" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">
@@ -45,1689 +48,2088 @@
     };
   </script>
   <style>
-    .account-nav__list { flex-direction: column; }
-    @media (max-width: 1024px) {
-      .account-nav__list { flex-direction: row; overflow-x: auto; }
-      .account-nav__item { flex: none; }
+    .account-nav__list {
+      flex-direction: column;
     }
-    .nav-item-label { display: inline; }
-    @media (max-width: 1024px) { .nav-item-label { display: inline; } }
+
+    @media (max-width: 1024px) {
+      .account-nav__list {
+        flex-direction: row;
+        overflow-x: auto;
+      }
+
+      .account-nav__item {
+        flex: none;
+      }
+    }
+
+    .nav-item-label {
+      display: inline;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-item-label {
+        display: inline;
+      }
+    }
   </style>
 </head>
+
 <body class="bg-surface font-body text-on-surface antialiased auth-pending">
 
-<!-- ===== Header ===== -->
-{% include 'partials/global_header.html' %}
+  <!-- ===== Header ===== -->
+  {% include 'partials/global_header.html' %}
 
-<!-- ===== Main ===== -->
-<main class="pt-20 pb-16">
-  <div class="max-w-[1120px] mx-auto px-6">
+  <!-- ===== Main ===== -->
+  <main class="pt-20 pb-16">
+    <div class="max-w-[1120px] mx-auto px-6">
 
-    <div class="pt-10 pb-6">
-      <p class="text-xs font-bold tracking-[0.14em] uppercase text-on-secondary-container mb-2">Account</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Your profile</h1>
-      <p class="text-sm sm:text-base text-on-surface-variant mt-2">
-        Manage your identity, travel preferences, companions, bookings, payments and security in one place.
-      </p>
-    </div>
-
-    <div class="account-layout">
-
-      <!-- Left column: summary card + navigation -->
-      <div class="space-y-4">
-        <aside class="card p-6 lg:sticky lg:top-24">
-          <div class="flex items-center gap-4">
-            <div id="profile-avatar" class="avatar avatar--lg" aria-hidden="true">T</div>
-            <div class="min-w-0">
-              <p id="summary-name" class="font-bold text-lg leading-tight truncate">Traveller</p>
-              <p id="summary-email" class="text-sm text-on-surface-variant truncate">—</p>
-            </div>
-          </div>
-
-          <dl class="mt-6 space-y-3 text-sm">
-            <div class="flex items-center justify-between gap-3">
-              <dt class="text-on-surface-variant">Member since</dt>
-              <dd id="summary-since" class="font-semibold">—</dd>
-            </div>
-            <div class="flex items-center justify-between gap-3">
-              <dt class="text-on-surface-variant">Account</dt>
-              <dd id="summary-role" class="badge">Traveller</dd>
-            </div>
-            <div class="flex items-center justify-between gap-3">
-              <dt class="text-on-surface-variant">Phone</dt>
-              <dd id="summary-phone" class="font-semibold truncate">—</dd>
-            </div>
-          </dl>
-
-          <div class="mt-6 pt-6 border-t border-outline-variant/60 space-y-2">
-            <a class="btn-secondary w-full" href="/home/">
-              <span class="material-symbols-outlined text-lg">explore</span>
-              Back to Explore
-            </a>
-            <button id="aside-logout" class="btn-ghost w-full justify-center" type="button">
-              <span class="material-symbols-outlined text-lg">logout</span>
-              Sign out
-            </button>
-          </div>
-        </aside>
-
-        <nav class="card p-3 account-nav" aria-label="Profile sections">
-          <div class="account-nav__list flex gap-1">
-            <button type="button" class="account-nav__item active" data-section="personal"><span class="material-symbols-outlined">badge</span><span class="nav-item-label">Personal Details</span></button>
-            <button type="button" class="account-nav__item" data-section="travel"><span class="material-symbols-outlined">flight_takeoff</span><span class="nav-item-label">Travel Preferences</span></button>
-            <button type="button" class="account-nav__item" data-section="emergency"><span class="material-symbols-outlined">emergency</span><span class="nav-item-label">Emergency Contact</span></button>
-            <button type="button" class="account-nav__item" data-section="travellers"><span class="material-symbols-outlined">group</span><span class="nav-item-label">Saved Travellers</span></button>
-            <button type="button" class="account-nav__item" data-section="bookings"><span class="material-symbols-outlined">luggage</span><span class="nav-item-label">My Bookings</span></button>
-            <button type="button" class="account-nav__item" data-section="wishlist"><span class="material-symbols-outlined">favorite</span><span class="nav-item-label">Wishlist &amp; Saved Places</span></button>
-            <button type="button" class="account-nav__item" data-section="payments"><span class="material-symbols-outlined">payments</span><span class="nav-item-label">Payment Methods</span></button>
-            <button type="button" class="account-nav__item" data-section="notifications"><span class="material-symbols-outlined">notifications</span><span class="nav-item-label">Notifications</span></button>
-            <button type="button" class="account-nav__item" data-section="security"><span class="material-symbols-outlined">lock</span><span class="nav-item-label">Security &amp; Login</span></button>
-            <button type="button" class="account-nav__item" data-section="privacy"><span class="material-symbols-outlined">privacy_tip</span><span class="nav-item-label">Privacy &amp; Account</span></button>
-          </div>
-        </nav>
+      <div class="pt-10 pb-6">
+        <p class="text-xs font-bold tracking-[0.14em] uppercase text-on-secondary-container mb-2">Account</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Your profile</h1>
+        <p class="text-sm sm:text-base text-on-surface-variant mt-2">
+          Manage your identity, travel preferences, companions, bookings, payments and security in one place.
+        </p>
       </div>
 
-      <!-- Right: sections -->
-      <div class="space-y-6">
+      <div class="account-layout">
 
-        <!-- 1 Personal details -->
-        <section class="card p-6 sm:p-8 account-section active" id="section-personal">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Personal details</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Used on tickets and booking confirmations.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">badge</span>
-          </div>
-
-          <div class="profile-photo-wrap mb-6">
-            <div class="profile-photo-preview" id="photo-preview">T</div>
-            <div>
-              <p class="field-label">Profile photo</p>
-              <p class="field-hint mb-2">PNG or JPG, max 5MB. Shown on your dashboard.</p>
-              <label class="btn-secondary" style="cursor:pointer" for="photo-input">
-                <span class="material-symbols-outlined text-lg">photo_camera</span> Change photo
-              </label>
-              <input type="file" id="photo-input" accept="image/*" hidden/>
-            </div>
-          </div>
-
-          <form id="profile-form" novalidate>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="field">
-                <label class="field-label" for="first_name">First name</label>
-                <input class="field-input" id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="100" required/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="last_name">Last name</label>
-                <input class="field-input" id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="100" required/>
-              </div>
-              <div class="field sm:col-span-2">
-                <label class="field-label" for="email">Email address</label>
-                <input class="field-input" id="email" name="email" type="email" autocomplete="email" readonly/>
-                <p class="field-hint">Your sign-in email. Contact support to change it.</p>
-              </div>
-              <div class="field">
-                <label class="field-label" for="phone_number">Mobile number</label>
-                <input class="field-input" id="phone_number" name="phone_number" type="tel" autocomplete="tel" maxlength="20" placeholder="+91 98765 43210"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="date_of_birth">Date of birth</label>
-                <input class="field-input" id="date_of_birth" name="date_of_birth" type="date"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="gender">Gender</label>
-                <select class="field-input" id="gender" name="gender">
-                  <option value="">Not specified</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
-                  <option value="prefer_not_to_say">Prefer not to say</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field-label" for="country">Country</label>
-                <input class="field-input" id="country" name="country" type="text" maxlength="100" placeholder="India"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="state">State</label>
-                <input class="field-input" id="state" name="state" type="text" maxlength="100"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="city">City</label>
-                <input class="field-input" id="city" name="city" type="text" maxlength="100"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="pin_code">PIN code</label>
-                <input class="field-input" id="pin_code" name="pin_code" type="text" maxlength="20" autocomplete="postal-code"/>
-              </div>
-              <div class="field sm:col-span-2">
-                <label class="field-label" for="address">Address</label>
-                <textarea class="field-input field-textarea" id="address" name="address" rows="2" maxlength="255" autocomplete="street-address"></textarea>
+        <!-- Left column: summary card + navigation -->
+        <div class="space-y-4">
+          <aside class="card p-6 lg:sticky lg:top-24">
+            <div class="flex items-center gap-4">
+              <div id="profile-avatar" class="avatar avatar--lg" aria-hidden="true">T</div>
+              <div class="min-w-0">
+                <p id="summary-name" class="font-bold text-lg leading-tight truncate">Traveller</p>
+                <p id="summary-email" class="text-sm text-on-surface-variant truncate">—</p>
               </div>
             </div>
 
-            <div class="flex items-center justify-end gap-3 mt-6">
-              <button class="btn-ghost" type="button" id="profile-edit">
-                <span class="material-symbols-outlined text-lg">edit</span> Edit profile
-              </button>
-              <button class="btn-ghost" type="button" id="profile-cancel" hidden>Cancel</button>
-              <button class="btn-primary" type="submit" id="profile-save">
-                <span class="material-symbols-outlined text-lg">save</span> Save changes
+            <dl class="mt-6 space-y-3 text-sm">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-on-surface-variant">Member since</dt>
+                <dd id="summary-since" class="font-semibold">—</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-on-surface-variant">Account</dt>
+                <dd id="summary-role" class="badge">Traveller</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-on-surface-variant">Phone</dt>
+                <dd id="summary-phone" class="font-semibold truncate">—</dd>
+              </div>
+            </dl>
+
+            <div class="mt-6 pt-6 border-t border-outline-variant/60 space-y-2">
+              <a class="btn-secondary w-full" href="/home/">
+                <span class="material-symbols-outlined text-lg">explore</span>
+                Back to Explore
+              </a>
+              <button id="aside-logout" class="btn-ghost w-full justify-center" type="button">
+                <span class="material-symbols-outlined text-lg">logout</span>
+                Sign out
               </button>
             </div>
-          </form>
-        </section>
+          </aside>
 
-        <!-- 2 Travel preferences -->
-        <section class="card p-6 sm:p-8 account-section" id="section-travel">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Travel preferences</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Speeds up check-in and helps us reach someone in an emergency.</p>
+          <nav class="card p-3 account-nav" aria-label="Profile sections">
+            <div class="account-nav__list flex gap-1">
+              <button type="button" class="account-nav__item active" data-section="personal"><span
+                  class="material-symbols-outlined">badge</span><span class="nav-item-label">Personal
+                  Details</span></button>
+              <button type="button" class="account-nav__item" data-section="emergency"><span
+                  class="material-symbols-outlined">emergency</span><span class="nav-item-label">Emergency
+                  Contact</span></button>
+              <button type="button" class="account-nav__item" data-section="bookings"><span
+                  class="material-symbols-outlined">luggage</span><span class="nav-item-label">My
+                  Bookings</span></button>
+              <button type="button" class="account-nav__item" data-section="wishlist"><span
+                  class="material-symbols-outlined">favorite</span><span class="nav-item-label">Wishlist &amp; Saved
+                  Places</span></button>
+              <button type="button" class="account-nav__item" data-section="payments"><span
+                  class="material-symbols-outlined">payments</span><span class="nav-item-label">Payment
+                  Methods</span></button>
+              <!-- <button type="button" class="account-nav__item" data-section="notifications"><span class="material-symbols-outlined">notifications</span><span class="nav-item-label">Notifications</span></button> -->
+              <button type="button" class="account-nav__item" data-section="security"><span
+                  class="material-symbols-outlined">lock</span><span class="nav-item-label">Security &amp;
+                  Login</span></button>
+              <button type="button" class="account-nav__item" data-section="privacy"><span
+                  class="material-symbols-outlined">privacy_tip</span><span class="nav-item-label">Privacy &amp;
+                  Account</span></button>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">luggage</span>
-          </div>
+          </nav>
+        </div>
 
-          <form id="travel-form" novalidate>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="field sm:col-span-2">
-                <label class="field-label" for="preferred_destinations">Preferred destinations</label>
-                <textarea class="field-input field-textarea" id="preferred_destinations" name="preferred_destinations" rows="2" maxlength="500" placeholder="e.g. Patagonia, Kyoto, Dolomites"></textarea>
+        <!-- Right: sections -->
+        <div class="space-y-6">
+
+          <!-- 1 Personal details -->
+          <section class="card p-6 sm:p-8 account-section active" id="section-personal">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Personal details</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Used on tickets and booking confirmations.</p>
               </div>
-              <div class="field">
-                <label class="field-label" for="trip_type">Travel type</label>
-                <select class="field-input" id="trip_type" name="trip_type">
-                  <option value="">Not specified</option>
-                  <option value="Leisure">Leisure</option>
-                  <option value="Business">Business</option>
-                  <option value="Adventure">Adventure</option>
-                  <option value="Family">Family</option>
-                  <option value="Solo">Solo</option>
-                  <option value="Honeymoon">Honeymoon</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field-label" for="accommodation_preferences">Accommodation preferences</label>
-                <input class="field-input" id="accommodation_preferences" name="accommodation_preferences" type="text" maxlength="150" placeholder="e.g. Boutique eco-lodge, window view"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="transport_preferences">Transport preferences</label>
-                <input class="field-input" id="transport_preferences" name="transport_preferences" type="text" maxlength="150" placeholder="e.g. Direct flights, window seat"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="budget_range">Budget range</label>
-                <select class="field-input" id="budget_range" name="budget_range">
-                  <option value="">Not specified</option>
-                  <option value="budget">Budget</option>
-                  <option value="mid">Mid-range</option>
-                  <option value="premium">Premium</option>
-                  <option value="luxury">Luxury</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field-label" for="food_preferences">Food preferences</label>
-                <input class="field-input" id="food_preferences" name="food_preferences" type="text" maxlength="150" placeholder="e.g. Vegetarian, gluten-free"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="preferred_language">Preferred language</label>
-                <input class="field-input" id="preferred_language" name="preferred_language" type="text" maxlength="50" placeholder="e.g. English, Hindi"/>
-              </div>
-              <div class="field sm:col-span-2">
-                <label class="field-label" for="favourite_activities">Favourite activities</label>
-                <textarea class="field-input field-textarea" id="favourite_activities" name="favourite_activities" rows="2" maxlength="500" placeholder="e.g. Hiking, scuba, wildlife safaris"></textarea>
-              </div>
-              <div class="field">
-                <label class="field-label" for="pnr_number">Most recent PNR</label>
-                <input class="field-input uppercase" id="pnr_number" name="pnr_number" type="text" maxlength="50" placeholder="ABC123"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="flight_seat_number">Preferred seat</label>
-                <input class="field-input uppercase" id="flight_seat_number" name="flight_seat_number" type="text" maxlength="20" placeholder="12A"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="luggage_weight">Luggage weight (kg)</label>
-                <input class="field-input" id="luggage_weight" name="luggage_weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="23"/>
+              <span class="material-symbols-outlined text-on-surface-variant">badge</span>
+            </div>
+
+            <div class="profile-photo-wrap mb-6">
+              <div class="profile-photo-preview" id="photo-preview">T</div>
+              <div>
+                <p class="field-label">Profile photo</p>
+                <p class="field-hint mb-2">PNG or JPG, max 5MB. Shown on your dashboard.</p>
+                <label class="btn-secondary" style="cursor:pointer" for="photo-input">
+                  <span class="material-symbols-outlined text-lg">photo_camera</span> Change photo
+                </label>
+                <input type="file" id="photo-input" accept="image/*" hidden />
               </div>
             </div>
 
-            <div class="flex items-center justify-end gap-3 mt-6">
-              <button class="btn-ghost" type="reset" id="travel-reset">Reset</button>
-              <button class="btn-primary" type="submit" id="travel-save">
-                <span class="material-symbols-outlined text-lg">save</span> Save preferences
-              </button>
-            </div>
-          </form>
-        </section>
+            <form id="profile-form" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="field">
+                  <label class="field-label" for="first_name">First name</label>
+                  <input class="field-input" id="first_name" name="first_name" type="text" autocomplete="given-name"
+                    maxlength="100" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="last_name">Last name</label>
+                  <input class="field-input" id="last_name" name="last_name" type="text" autocomplete="family-name"
+                    maxlength="100" required />
+                </div>
+                <div class="field sm:col-span-2">
+                  <label class="field-label" for="email">Email address</label>
+                  <input class="field-input" id="email" name="email" type="email" autocomplete="email" readonly />
+                  <p class="field-hint">Your sign-in email. Contact support to change it.</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="phone_number">Mobile number</label>
+                  <input class="field-input" id="phone_number" name="phone_number" type="tel" autocomplete="tel"
+                    maxlength="20" placeholder="+91 98765 43210" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="date_of_birth">Date of birth</label>
+                  <input class="field-input" id="date_of_birth" name="date_of_birth" type="date" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="gender">Gender</label>
+                  <select class="field-input" id="gender" name="gender">
+                    <option value="">Not specified</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other</option>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="country">Country</label>
+                  <input class="field-input" id="country" name="country" type="text" maxlength="100"
+                    placeholder="India" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="state">State</label>
+                  <input class="field-input" id="state" name="state" type="text" maxlength="100" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="city">City</label>
+                  <input class="field-input" id="city" name="city" type="text" maxlength="100" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="pin_code">PIN code</label>
+                  <input class="field-input" id="pin_code" name="pin_code" type="text" maxlength="20"
+                    autocomplete="postal-code" />
+                </div>
+                <div class="field sm:col-span-2">
+                  <label class="field-label" for="address">Address</label>
+                  <textarea class="field-input field-textarea" id="address" name="address" rows="2" maxlength="255"
+                    autocomplete="street-address"></textarea>
+                </div>
+              </div>
 
-        <!-- 3 Emergency contact -->
-        <section class="card p-6 sm:p-8 account-section" id="section-emergency">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Emergency contact</h2>
-              <p class="text-sm text-on-surface-variant mt-1">We only contact them if we cannot reach you during a trip.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">emergency</span>
-          </div>
+              <div class="flex items-center justify-end gap-3 mt-6">
+                <button class="btn-ghost" type="button" id="profile-edit">
+                  <span class="material-symbols-outlined text-lg">edit</span> Edit profile
+                </button>
+                <button class="btn-ghost" type="button" id="profile-cancel" hidden>Cancel</button>
+                <button class="btn-primary" type="submit" id="profile-save">
+                  <span class="material-symbols-outlined text-lg">save</span> Save changes
+                </button>
+              </div>
+            </form>
+          </section>
 
-          <form id="emergency-form" novalidate>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="field">
-                <label class="field-label" for="emergency_contact_name">Contact name</label>
-                <input class="field-input" id="emergency_contact_name" name="emergency_contact_name" type="text" maxlength="150"/>
+          <!-- 2 Travel preferences -->
+          <section class="card p-6 sm:p-8 account-section" id="section-travel">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Travel preferences</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Speeds up check-in and helps us reach someone in an
+                  emergency.</p>
               </div>
-              <div class="field">
-                <label class="field-label" for="emergency_relationship">Relationship</label>
-                <input class="field-input" id="emergency_relationship" name="emergency_relationship" type="text" maxlength="100" placeholder="e.g. Spouse, Parent"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="emergency_number">Phone number</label>
-                <input class="field-input" id="emergency_number" name="emergency_number" type="tel" maxlength="20" placeholder="+91 90000 00000"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="emergency_alt_number">Alternative phone</label>
-                <input class="field-input" id="emergency_alt_number" name="emergency_alt_number" type="tel" maxlength="20" placeholder="+91 90000 00001"/>
-              </div>
-              <div class="field sm:col-span-2">
-                <label class="field-label" for="emergency_email">Email address</label>
-                <input class="field-input" id="emergency_email" name="emergency_email" type="email" maxlength="150"/>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 mt-6">
-              <button class="btn-ghost" type="reset" id="emergency-reset">Reset</button>
-              <button class="btn-primary" type="submit" id="emergency-save">
-                <span class="material-symbols-outlined text-lg">save</span> Save contact
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <!-- 4 Saved travellers -->
-        <section class="card p-6 sm:p-8 account-section" id="section-travellers">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Saved travellers</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Add family members and travel companions for faster check-in.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">group</span>
-          </div>
-
-          <div id="travellers-list" class="space-y-3 mb-6">
-            <p class="text-sm text-on-surface-variant">Loading travellers…</p>
-          </div>
-
-          <form id="traveller-form" novalidate>
-            <input type="hidden" id="traveller-id" value=""/>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="field">
-                <label class="field-label" for="traveller-name">Full name</label>
-                <input class="field-input" id="traveller-name" type="text" maxlength="150" required/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-dob">Date of birth</label>
-                <input class="field-input" id="traveller-dob" type="date"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-gender">Gender</label>
-                <select class="field-input" id="traveller-gender">
-                  <option value="">Not specified</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
-                  <option value="prefer_not_to_say">Prefer not to say</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-nationality">Nationality</label>
-                <input class="field-input" id="traveller-nationality" type="text" maxlength="100"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-relationship">Relationship</label>
-                <input class="field-input" id="traveller-relationship" type="text" maxlength="100" placeholder="e.g. Spouse, Child, Parent"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-passport">Passport number (if required)</label>
-                <input class="field-input uppercase" id="traveller-passport" type="text" maxlength="50"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-passport-expiry">Passport expiry</label>
-                <input class="field-input" id="traveller-passport-expiry" type="date"/>
-              </div>
-              <div class="field">
-                <label class="field-label" for="traveller-assistance">Special assistance requirements</label>
-                <input class="field-input" id="traveller-assistance" type="text" maxlength="500" placeholder="e.g. Wheelchair, dietary needs"/>
-              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">luggage</span>
             </div>
 
-            <div class="flex items-center justify-end gap-3 mt-6">
-              <button class="btn-ghost" type="button" id="traveller-cancel" hidden>Cancel edit</button>
-              <button class="btn-primary" type="submit" id="traveller-save">
-                <span class="material-symbols-outlined text-lg">add</span> <span id="traveller-save-label">Add traveller</span>
-              </button>
+            <form id="travel-form" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="field sm:col-span-2">
+                  <label class="field-label" for="preferred_destinations">Preferred destinations</label>
+                  <textarea class="field-input field-textarea" id="preferred_destinations" name="preferred_destinations"
+                    rows="2" maxlength="500" placeholder="e.g. Patagonia, Kyoto, Dolomites"></textarea>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="trip_type">Travel type</label>
+                  <select class="field-input" id="trip_type" name="trip_type">
+                    <option value="">Not specified</option>
+                    <option value="Leisure">Leisure</option>
+                    <option value="Business">Business</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Family">Family</option>
+                    <option value="Solo">Solo</option>
+                    <option value="Honeymoon">Honeymoon</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="accommodation_preferences">Accommodation preferences</label>
+                  <input class="field-input" id="accommodation_preferences" name="accommodation_preferences" type="text"
+                    maxlength="150" placeholder="e.g. Boutique eco-lodge, window view" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="transport_preferences">Transport preferences</label>
+                  <input class="field-input" id="transport_preferences" name="transport_preferences" type="text"
+                    maxlength="150" placeholder="e.g. Direct flights, window seat" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="budget_range">Budget range</label>
+                  <select class="field-input" id="budget_range" name="budget_range">
+                    <option value="">Not specified</option>
+                    <option value="budget">Budget</option>
+                    <option value="mid">Mid-range</option>
+                    <option value="premium">Premium</option>
+                    <option value="luxury">Luxury</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="food_preferences">Food preferences</label>
+                  <input class="field-input" id="food_preferences" name="food_preferences" type="text" maxlength="150"
+                    placeholder="e.g. Vegetarian, gluten-free" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="preferred_language">Preferred language</label>
+                  <input class="field-input" id="preferred_language" name="preferred_language" type="text"
+                    maxlength="50" placeholder="e.g. English, Hindi" />
+                </div>
+                <div class="field sm:col-span-2">
+                  <label class="field-label" for="favourite_activities">Favourite activities</label>
+                  <textarea class="field-input field-textarea" id="favourite_activities" name="favourite_activities"
+                    rows="2" maxlength="500" placeholder="e.g. Hiking, scuba, wildlife safaris"></textarea>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="pnr_number">Most recent PNR</label>
+                  <input class="field-input uppercase" id="pnr_number" name="pnr_number" type="text" maxlength="50"
+                    placeholder="ABC123" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="flight_seat_number">Preferred seat</label>
+                  <input class="field-input uppercase" id="flight_seat_number" name="flight_seat_number" type="text"
+                    maxlength="20" placeholder="12A" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="luggage_weight">Luggage weight (kg)</label>
+                  <input class="field-input" id="luggage_weight" name="luggage_weight" type="number" min="0" max="100"
+                    step="1" inputmode="numeric" placeholder="23" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-3 mt-6">
+                <button class="btn-ghost" type="reset" id="travel-reset">Reset</button>
+                <button class="btn-primary" type="submit" id="travel-save">
+                  <span class="material-symbols-outlined text-lg">save</span> Save preferences
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 3 Emergency contact -->
+          <section class="card p-6 sm:p-8 account-section" id="section-emergency">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Emergency contact</h2>
+                <p class="text-sm text-on-surface-variant mt-1">We only contact them if we cannot reach you during a
+                  trip.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">emergency</span>
             </div>
-          </form>
-        </section>
 
-        <!-- 5 My bookings -->
-        <section class="card p-6 sm:p-8 account-section" id="section-bookings">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">My bookings</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Your trip history, tickets and invoices.</p>
+            <form id="emergency-form" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="field">
+                  <label class="field-label" for="emergency_contact_name">Contact name</label>
+                  <input class="field-input" id="emergency_contact_name" name="emergency_contact_name" type="text"
+                    maxlength="150" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emergency_relationship">Relationship</label>
+                  <input class="field-input" id="emergency_relationship" name="emergency_relationship" type="text"
+                    maxlength="100" placeholder="e.g. Spouse, Parent" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emergency_number">Phone number</label>
+                  <input class="field-input" id="emergency_number" name="emergency_number" type="tel" maxlength="20"
+                    placeholder="+91 90000 00000" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emergency_alt_number">Alternative phone</label>
+                  <input class="field-input" id="emergency_alt_number" name="emergency_alt_number" type="tel"
+                    maxlength="20" placeholder="+91 90000 00001" />
+                </div>
+                <div class="field sm:col-span-2">
+                  <label class="field-label" for="emergency_email">Email address</label>
+                  <input class="field-input" id="emergency_email" name="emergency_email" type="email" maxlength="150" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-3 mt-6">
+                <button class="btn-ghost" type="reset" id="emergency-reset">Reset</button>
+                <button class="btn-primary" type="submit" id="emergency-save">
+                  <span class="material-symbols-outlined text-lg">save</span> Save contact
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 4 Saved travellers -->
+          <section class="card p-6 sm:p-8 account-section" id="section-travellers">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Saved travellers</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Add family members and travel companions for faster
+                  check-in.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">group</span>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">luggage</span>
-          </div>
 
-          <div class="stat-grid">
-            <div class="stat-box"><div class="num" id="stat-total">—</div><div class="lbl">Total bookings</div></div>
-            <div class="stat-box"><div class="num" id="stat-upcoming">—</div><div class="lbl">Upcoming trips</div></div>
-            <div class="stat-box"><div class="num" id="stat-completed">—</div><div class="lbl">Completed trips</div></div>
-            <div class="stat-box"><div class="num" id="stat-cancelled">—</div><div class="lbl">Cancelled</div></div>
-            <div class="stat-box"><div class="num" id="stat-pending">—</div><div class="lbl">Pending</div></div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="data-table" style="min-width:640px">
-              <thead>
-                <tr>
-                  <th>Booking</th>
-                  <th>Dates</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Downloads</th>
-                </tr>
-              </thead>
-              <tbody id="bookings-body">
-                <tr><td colspan="5" class="text-center py-8 text-on-surface-variant">Loading bookings…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 6 Wishlist -->
-        <section class="card p-6 sm:p-8 account-section" id="section-wishlist">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Wishlist &amp; saved places</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Saved stays, destinations, flights, treks, adventures and car rentals.</p>
+            <div id="travellers-list" class="space-y-3 mb-6">
+              <p class="text-sm text-on-surface-variant">Loading travellers…</p>
             </div>
-            <span class="material-symbols-outlined text-on-surface-variant">favorite</span>
-          </div>
 
-          <div class="flex items-center gap-3 mb-4 flex-wrap">
-            <label class="field-label" for="wishlist-filter">Show</label>
-            <select class="field-input" id="wishlist-filter" style="max-width:220px">
-              <option value="">All saved places</option>
-              <option value="stay">Saved Hotels / Stays</option>
-              <option value="destination">Saved Destinations</option>
-              <option value="flight">Saved Flights</option>
-              <option value="trek">Saved Treks</option>
-              <option value="adventure">Saved Adventures</option>
-              <option value="car_rental">Saved Car Rentals</option>
-              <option value="multi_city">Saved Multi-City</option>
-            </select>
-          </div>
+            <form id="traveller-form" novalidate>
+              <input type="hidden" id="traveller-id" value="" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="field">
+                  <label class="field-label" for="traveller-name">Full name</label>
+                  <input class="field-input" id="traveller-name" type="text" maxlength="150" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-dob">Date of birth</label>
+                  <input class="field-input" id="traveller-dob" type="date" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-gender">Gender</label>
+                  <select class="field-input" id="traveller-gender">
+                    <option value="">Not specified</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other</option>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-nationality">Nationality</label>
+                  <input class="field-input" id="traveller-nationality" type="text" maxlength="100" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-relationship">Relationship</label>
+                  <input class="field-input" id="traveller-relationship" type="text" maxlength="100"
+                    placeholder="e.g. Spouse, Child, Parent" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-passport">Passport number (if required)</label>
+                  <input class="field-input uppercase" id="traveller-passport" type="text" maxlength="50" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-passport-expiry">Passport expiry</label>
+                  <input class="field-input" id="traveller-passport-expiry" type="date" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="traveller-assistance">Special assistance requirements</label>
+                  <input class="field-input" id="traveller-assistance" type="text" maxlength="500"
+                    placeholder="e.g. Wheelchair, dietary needs" />
+                </div>
+              </div>
 
-          <div id="wishlist-grid" class="wishlist-grid">
-            <p class="text-sm text-on-surface-variant">Loading wishlist…</p>
-          </div>
+              <div class="flex items-center justify-end gap-3 mt-6">
+                <button class="btn-ghost" type="button" id="traveller-cancel" hidden>Cancel edit</button>
+                <button class="btn-primary" type="submit" id="traveller-save">
+                  <span class="material-symbols-outlined text-lg">add</span> <span id="traveller-save-label">Add
+                    traveller</span>
+                </button>
+              </div>
+            </form>
+          </section>
 
-          <form id="wishlist-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-outline-variant/60" novalidate>
-            <div class="field">
-              <label class="field-label" for="wl-type">Category</label>
-              <select class="field-input" id="wl-type">
-                <option value="stay">Stay / Lodge</option>
-                <option value="flight">Flight</option>
-                <option value="trek">Guided Trek</option>
-                <option value="adventure">Adventure Tour</option>
-                <option value="car_rental">Car Rental</option>
-                <option value="multi_city">Multi-City Trip</option>
-                <option value="destination">Destination</option>
+          <!-- 5 My bookings -->
+          <section class="card p-6 sm:p-8 account-section" id="section-bookings">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">My bookings</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Your trip history, tickets and invoices.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">luggage</span>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="num" id="stat-total">—</div>
+                <div class="lbl">Total bookings</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-upcoming">—</div>
+                <div class="lbl">Upcoming trips</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-completed">—</div>
+                <div class="lbl">Completed trips</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-cancelled">—</div>
+                <div class="lbl">Cancelled</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-pending">—</div>
+                <div class="lbl">Pending</div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="data-table" style="min-width:640px">
+                <thead>
+                  <tr>
+                    <th>Booking</th>
+                    <th>Dates</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Downloads</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-body">
+                  <tr>
+                    <td colspan="5" class="text-center py-8 text-on-surface-variant">Loading bookings…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 6 Wishlist -->
+          <section class="card p-6 sm:p-8 account-section" id="section-wishlist">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Wishlist &amp; saved places</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Saved stays, destinations, flights, treks, adventures
+                  and car rentals.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">favorite</span>
+            </div>
+
+            <div class="flex items-center gap-3 mb-4 flex-wrap">
+              <label class="field-label" for="wishlist-filter">Show</label>
+              <select class="field-input" id="wishlist-filter" style="max-width:220px">
+                <option value="">All saved places</option>
+                <option value="stay">Saved Hotels / Stays</option>
+                <option value="destination">Saved Destinations</option>
+                <option value="flight">Saved Flights</option>
+                <option value="trek">Saved Treks</option>
+                <option value="adventure">Saved Adventures</option>
+                <option value="car_rental">Saved Car Rentals</option>
+                <option value="multi_city">Saved Multi-City</option>
               </select>
             </div>
-            <div class="field">
-              <label class="field-label" for="wl-name">Name</label>
-              <input class="field-input" id="wl-name" type="text" maxlength="200" placeholder="e.g. Alpine Glacier Lodge" required/>
-            </div>
-            <div class="field sm:col-span-2">
-              <label class="field-label" for="wl-location">Location / destination</label>
-              <input class="field-input" id="wl-location" type="text" maxlength="200"/>
-            </div>
-            <div class="field">
-              <label class="field-label" for="wl-price">Price (USD, optional)</label>
-              <input class="field-input" id="wl-price" type="number" min="0" step="0.01" placeholder="340"/>
-            </div>
-            <div class="flex items-end">
-              <button class="btn-primary w-full" type="submit">
-                <span class="material-symbols-outlined text-lg">favorite</span> Save to wishlist
-              </button>
-            </div>
-          </form>
-        </section>
 
-        <!-- 7 Payment methods -->
-        <section class="card p-6 sm:p-8 account-section" id="section-payments">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Payment methods</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Cards are tokenised and stored securely — raw card numbers and CVV are never saved.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">payments</span>
-          </div>
-
-          <div id="payment-methods-list" class="space-y-3 mb-6">
-            <p class="text-sm text-on-surface-variant">Loading payment methods…</p>
-          </div>
-
-          <form id="payment-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8" novalidate>
-            <div class="field sm:col-span-2">
-              <label class="field-label" for="pm-holder">Name on card</label>
-              <input class="field-input" id="pm-holder" type="text" maxlength="150" autocomplete="cc-name" required/>
-            </div>
-            <div class="field sm:col-span-2">
-              <label class="field-label" for="pm-number">Card number</label>
-              <input class="field-input" id="pm-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" required/>
-              <p class="field-hint">Only the last 4 digits are shown later. CVV is never collected or stored.</p>
-            </div>
-            <div class="field">
-              <label class="field-label" for="pm-month">Expiry month</label>
-              <input class="field-input" id="pm-month" type="number" min="1" max="12" placeholder="MM" required/>
-            </div>
-            <div class="field">
-              <label class="field-label" for="pm-year">Expiry year</label>
-              <input class="field-input" id="pm-year" type="number" min="2026" max="2099" placeholder="YYYY" required/>
-            </div>
-            <div class="flex items-end sm:col-span-2">
-              <button class="btn-primary w-full" type="submit">
-                <span class="material-symbols-outlined text-lg">lock</span> Save card securely
-              </button>
-            </div>
-          </form>
-
-          <h3 class="font-bold text-base mb-3">Payment history</h3>
-          <div class="overflow-x-auto mb-6">
-            <table class="data-table" style="min-width:560px">
-              <thead><tr><th>Booking</th><th>Reason</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
-              <tbody id="payment-history-body">
-                <tr><td colspan="5" class="text-center py-6 text-on-surface-variant">Loading payment history…</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="flex gap-4 flex-wrap">
-            <span class="badge">Preferred method: <span id="preferred-method" class="ml-1">—</span></span>
-          </div>
-        </section>
-
-        <!-- 8 Notifications -->
-        <section class="card p-6 sm:p-8 account-section" id="section-notifications">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Notifications</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Control what we send you. WhatsApp and SMS need your explicit consent below.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
-          </div>
-
-          <form id="notifications-form" novalidate>
-            <div class="toggle-row">
-              <div><div class="toggle-label">Booking emails</div><div class="toggle-sub">Confirmations, tickets and pending notices.</div></div>
-              <input type="checkbox" class="switch" id="pref-booking" name="booking_emails"/>
-            </div>
-            <div class="toggle-row">
-              <div><div class="toggle-label">Payment notifications</div><div class="toggle-sub">Receipts, failures and refund updates.</div></div>
-              <input type="checkbox" class="switch" id="pref-payment" name="payment_notifications"/>
-            </div>
-            <div class="toggle-row">
-              <div><div class="toggle-label">Travel reminders</div><div class="toggle-sub">Reminders before your trip starts.</div></div>
-              <input type="checkbox" class="switch" id="pref-reminder" name="travel_reminders"/>
-            </div>
-            <div class="toggle-row">
-              <div><div class="toggle-label">Cancellation updates</div><div class="toggle-sub">Cancels and reschedules for your bookings.</div></div>
-              <input type="checkbox" class="switch" id="pref-cancel" name="cancellation_updates"/>
-            </div>
-            <div class="toggle-row">
-              <div><div class="toggle-label">Promotional emails</div><div class="toggle-sub">Deals and new trips. Never sent if off.</div></div>
-              <input type="checkbox" class="switch" id="pref-promo" name="promotional_emails"/>
-            </div>
-            <div class="toggle-row">
-              <div><div class="toggle-label">SMS notifications</div><div class="toggle-sub">OTP and urgent trip alerts by SMS.</div></div>
-              <input type="checkbox" class="switch" id="pref-sms" name="sms_notifications"/>
-            </div>
-            <div class="toggle-row">
-              <div><div class="toggle-label">WhatsApp notifications <span class="badge ml-1">consent</span></div><div class="toggle-sub">Trip updates on WhatsApp — only with your consent.</div></div>
-              <input type="checkbox" class="switch" id="pref-whatsapp" name="whatsapp_notifications"/>
+            <div id="wishlist-grid" class="wishlist-grid">
+              <p class="text-sm text-on-surface-variant">Loading wishlist…</p>
             </div>
 
-            <div class="flex items-center justify-end gap-3 mt-6">
-              <button class="btn-primary" type="submit">
-                <span class="material-symbols-outlined text-lg">save</span> Save preferences
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <!-- 9 Security -->
-        <section class="card p-6 sm:p-8 account-section" id="section-security">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Security &amp; login</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Protect your account across devices.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">lock</span>
-          </div>
-
-          <h3 class="font-bold text-base mb-3">Change password</h3>
-          <form id="password-form" novalidate class="mb-8">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <form id="wishlist-form"
+              class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-outline-variant/60" novalidate>
               <div class="field">
-                <label class="field-label" for="current_password">Current password</label>
-                <input class="field-input" id="current_password" name="current_password" type="password" autocomplete="current-password" required/>
+                <label class="field-label" for="wl-type">Category</label>
+                <select class="field-input" id="wl-type">
+                  <option value="stay">Stay / Lodge</option>
+                  <option value="flight">Flight</option>
+                  <option value="trek">Guided Trek</option>
+                  <option value="adventure">Adventure Tour</option>
+                  <option value="car_rental">Car Rental</option>
+                  <option value="multi_city">Multi-City Trip</option>
+                  <option value="destination">Destination</option>
+                </select>
               </div>
               <div class="field">
-                <label class="field-label" for="new_password">New password</label>
-                <input class="field-input" id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" required/>
+                <label class="field-label" for="wl-name">Name</label>
+                <input class="field-input" id="wl-name" type="text" maxlength="200"
+                  placeholder="e.g. Alpine Glacier Lodge" required />
+              </div>
+              <div class="field sm:col-span-2">
+                <label class="field-label" for="wl-location">Location / destination</label>
+                <input class="field-input" id="wl-location" type="text" maxlength="200" />
               </div>
               <div class="field">
-                <label class="field-label" for="confirm_password">Confirm new password</label>
-                <input class="field-input" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required/>
+                <label class="field-label" for="wl-price">Price (USD, optional)</label>
+                <input class="field-input" id="wl-price" type="number" min="0" step="0.01" placeholder="340" />
               </div>
-            </div>
-            <div class="flex items-center justify-end gap-3 mt-6">
-              <button class="btn-primary" type="submit" id="password-save">
-                <span class="material-symbols-outlined text-lg">key</span> Update password
-              </button>
-            </div>
-          </form>
+              <div class="flex items-end">
+                <button class="btn-primary w-full" type="submit">
+                  <span class="material-symbols-outlined text-lg">favorite</span> Save to wishlist
+                </button>
+              </div>
+            </form>
+          </section>
 
-          <h3 class="font-bold text-base mb-3">Two-factor authentication</h3>
-          <div class="flex items-center gap-3 flex-wrap mb-8">
-            <span class="badge" id="2fa-status">Off</span>
-            <button class="btn-secondary" type="button" id="2fa-enable">
-              <span class="material-symbols-outlined text-lg">sms</span> Enable with SMS code
-            </button>
-            <button class="btn-ghost" type="button" id="2fa-disable" hidden>Turn off</button>
-          </div>
-          <form id="2fa-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8" hidden novalidate>
-            <div class="field">
-              <label class="field-label" for="2fa-code">6-digit verification code</label>
-              <input class="field-input" id="2fa-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456"/>
-            </div>
-            <div class="flex items-end">
-              <button class="btn-primary w-full" type="submit">
-                <span class="material-symbols-outlined text-lg">verified</span> Verify &amp; enable
-              </button>
-            </div>
-          </form>
-
-          <h3 class="font-bold text-base mb-3">Active sessions</h3>
-          <div id="sessions-list" class="space-y-3 mb-6">
-            <p class="text-sm text-on-surface-variant">Loading sessions…</p>
-          </div>
-          <button class="btn-ghost mb-8" type="button" id="logout-all-btn">
-            <span class="material-symbols-outlined text-lg">logout</span> Logout from all devices
-          </button>
-
-          <h3 class="font-bold text-base mb-3">Login history</h3>
-          <div class="overflow-x-auto">
-            <table class="data-table" style="min-width:520px">
-              <thead><tr><th>Date</th><th>Method</th><th>IP address</th><th>Device</th></tr></thead>
-              <tbody id="login-history-body">
-                <tr><td colspan="4" class="text-center py-6 text-on-surface-variant">Loading login history…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- 10 Privacy & account -->
-        <section class="card p-6 sm:p-8 account-section" id="section-privacy">
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <h2 class="text-xl font-bold">Privacy &amp; account</h2>
-              <p class="text-sm text-on-surface-variant mt-1">Your data, your choices.</p>
-            </div>
-            <span class="material-symbols-outlined text-on-surface-variant">privacy_tip</span>
-          </div>
-
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-4 flex-wrap">
+          <!-- 7 Payment methods -->
+          <section class="card p-6 sm:p-8 account-section" id="section-payments">
+            <div class="flex items-start justify-between gap-4 mb-6">
               <div>
-                <p class="font-bold text-sm">Download your personal data</p>
-                <p class="text-xs text-on-surface-variant">Profile, bookings, travellers, wishlist, payment labels and login history as JSON.</p>
+                <h2 class="text-xl font-bold">Payment methods</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Cards are tokenised and stored securely — raw card
+                  numbers and CVV are never saved.</p>
               </div>
-              <button class="btn-secondary" type="button" id="download-data-btn">
-                <span class="material-symbols-outlined text-lg">download</span> Download data
-              </button>
+              <span class="material-symbols-outlined text-on-surface-variant">payments</span>
             </div>
 
-            <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div id="payment-methods-list" class="space-y-3 mb-6">
+              <p class="text-sm text-on-surface-variant">Loading payment methods…</p>
+            </div>
+
+            <form id="payment-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8" novalidate>
+              <div class="field sm:col-span-2">
+                <label class="field-label" for="pm-holder">Name on card</label>
+                <input class="field-input" id="pm-holder" type="text" maxlength="150" autocomplete="cc-name" required />
+              </div>
+              <div class="field sm:col-span-2">
+                <label class="field-label" for="pm-number">Card number</label>
+                <input class="field-input" id="pm-number" type="text" inputmode="numeric" autocomplete="cc-number"
+                  placeholder="4242 4242 4242 4242" required />
+                <p class="field-hint">Only the last 4 digits are shown later. CVV is never collected or stored.</p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="pm-month">Expiry month</label>
+                <input class="field-input" id="pm-month" type="number" min="1" max="12" placeholder="MM" required />
+              </div>
+              <div class="field">
+                <label class="field-label" for="pm-year">Expiry year</label>
+                <input class="field-input" id="pm-year" type="number" min="2026" max="2099" placeholder="YYYY"
+                  required />
+              </div>
+              <div class="flex items-end sm:col-span-2">
+                <button class="btn-primary w-full" type="submit">
+                  <span class="material-symbols-outlined text-lg">lock</span> Save card securely
+                </button>
+              </div>
+            </form>
+
+            <h3 class="font-bold text-base mb-3">Payment history</h3>
+            <div class="overflow-x-auto mb-6">
+              <table class="data-table" style="min-width:560px">
+                <thead>
+                  <tr>
+                    <th>Booking</th>
+                    <th>Reason</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="payment-history-body">
+                  <tr>
+                    <td colspan="5" class="text-center py-6 text-on-surface-variant">Loading payment history…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex gap-4 flex-wrap">
+              <span class="badge">Preferred method: <span id="preferred-method" class="ml-1">—</span></span>
+            </div>
+          </section>
+
+          <!-- 8 Notifications -->
+          <section class="card p-6 sm:p-8 account-section" id="section-notifications">
+            <div class="flex items-start justify-between gap-4 mb-6">
               <div>
-                <p class="font-bold text-sm">Manage consent</p>
-                <p class="text-xs text-on-surface-variant">Promotional emails and WhatsApp messages need your consent. Update them in Notifications.</p>
+                <h2 class="text-xl font-bold">Notifications</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Control what we send you. WhatsApp and SMS need your
+                  explicit consent below.</p>
               </div>
-              <a class="btn-secondary" href="#notifications" data-go-section="notifications">
-                <span class="material-symbols-outlined text-lg">tune</span> Manage in Notifications
-              </a>
+              <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
             </div>
 
-            <div class="flex items-center justify-between gap-4 flex-wrap">
-              <div>
-                <p class="font-bold text-sm">Legal documents</p>
-                <p class="text-xs text-on-surface-variant">Read how we handle your data.</p>
-              </div>
-              <div class="flex gap-2 flex-wrap">
-                <a class="mini-btn" href="/privacy-policy/">Privacy Policy</a>
-                <a class="mini-btn" href="/terms-of-service/">Terms of Service</a>
-                <a class="mini-btn" href="/trust-security/">Trust &amp; Security</a>
-              </div>
-            </div>
-
-            <div class="pt-4 border-t border-outline-variant/60">
-              <p class="font-bold text-sm text-error">Delete account</p>
-              <p class="text-xs text-on-surface-variant mb-3">Deactivates your account and signs you out everywhere. This cannot be undone — contact support to reactivate.</p>
-              <form id="delete-account-form" novalidate>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div class="field">
-                    <label class="field-label" for="delete-password">Current password</label>
-                    <input class="field-input" id="delete-password" type="password" autocomplete="current-password" required/>
-                  </div>
-                  <div class="flex items-end">
-                    <button class="btn-primary w-full" type="button" id="delete-account-btn" style="background:#ba1a1a">
-                      <span class="material-symbols-outlined text-lg">delete</span> Delete my account
-                    </button>
-                  </div>
+            <form id="notifications-form" novalidate>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">Booking emails</div>
+                  <div class="toggle-sub">Confirmations, tickets and pending notices.</div>
                 </div>
-              </form>
-            </div>
-          </div>
-        </section>
+                <input type="checkbox" class="switch" id="pref-booking" name="booking_emails" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">Payment notifications</div>
+                  <div class="toggle-sub">Receipts, failures and refund updates.</div>
+                </div>
+                <input type="checkbox" class="switch" id="pref-payment" name="payment_notifications" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">Travel reminders</div>
+                  <div class="toggle-sub">Reminders before your trip starts.</div>
+                </div>
+                <input type="checkbox" class="switch" id="pref-reminder" name="travel_reminders" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">Cancellation updates</div>
+                  <div class="toggle-sub">Cancels and reschedules for your bookings.</div>
+                </div>
+                <input type="checkbox" class="switch" id="pref-cancel" name="cancellation_updates" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">Promotional emails</div>
+                  <div class="toggle-sub">Deals and new trips. Never sent if off.</div>
+                </div>
+                <input type="checkbox" class="switch" id="pref-promo" name="promotional_emails" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">SMS notifications</div>
+                  <div class="toggle-sub">OTP and urgent trip alerts by SMS.</div>
+                </div>
+                <input type="checkbox" class="switch" id="pref-sms" name="sms_notifications" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-label">WhatsApp notifications <span class="badge ml-1">consent</span></div>
+                  <div class="toggle-sub">Trip updates on WhatsApp — only with your consent.</div>
+                </div>
+                <input type="checkbox" class="switch" id="pref-whatsapp" name="whatsapp_notifications" />
+              </div>
 
+              <div class="flex items-center justify-end gap-3 mt-6">
+                <button class="btn-primary" type="submit">
+                  <span class="material-symbols-outlined text-lg">save</span> Save preferences
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 9 Security -->
+          <section class="card p-6 sm:p-8 account-section" id="section-security">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Security &amp; login</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Protect your account across devices.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">lock</span>
+            </div>
+
+            <h3 class="font-bold text-base mb-3">Change password</h3>
+            <form id="password-form" novalidate class="mb-8">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="field">
+                  <label class="field-label" for="current_password">Current password</label>
+                  <input class="field-input" id="current_password" name="current_password" type="password"
+                    autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="new_password">New password</label>
+                  <input class="field-input" id="new_password" name="new_password" type="password"
+                    autocomplete="new-password" minlength="8" required />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="confirm_password">Confirm new password</label>
+                  <input class="field-input" id="confirm_password" name="confirm_password" type="password"
+                    autocomplete="new-password" minlength="8" required />
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-3 mt-6">
+                <button class="btn-primary" type="submit" id="password-save">
+                  <span class="material-symbols-outlined text-lg">key</span> Update password
+                </button>
+              </div>
+            </form>
+
+            <h3 class="font-bold text-base mb-3">Two-factor authentication</h3>
+            <div class="flex items-center gap-3 flex-wrap mb-8">
+              <span class="badge" id="2fa-status">Off</span>
+              <button class="btn-secondary" type="button" id="2fa-enable">
+                <span class="material-symbols-outlined text-lg">sms</span> Enable with SMS code
+              </button>
+              <button class="btn-ghost" type="button" id="2fa-disable" hidden>Turn off</button>
+            </div>
+            <form id="2fa-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8" hidden novalidate>
+              <div class="field">
+                <label class="field-label" for="2fa-code">6-digit verification code</label>
+                <input class="field-input" id="2fa-code" type="text" inputmode="numeric" maxlength="6"
+                  placeholder="123456" />
+              </div>
+              <div class="flex items-end">
+                <button class="btn-primary w-full" type="submit">
+                  <span class="material-symbols-outlined text-lg">verified</span> Verify &amp; enable
+                </button>
+              </div>
+            </form>
+
+            <h3 class="font-bold text-base mb-3">Active sessions</h3>
+            <div id="sessions-list" class="space-y-3 mb-6">
+              <p class="text-sm text-on-surface-variant">Loading sessions…</p>
+            </div>
+            <button class="btn-ghost mb-8" type="button" id="logout-all-btn">
+              <span class="material-symbols-outlined text-lg">logout</span> Logout from all devices
+            </button>
+
+            <h3 class="font-bold text-base mb-3">Login history</h3>
+            <div class="overflow-x-auto">
+              <table class="data-table" style="min-width:520px">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>IP address</th>
+                    <th>Device</th>
+                  </tr>
+                </thead>
+                <tbody id="login-history-body">
+                  <tr>
+                    <td colspan="4" class="text-center py-6 text-on-surface-variant">Loading login history…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 10 Privacy & account -->
+          <section class="card p-6 sm:p-8 account-section" id="section-privacy">
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl font-bold">Privacy &amp; account</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Your data, your choices.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant">privacy_tip</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-4 flex-wrap">
+                <div>
+                  <p class="font-bold text-sm">Download your personal data</p>
+                  <p class="text-xs text-on-surface-variant">Profile, bookings, travellers, wishlist, payment labels and
+                    login history as JSON.</p>
+                </div>
+                <button class="btn-secondary" type="button" id="download-data-btn">
+                  <span class="material-symbols-outlined text-lg">download</span> Download data
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 flex-wrap">
+                <div>
+                  <p class="font-bold text-sm">Manage consent</p>
+                  <p class="text-xs text-on-surface-variant">Promotional emails and WhatsApp messages need your consent.
+                    Update them in Notifications.</p>
+                </div>
+                <a class="btn-secondary" href="#notifications" data-go-section="notifications">
+                  <span class="material-symbols-outlined text-lg">tune</span> Manage in Notifications
+                </a>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 flex-wrap">
+                <div>
+                  <p class="font-bold text-sm">Legal documents</p>
+                  <p class="text-xs text-on-surface-variant">Read how we handle your data.</p>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  <a class="mini-btn" href="/privacy-policy/">Privacy Policy</a>
+                  <a class="mini-btn" href="/terms-of-service/">Terms of Service</a>
+                  <a class="mini-btn" href="/trust-security/">Trust &amp; Security</a>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-outline-variant/60">
+                <p class="font-bold text-sm text-error">Delete account</p>
+                <p class="text-xs text-on-surface-variant mb-3">Deactivates your account and signs you out everywhere.
+                  This cannot be undone — contact support to reactivate.</p>
+                <form id="delete-account-form" novalidate>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="field">
+                      <label class="field-label" for="delete-password">Current password</label>
+                      <input class="field-input" id="delete-password" type="password" autocomplete="current-password"
+                        required />
+                    </div>
+                    <div class="flex items-end">
+                      <button class="btn-primary w-full" type="button" id="delete-account-btn"
+                        style="background:#ba1a1a">
+                        <span class="material-symbols-outlined text-lg">delete</span> Delete my account
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confirmation dialog (no browser popups) -->
+  <div class="confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-box">
+      <h3 id="confirm-title">Confirm action</h3>
+      <p id="confirm-message">Are you sure?</p>
+      <div class="confirm-actions">
+        <button class="btn-ghost" type="button" id="confirm-cancel">Cancel</button>
+        <button class="btn-primary" type="button" id="confirm-ok">Confirm</button>
       </div>
     </div>
   </div>
-</main>
 
-<!-- Confirmation dialog (no browser popups) -->
-<div class="confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-  <div class="confirm-box">
-    <h3 id="confirm-title">Confirm action</h3>
-    <p id="confirm-message">Are you sure?</p>
-    <div class="confirm-actions">
-      <button class="btn-ghost" type="button" id="confirm-cancel">Cancel</button>
-      <button class="btn-primary" type="button" id="confirm-ok">Confirm</button>
+  <!-- Cancel booking dialog -->
+  <div class="confirm-overlay" id="cancel-overlay" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+    <div class="confirm-box cancel-box">
+      <div class="cancel-box__head">
+        <span class="cancel-box__icon" aria-hidden="true">
+          <span class="material-symbols-outlined">event_busy</span>
+        </span>
+        <div>
+          <h3 id="cancel-title">Cancel this booking?</h3>
+          <p class="cancel-box__sub">This cannot be undone. Any refund is returned to the original payment method.</p>
+        </div>
+      </div>
+
+      <p class="cancel-error" id="cancel-error" role="alert" hidden></p>
+
+      <dl class="cancel-summary">
+        <div>
+          <dt>Booking</dt>
+          <dd id="cancel-reference">—</dd>
+        </div>
+        <div>
+          <dt>Amount paid</dt>
+          <dd id="cancel-total">—</dd>
+        </div>
+        <div class="cancel-summary__wide">
+          <dt>Booking</dt>
+          <dd id="cancel-item">—</dd>
+        </div>
+        <div class="cancel-summary__wide">
+          <dt>Dates</dt>
+          <dd id="cancel-dates">—</dd>
+        </div>
+        <div class="cancel-summary__wide">
+          <dt>Cancellation policy</dt>
+          <dd id="cancel-policy">—</dd>
+        </div>
+      </dl>
+
+      <div class="cancel-refund">
+        <div>
+          <span class="cancel-refund__label">Estimated refund</span>
+          <span class="cancel-refund__hint" id="cancel-refund-hint"></span>
+        </div>
+        <strong id="cancel-refund">—</strong>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn-ghost" type="button" id="cancel-keep">Keep booking</button>
+        <button class="btn-primary" type="button" id="cancel-submit" style="background:#ba1a1a">Cancel booking</button>
+      </div>
     </div>
   </div>
-</div>
 
-{% include 'partials/global_footer.html' %}
+  {% include 'partials/global_footer.html' %}
 
-<script>
-(function () {
-  'use strict';
+  <script>
+    (function () {
+      'use strict';
 
-  /* ---------- Auth guard ---------- */
-  if (!window.TripwayAuth || !TripwayAuth.requireAuth()) {
-    return;
-  }
-  document.body.classList.remove('auth-pending');
-
-  var PHONE_RE = /^\+?[0-9]{7,15}$/;
-  var profile = null;
-  var travellers = [];
-  var wishlist = [];
-  var bookings = [];
-  var paymentHistory = null;
-
-  /* ---------- Tiny helpers ---------- */
-  function $(id) { return document.getElementById(id); }
-  function setValue(id, value) { var el = $(id); if (el) el.value = value === null || value === undefined ? '' : value; }
-  function text(form, name) { var el = form.elements[name]; return el ? String(el.value || '').trim() : ''; }
-  function flagInvalid(el, invalid) { if (el) el.classList.toggle('is-invalid', !!invalid); }
-  function validPhone(value) { return !value || PHONE_RE.test(value); }
-  function escapeHtml(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function money(value) {
-    return '$' + Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-  function dateLabel(b) {
-    var start = b.travel_date || b.check_in || '—';
-    var end = b.return_date || b.check_out;
-    return end ? start + ' → ' + end : start;
-  }
-
-  var confirmResolve = null;
-  function showConfirm(title, message) {
-    return new Promise(function (resolve) {
-      confirmResolve = resolve;
-      $('confirm-title').textContent = title || 'Confirm action';
-      $('confirm-message').textContent = message || 'Are you sure you want to continue?';
-      $('confirm-overlay').classList.add('open');
-    });
-  }
-  function closeConfirm(result) {
-    $('confirm-overlay').classList.remove('open');
-    if (confirmResolve) { confirmResolve(result); confirmResolve = null; }
-  }
-  $('confirm-cancel').addEventListener('click', function () { closeConfirm(false); });
-  $('confirm-ok').addEventListener('click', function () { closeConfirm(true); });
-
-  function initialsOf(first, last, fallback) {
-    var a = (first || '').trim().charAt(0);
-    var b = (last || '').trim().charAt(0);
-    var value = (a + b).toUpperCase();
-    return value || (fallback || 'T').toUpperCase();
-  }
-  function displayName(first, last, email) {
-    var name = [first, last].filter(Boolean).join(' ').trim();
-    if (name) return name;
-    return (email || '').split('@')[0] || 'Traveller';
-  }
-  function formatMonthYear(value) {
-    if (!value) return '—';
-    var d = new Date(value);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-  }
-  function cacheSessionUser(data) {
-    try {
-      if (window.TripwayAuth && TripwayAuth.updateProfile) {
-        TripwayAuth.updateProfile(data || {});
+      /* ---------- Auth guard ---------- */
+      if (!window.TripwayAuth || !TripwayAuth.requireAuth()) {
         return;
       }
-      var cached = TripwayAuth.currentUser() || {};
-      cached.first_name = data.first_name;
-      cached.last_name = data.last_name;
-      cached.email = data.email;
-      cached.phone = data.phone_number;
-      localStorage.setItem('tripway_user', JSON.stringify(cached));
-    } catch (error) { /* ignore */ }
-  }
+      document.body.classList.remove('auth-pending');
 
-  /* ---------- Section navigation ---------- */
-  function goSection(key) {
-    document.querySelectorAll('[data-section]').forEach(function (btn) {
-      btn.classList.toggle('active', btn.dataset.section === key);
-    });
-    document.querySelectorAll('.account-section').forEach(function (sec) {
-      sec.classList.remove('active');
-    });
-    var target = $('section-' + key);
-    if (target) target.classList.add('active');
-    if (window.location.hash && window.location.hash !== '#' + key) {
-      try { history.replaceState(null, '', '#' + key); } catch (e) { /* ignore */ }
-    }
-    if (key === 'bookings') loadBookings();
-    if (key === 'wishlist') loadWishlist();
-    if (key === 'payments') { loadPaymentMethods(); loadPaymentHistory(); }
-    if (key === 'security') { loadSessions(); loadLoginHistory(); }
-    if (key === 'travellers') loadTravellers();
-    if (key === 'notifications') loadNotificationPrefs();
-  }
-  document.querySelectorAll('[data-section]').forEach(function (btn) {
-    btn.addEventListener('click', function () { goSection(btn.dataset.section); });
-  });
-  document.querySelectorAll('[data-go-section]').forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      event.preventDefault();
-      goSection(link.dataset.goSection);
-    });
-  });
+      var PHONE_RE = /^\+?[0-9]{7,15}$/;
+      var profile = null;
+      var travellers = [];
+      var wishlist = [];
+      var bookings = [];
+      var paymentHistory = null;
 
-  /* ---------- Profile ---------- */
-  function renderIdentity() {
-    if (!profile) return;
-    var name = displayName(profile.first_name, profile.last_name, profile.email);
-    // Single shared authenticated state drives header, summary and preview.
-    // Do not render avatars here — TripwayAuth.renderHeaderUser owns the DOM.
-    if (window.TripwayAuth && TripwayAuth.renderHeaderUser) {
-      TripwayAuth.renderHeaderUser(profile);
-    }
-    $('summary-name').textContent = name;
-    $('summary-email').textContent = profile.email || '—';
-    $('summary-phone').textContent = profile.phone_number || 'Not added';
-    $('summary-since').textContent = formatMonthYear(profile.created_at);
-    var roleEl = $('summary-role');
-    if (roleEl) {
-      var r = (profile.role || 'user').toLowerCase();
-      roleEl.textContent = r === 'vendor' ? 'Vendor' : (r.indexOf('admin') !== -1 ? 'Admin' : 'Traveller');
-    }
-    var badge = $('2fa-status');
-    if (badge) badge.textContent = profile.two_factor_enabled ? '2FA on' : '2FA off';
-    $('2fa-disable').hidden = !profile.two_factor_enabled;
-    $('2fa-enable').hidden = !!profile.two_factor_enabled;
-  }
-
-  function fillForms() {
-    setValue('first_name', profile.first_name);
-    setValue('last_name', profile.last_name);
-    setValue('email', profile.email);
-    setValue('phone_number', profile.phone_number);
-    setValue('date_of_birth', profile.date_of_birth);
-    setValue('gender', profile.gender || '');
-    setValue('country', profile.country || '');
-    setValue('state', profile.state || '');
-    setValue('city', profile.city || '');
-    setValue('pin_code', profile.pin_code || '');
-    setValue('address', profile.address);
-    setValue('preferred_destinations', profile.preferred_destinations || '');
-    setValue('trip_type', profile.trip_type);
-    setValue('accommodation_preferences', profile.accommodation_preferences || '');
-    setValue('transport_preferences', profile.transport_preferences || '');
-    setValue('budget_range', profile.budget_range || '');
-    setValue('food_preferences', profile.food_preferences || '');
-    setValue('preferred_language', profile.preferred_language || '');
-    setValue('favourite_activities', profile.favourite_activities || '');
-    setValue('pnr_number', profile.pnr_number);
-    setValue('flight_seat_number', profile.flight_seat_number);
-    setValue('luggage_weight', profile.luggage_weight);
-    setValue('emergency_contact_name', profile.emergency_contact_name || '');
-    setValue('emergency_relationship', profile.emergency_relationship || '');
-    setValue('emergency_number', profile.emergency_number);
-    setValue('emergency_alt_number', profile.emergency_alt_number || '');
-    setValue('emergency_email', profile.emergency_email || '');
-  }
-
-  async function loadProfile() {
-    try {
-      // First populate from local cache instantly so UI renders immediately
-      var cached = (window.TripwayAuth && TripwayAuth.currentUser && TripwayAuth.currentUser()) || null;
-      if (cached && cached.email) {
-        profile = Object.assign({}, cached);
-        fillForms();
-        renderIdentity();
+      /* ---------- Tiny helpers ---------- */
+      function $(id) { return document.getElementById(id); }
+      function setValue(id, value) { var el = $(id); if (el) el.value = value === null || value === undefined ? '' : value; }
+      function text(form, name) { var el = form.elements[name]; return el ? String(el.value || '').trim() : ''; }
+      function flagInvalid(el, invalid) { if (el) el.classList.toggle('is-invalid', !!invalid); }
+      function validPhone(value) { return !value || PHONE_RE.test(value); }
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function money(value) {
+        return '$' + Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function dateLabel(b) {
+        var start = b.travel_date || b.check_in || '—';
+        var end = b.return_date || b.check_out;
+        return end ? start + ' → ' + end : start;
       }
 
-      var shared = null;
-      if (window.TripwayAuth && TripwayAuth.syncProfile) {
-        shared = await TripwayAuth.syncProfile({ force: false });
-        if (shared && shared.email) {
-          profile = shared;
+      var confirmResolve = null;
+      function showConfirm(title, message) {
+        return new Promise(function (resolve) {
+          confirmResolve = resolve;
+          $('confirm-title').textContent = title || 'Confirm action';
+          $('confirm-message').textContent = message || 'Are you sure you want to continue?';
+          $('confirm-overlay').classList.add('open');
+        });
+      }
+      function closeConfirm(result) {
+        $('confirm-overlay').classList.remove('open');
+        if (confirmResolve) { confirmResolve(result); confirmResolve = null; }
+      }
+      $('confirm-cancel').addEventListener('click', function () { closeConfirm(false); });
+      $('confirm-ok').addEventListener('click', function () { closeConfirm(true); });
+
+      /* ---------- Cancel booking ---------- */
+      var cancelTarget = null;
+      var cancelBusy = false;
+
+      function openCancelBooking(booking) {
+        cancelTarget = booking;
+        cancelBusy = false;
+
+        var refund = Number(booking.cancellation_refund_amount || 0);
+        var percent = Number(booking.cancellation_refund_percentage || 0);
+
+        $('cancel-reference').textContent = booking.booking_reference || ('#' + booking.booking_id);
+        $('cancel-total').textContent = money(booking.total_amount);
+        $('cancel-item').textContent = [booking.item_name, booking.destination || booking.location]
+          .filter(Boolean).join(' · ') || 'Tripway booking';
+        $('cancel-dates').textContent = dateLabel(booking);
+        $('cancel-policy').textContent = booking.cancellation_policy || 'Standard cancellation terms apply.';
+        $('cancel-refund').textContent = refund > 0 ? money(refund) : '—';
+
+        var hint = '';
+        if (refund > 0) {
+          hint = percent + '% of the amount paid is refundable.';
+          if (booking.cancellation_deadline) {
+            var deadline = new Date(booking.cancellation_deadline);
+            if (!isNaN(deadline.getTime())) {
+              hint += ' Free cancellation until ' + deadline.toLocaleString() + '.';
+            }
+          }
+        } else if (booking.payment_status === 'PAID') {
+          hint = 'No automatic refund is available for this booking. Our support team can review it.';
+        } else {
+          hint = 'No payment was captured for this booking, so no refund is due.';
         }
+        $('cancel-refund-hint').textContent = hint;
+
+        $('cancel-error').hidden = true;
+        $('cancel-error').textContent = '';
+        $('cancel-submit').disabled = false;
+        $('cancel-keep').disabled = false;
+        $('cancel-overlay').classList.add('open');
       }
-      if (!profile || !profile.email) {
-        profile = await TripwayApi.request('/api/profile/', { auth: true, notifySuccess: false });
+
+      function closeCancelBooking() {
+        if (cancelBusy) return;
+        $('cancel-overlay').classList.remove('open');
+        cancelTarget = null;
       }
-      fillForms();
-      renderIdentity();
-      setEditing(false);
-    } catch (error) {
-      if (error && error.status === 429) {
-        // If throttled, cached data remains active — do not flood user with alerts
-      } else if (error && !error.notified) {
-        showNotification('Could not load your profile. Please refresh.', 'error');
-      }
-    }
-  }
 
-  function setEditing(on) {
-    var form = $('profile-form');
-    var fields = form.querySelectorAll('input, select, textarea');
-    fields.forEach(function (el) {
-      if (el.id !== 'email') el.disabled = !on;
-    });
-    $('profile-edit').hidden = on;
-    $('profile-cancel').hidden = !on;
-    $('profile-save').disabled = !on;
-  }
-  $('profile-edit').addEventListener('click', function () { setEditing(true); });
-  $('profile-cancel').addEventListener('click', function () { fillForms(); setEditing(false); });
-
-  $('photo-input').addEventListener('change', async function () {
-    var file = this.files && this.files[0];
-    if (!file) return;
-    var allowed = ['image/jpeg', 'image/png'];
-    var ext = (file.name || '').split('.').pop().toLowerCase();
-    if (allowed.indexOf(file.type) === -1 && ['jpg', 'jpeg', 'png'].indexOf(ext) === -1) {
-      showNotification('Please choose a JPG or PNG image.', 'error');
-      this.value = '';
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      showNotification('Profile photo must be 5MB or smaller.', 'error');
-      this.value = '';
-      return;
-    }
-    var fd = new FormData();
-    fd.append('profile_photo', file);
-    try {
-      var data = await TripwayApi.request('/api/profile/', {
-        method: 'PATCH', auth: true, body: fd, notifySuccess: false
+      $('cancel-keep').addEventListener('click', closeCancelBooking);
+      $('cancel-overlay').addEventListener('click', function (event) {
+        if (event.target === $('cancel-overlay')) closeCancelBooking();
       });
-      profile = data.profile || profile;
-      cacheSessionUser(profile);
-      renderIdentity();
-      showNotification('Profile photo updated.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not update photo.', 'error');
-    } finally {
-      this.value = '';
-    }
-  });
-
-  var profileForm = $('profile-form');
-  profileForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var payload = {
-      first_name: text(profileForm, 'first_name'),
-      last_name: text(profileForm, 'last_name'),
-      phone_number: text(profileForm, 'phone_number'),
-      date_of_birth: text(profileForm, 'date_of_birth') || null,
-      gender: text(profileForm, 'gender'),
-      country: text(profileForm, 'country'),
-      state: text(profileForm, 'state'),
-      city: text(profileForm, 'city'),
-      pin_code: text(profileForm, 'pin_code'),
-      address: text(profileForm, 'address')
-    };
-    if (!payload.first_name || !payload.last_name) {
-      showNotification('First name and last name are required.', 'warning');
-      flagInvalid(profileForm.elements.first_name, !payload.first_name);
-      flagInvalid(profileForm.elements.last_name, !payload.last_name);
-      return;
-    }
-    if (!validPhone(payload.phone_number)) {
-      showNotification('Enter a valid mobile number.', 'warning');
-      flagInvalid(profileForm.elements.phone_number, true);
-      return;
-    }
-    var save = $('profile-save');
-    save.disabled = true;
-    try {
-      var data = await TripwayApi.request('/api/profile/', {
-        method: 'PATCH', auth: true, body: payload, notifySuccess: false
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && $('cancel-overlay').classList.contains('open')) {
+          closeCancelBooking();
+        }
       });
-      profile = data.profile || profile;
-      fillForms();
-      renderIdentity();
-      cacheSessionUser(profile);
-      setEditing(false);
-      showNotification(data.message || 'Profile updated successfully.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save your profile.', 'error');
-    } finally {
-      save.disabled = false;
-    }
-  });
 
-  var travelForm = $('travel-form');
-  travelForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var luggageRaw = text(travelForm, 'luggage_weight');
-    var payload = {
-      preferred_destinations: text(travelForm, 'preferred_destinations'),
-      trip_type: text(travelForm, 'trip_type'),
-      accommodation_preferences: text(travelForm, 'accommodation_preferences'),
-      transport_preferences: text(travelForm, 'transport_preferences'),
-      budget_range: text(travelForm, 'budget_range'),
-      food_preferences: text(travelForm, 'food_preferences'),
-      preferred_language: text(travelForm, 'preferred_language'),
-      favourite_activities: text(travelForm, 'favourite_activities'),
-      pnr_number: text(travelForm, 'pnr_number').toUpperCase(),
-      flight_seat_number: text(travelForm, 'flight_seat_number').toUpperCase(),
-      luggage_weight: luggageRaw === '' ? null : Number(luggageRaw)
-    };
-    var save = $('travel-save');
-    save.disabled = true;
-    try {
-      var data = await TripwayApi.request('/api/profile/', {
-        method: 'PATCH', auth: true, body: payload, notifySuccess: false
-      });
-      profile = data.profile || profile;
-      cacheSessionUser(profile);
-      renderIdentity();
-      showNotification(data.message || 'Preferences saved.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save preferences.', 'error');
-    } finally {
-      save.disabled = false;
-    }
-  });
+      $('cancel-submit').addEventListener('click', async function () {
+        if (!cancelTarget || cancelBusy) return;
 
-  var emergencyForm = $('emergency-form');
-  emergencyForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var payload = {
-      emergency_contact_name: text(emergencyForm, 'emergency_contact_name'),
-      emergency_relationship: text(emergencyForm, 'emergency_relationship'),
-      emergency_number: text(emergencyForm, 'emergency_number'),
-      emergency_alt_number: text(emergencyForm, 'emergency_alt_number'),
-      emergency_email: text(emergencyForm, 'emergency_email')
-    };
-    if (payload.emergency_number && !validPhone(payload.emergency_number)) {
-      showNotification('Enter a valid emergency phone number.', 'warning');
-      flagInvalid(emergencyForm.elements.emergency_number, true);
-      return;
-    }
-    var save = $('emergency-save');
-    save.disabled = true;
-    try {
-      var data = await TripwayApi.request('/api/profile/', {
-        method: 'PATCH', auth: true, body: payload, notifySuccess: false
-      });
-      profile = data.profile || profile;
-      cacheSessionUser(profile);
-      renderIdentity();
-      showNotification(data.message || 'Emergency contact saved.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save emergency contact.', 'error');
-    } finally {
-      save.disabled = false;
-    }
-  });
+        cancelBusy = true;
+        var submit = $('cancel-submit');
+        var bookingId = cancelTarget.booking_id;
+        submit.disabled = true;
+        $('cancel-keep').disabled = true;
+        $('cancel-error').hidden = true;
 
-  /* ---------- Saved travellers ---------- */
-  function renderTravellers() {
-    var box = $('travellers-list');
-    if (!travellers.length) {
-      box.innerHTML = '<p class="text-sm text-on-surface-variant">No saved travellers yet. Add a companion below.</p>';
-      return;
-    }
-    box.innerHTML = travellers.map(function (t) {
-      var meta = [t.relationship, t.nationality, t.passport_number ? 'Passport ' + t.passport_number : ''].filter(Boolean).join(' · ');
-      var assist = t.special_assistance ? '<p class="text-xs text-on-surface-variant mt-1">Assistance: ' + escapeHtml(t.special_assistance) + '</p>' : '';
-      return '<div class="card p-4 flex items-start justify-between gap-4">'
-        + '<div><p class="font-bold">' + escapeHtml(t.full_name) + '</p>'
-        + (meta ? '<p class="text-xs text-on-surface-variant mt-1">' + escapeHtml(meta) + '</p>' : '')
-        + (t.date_of_birth ? '<p class="text-xs text-on-surface-variant">DOB ' + escapeHtml(t.date_of_birth) + '</p>' : '')
-        + assist
-        + '</div>'
-        + '<div class="flex gap-2">'
-        + '<button type="button" class="mini-btn" data-edit-traveller="' + t.id + '"><span class="material-symbols-outlined text-sm">edit</span>Edit</button>'
-        + '<button type="button" class="mini-btn mini-btn--danger" data-delete-traveller="' + t.id + '"><span class="material-symbols-outlined text-sm">delete</span>Delete</button>'
-        + '</div></div>';
-    }).join('');
-    box.querySelectorAll('[data-edit-traveller]').forEach(function (btn) {
-      btn.addEventListener('click', function () { editTraveller(Number(btn.dataset.editTraveller)); });
-    });
-    box.querySelectorAll('[data-delete-traveller]').forEach(function (btn) {
-      btn.addEventListener('click', function () { deleteTraveller(Number(btn.dataset.deleteTraveller)); });
-    });
-  }
-
-  async function loadTravellers() {
-    try {
-      var data = await TripwayApi.request('/api/profile/travellers/', { auth: true, notifySuccess: false });
-      travellers = (data && data.travellers) || [];
-      renderTravellers();
-    } catch (error) {
-      if (error && !error.notified) $('travellers-list').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load travellers.</p>';
-    }
-  }
-
-  function editTraveller(id) {
-    var t = travellers.find(function (x) { return x.id === id; });
-    if (!t) return;
-    setValue('traveller-id', t.id);
-    setValue('traveller-name', t.full_name);
-    setValue('traveller-dob', t.date_of_birth || '');
-    setValue('traveller-gender', t.gender || '');
-    setValue('traveller-nationality', t.nationality || '');
-    setValue('traveller-relationship', t.relationship || '');
-    setValue('traveller-passport', t.passport_number || '');
-    setValue('traveller-passport-expiry', t.passport_expiry || '');
-    setValue('traveller-assistance', t.special_assistance || '');
-    $('traveller-save-label').textContent = 'Save changes';
-    $('traveller-cancel').hidden = false;
-  }
-
-  async function deleteTraveller(id) {
-    var ok = await showConfirm('Delete traveller?', 'This saved traveller will be permanently removed.');
-    if (!ok) return;
-    try {
-      await TripwayApi.request('/api/profile/travellers/' + id + '/', {
-        method: 'DELETE', auth: true, notifySuccess: false
-      });
-      showNotification('Traveller deleted.', 'success');
-      loadTravellers();
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not delete traveller.', 'error');
-    }
-  }
-
-  $('traveller-cancel').addEventListener('click', function () {
-    $('traveller-form').reset();
-    setValue('traveller-id', '');
-    $('traveller-save-label').textContent = 'Add traveller';
-    this.hidden = true;
-  });
-
-  var travellerForm = $('traveller-form');
-  travellerForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var id = $('traveller-id').value;
-    var payload = {
-      full_name: $('traveller-name').value.trim(),
-      date_of_birth: $('traveller-dob').value || null,
-      gender: $('traveller-gender').value,
-      nationality: $('traveller-nationality').value.trim(),
-      relationship: $('traveller-relationship').value.trim(),
-      passport_number: $('traveller-passport').value.trim().toUpperCase(),
-      passport_expiry: $('traveller-passport-expiry').value || null,
-      special_assistance: $('traveller-assistance').value.trim()
-    };
-    if (!payload.full_name) {
-      showNotification('Full name is required.', 'warning');
-      $('traveller-name').focus();
-      return;
-    }
-    var save = $('traveller-save');
-    save.disabled = true;
-    try {
-      if (id) {
-        await TripwayApi.request('/api/profile/travellers/' + id + '/', {
-          method: 'PATCH', auth: true, body: payload, notifySuccess: false
-        });
-        showNotification('Traveller updated.', 'success');
-      } else {
-        await TripwayApi.request('/api/profile/travellers/', {
-          method: 'POST', auth: true, body: payload, notifySuccess: false
-        });
-        showNotification('Traveller saved.', 'success');
-      }
-      travellerForm.reset();
-      setValue('traveller-id', '');
-      $('traveller-save-label').textContent = 'Add traveller';
-      $('traveller-cancel').hidden = true;
-      loadTravellers();
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save traveller.', 'error');
-    } finally {
-      save.disabled = false;
-    }
-  });
-
-  /* ---------- Bookings ---------- */
-  function renderBookings(bookings) {
-    bookings = bookings || [];
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var upcoming = 0, completed = 0, cancelled = 0, pending = 0;
-    bookings.forEach(function (b) {
-      if (b.status === 'cancelled') cancelled += 1;
-      else if (b.status === 'pending' || b.payment_status === 'PENDING') pending += 1;
-      else {
-        var d = new Date(b.travel_date || b.check_in);
-        if (!isNaN(d.getTime()) && d >= today) upcoming += 1;
-        else completed += 1;
-      }
-    });
-    $('stat-total').textContent = bookings.length;
-    $('stat-upcoming').textContent = upcoming;
-    $('stat-completed').textContent = completed;
-    $('stat-cancelled').textContent = cancelled;
-    $('stat-pending').textContent = pending;
-
-    var body = $('bookings-body');
-    if (!bookings.length) {
-      body.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-on-surface-variant">No bookings yet. <a href="/home/" class="font-bold underline">Explore trips</a></td></tr>';
-      return;
-    }
-    body.innerHTML = bookings.map(function (b) {
-      var ticket = b.ticket_url || b.ticket_download_url || '';
-      var invoice = b.invoice_download_url || '';
-      var ticketLink = ticket ? '<a class="mini-btn" href="' + escapeHtml(ticket) + '"><span class="material-symbols-outlined text-sm">download</span>Ticket</a>' : '';
-      var invoiceLink = invoice ? '<a class="mini-btn" href="' + escapeHtml(invoice) + '"><span class="material-symbols-outlined text-sm">receipt</span>Invoice</a>' : '';
-      return '<tr>'
-        + '<td><strong>' + escapeHtml(b.item_name || 'Tripway booking') + '</strong><br/><span class="text-xs text-on-surface-variant">' + escapeHtml(b.booking_reference || ('#' + b.booking_id)) + '</span></td>'
-        + '<td>' + escapeHtml(dateLabel(b)) + '</td>'
-        + '<td>' + escapeHtml(money(b.total_amount)) + '</td>'
-        + '<td><span class="badge">' + escapeHtml((b.status || 'pending') + ' · ' + (b.payment_status || '')) + '</span></td>'
-        + '<td><div class="flex gap-2 flex-wrap">' + ticketLink + invoiceLink + '</div></td>'
-        + '</tr>';
-    }).join('');
-  }
-
-  async function loadBookings() {
-    $('bookings-body').innerHTML = '<tr><td colspan="5" class="text-center py-8 text-on-surface-variant">Loading bookings…</td></tr>';
-    try {
-      var data = await TripwayApi.request('/api/bookings/', { auth: true, notifySuccess: false });
-      bookings = (data && data.bookings) || [];
-      renderBookings(bookings);
-    } catch (error) {
-      if (error && !error.notified) $('bookings-body').innerHTML = '<tr><td colspan="5" class="text-center py-8 text-on-surface-variant">Could not load bookings.</td></tr>';
-    }
-  }
-
-  /* ---------- Wishlist ---------- */
-  var wishlistFilter = '';
-  function wishlistHref(item) {
-    var params = new URLSearchParams();
-    params.set('type', item.service_type || 'stay');
-    params.set('item', item.item_name || '');
-    params.set('location', item.location || '');
-    params.set('price', item.price || 0);
-    if (item.image_url) params.set('image', item.image_url);
-    return '/booking/?' + params.toString();
-  }
-  function renderWishlist() {
-    var grid = $('wishlist-grid');
-    var items = wishlist.filter(function (w) { return !wishlistFilter || w.service_type === wishlistFilter; });
-    if (!wishlist.length) {
-      grid.innerHTML = '<p class="text-sm text-on-surface-variant">Nothing saved yet. Add a place below.</p>';
-      return;
-    }
-    if (!items.length) {
-      grid.innerHTML = '<p class="text-sm text-on-surface-variant">Nothing saved in this category.</p>';
-      return;
-    }
-    grid.innerHTML = items.map(function (w) {
-      var img = w.image_url
-        ? '<div class="wishlist-card__img"><img src="' + escapeHtml(w.image_url) + '" alt="' + escapeHtml(w.item_name) + '" loading="lazy"/></div>'
-        : '<div class="wishlist-card__img"><span class="material-symbols-outlined" style="font-size:36px">favorite</span></div>';
-      var price = w.price ? '<p class="font-bold text-sm mt-1">' + escapeHtml(money(w.price)) + '</p>' : '';
-      return '<div class="wishlist-card">' + img
-        + '<div class="wishlist-card__body">'
-        + '<span class="badge">' + escapeHtml(w.service_type.replace(/_/g, ' ')) + '</span>'
-        + '<p class="font-bold text-sm mt-2">' + escapeHtml(w.item_name) + '</p>'
-        + (w.location ? '<p class="text-xs text-on-surface-variant">' + escapeHtml(w.location) + '</p>' : '')
-        + price
-        + '<div class="flex gap-2 mt-3 flex-wrap">'
-        + '<a class="mini-btn" href="' + escapeHtml(wishlistHref(w)) + '"><span class="material-symbols-outlined text-sm">event</span>Book now</a>'
-        + '<a class="mini-btn" href="/home/?q=' + encodeURIComponent(w.location || w.item_name) + '"><span class="material-symbols-outlined text-sm">visibility</span>Details</a>'
-        + '<button type="button" class="mini-btn mini-btn--danger" data-remove-wishlist="' + w.id + '"><span class="material-symbols-outlined text-sm">delete</span>Remove</button>'
-        + '</div></div></div>';
-    }).join('');
-    grid.querySelectorAll('[data-remove-wishlist]').forEach(function (btn) {
-      btn.addEventListener('click', function () { removeWishlist(Number(btn.dataset.removeWishlist)); });
-    });
-  }
-
-  async function loadWishlist() {
-    try {
-      var data = await TripwayApi.request('/api/profile/wishlist/', { auth: true, notifySuccess: false });
-      wishlist = (data && data.items) || [];
-      renderWishlist();
-    } catch (error) {
-      if (error && !error.notified) $('wishlist-grid').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load wishlist.</p>';
-    }
-  }
-
-  async function removeWishlist(id) {
-    var ok = await showConfirm('Remove from wishlist?', 'This saved place will be removed.');
-    if (!ok) return;
-    try {
-      await TripwayApi.request('/api/profile/wishlist/' + id + '/', { method: 'DELETE', auth: true, notifySuccess: false });
-      showNotification('Removed from wishlist.', 'success');
-      loadWishlist();
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not remove item.', 'error');
-    }
-  }
-
-  $('wishlist-filter').addEventListener('change', function () {
-    wishlistFilter = this.value;
-    renderWishlist();
-  });
-
-  var wishlistForm = $('wishlist-form');
-  wishlistForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var payload = {
-      service_type: $('wl-type').value,
-      item_name: $('wl-name').value.trim(),
-      location: $('wl-location').value.trim(),
-      price: $('wl-price').value ? Number($('wl-price').value) : null
-    };
-    if (!payload.item_name) {
-      showNotification('Name is required.', 'warning');
-      $('wl-name').focus();
-      return;
-    }
-    try {
-      await TripwayApi.request('/api/profile/wishlist/', {
-        method: 'POST', auth: true, body: payload, notifySuccess: false
-      });
-      showNotification('Saved to wishlist.', 'success');
-      wishlistForm.reset();
-      loadWishlist();
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save to wishlist.', 'error');
-    }
-  });
-
-  /* ---------- Payments ---------- */
-  function renderPaymentMethods(methods) {
-    var box = $('payment-methods-list');
-    if (!methods.length) {
-      box.innerHTML = '<p class="text-sm text-on-surface-variant">No saved cards yet. Add one securely below.</p>';
-      $('preferred-method').textContent = '—';
-      return;
-    }
-    var preferred = methods.find(function (m) { return m.is_default; }) || methods[0];
-    $('preferred-method').textContent = (preferred.brand || 'Card') + ' •••• ' + (preferred.last4 || '');
-    box.innerHTML = methods.map(function (m) {
-      var exp = m.expiry_month ? String(m.expiry_month).padStart(2, '0') + '/' + (m.expiry_year || '') : '—';
-      var defaultBadge = m.is_default ? '<span class="badge ml-2">Preferred</span>' : '';
-      var setDefault = m.is_default ? '' : '<button type="button" class="mini-btn" data-set-default="' + m.id + '">Set preferred</button>';
-      return '<div class="card p-4 flex items-start justify-between gap-4">'
-        + '<div><p class="font-bold">' + escapeHtml((m.brand || 'Card').replace(/^./, function (c) { return c.toUpperCase(); })) + ' •••• ' + escapeHtml(m.last4 || '') + defaultBadge + '</p>'
-        + '<p class="text-xs text-on-surface-variant mt-1">Expires ' + escapeHtml(exp) + (m.holder_name ? ' · ' + escapeHtml(m.holder_name) : '') + '</p>'
-        + '<p class="text-xs text-on-surface-variant">Token ' + escapeHtml(m.provider_token || '') + ' · never stores raw card data</p></div>'
-        + '<div class="flex gap-2 flex-wrap">' + setDefault
-        + '<button type="button" class="mini-btn mini-btn--danger" data-delete-method="' + m.id + '"><span class="material-symbols-outlined text-sm">delete</span>Remove</button></div></div>';
-    }).join('');
-    box.querySelectorAll('[data-set-default]').forEach(function (btn) {
-      btn.addEventListener('click', async function () {
         try {
-          await TripwayApi.request('/api/profile/payment-methods/' + btn.dataset.setDefault + '/', {
-            method: 'PATCH', auth: true, body: { is_default: true }, notifySuccess: false
+          var data = await TripwayApi.request(
+            '/api/notifications/bookings/' + encodeURIComponent(bookingId) + '/cancel/',
+            { method: 'POST', auth: true, notifySuccess: false, notifyError: false }
+          );
+
+          cancelBusy = false;
+          cancelTarget = null;
+          $('cancel-overlay').classList.remove('open');
+          showNotification(data.message || 'Booking cancelled.', 'success', {
+            title: 'Booking cancelled'
           });
-          showNotification('Preferred method updated.', 'success');
-          loadPaymentMethods();
+          await loadBookings();
         } catch (error) {
-          if (error && !error.notified) showNotification(error.message || 'Could not set preferred.', 'error');
+          var message = (error && error.message)
+            || 'Could not cancel this booking. Please try again.';
+          $('cancel-error').textContent = message;
+          $('cancel-error').hidden = false;
+
+          if (error && error.status === 409) {
+            // Already cancelled elsewhere: disable retry and refresh the list.
+            submit.disabled = true;
+            window.setTimeout(function () {
+              cancelBusy = false;
+              cancelTarget = null;
+              $('cancel-overlay').classList.remove('open');
+              loadBookings();
+            }, 2500);
+          } else {
+            cancelBusy = false;
+            submit.disabled = false;
+            $('cancel-keep').disabled = false;
+          }
         }
       });
-    });
-    box.querySelectorAll('[data-delete-method]').forEach(function (btn) {
-      btn.addEventListener('click', async function () {
-        var ok = await showConfirm('Remove payment method?', 'The saved card will be permanently removed.');
+
+      function initialsOf(first, last, fallback) {
+        var a = (first || '').trim().charAt(0);
+        var b = (last || '').trim().charAt(0);
+        var value = (a + b).toUpperCase();
+        return value || (fallback || 'T').toUpperCase();
+      }
+      function displayName(first, last, email) {
+        var name = [first, last].filter(Boolean).join(' ').trim();
+        if (name) return name;
+        return (email || '').split('@')[0] || 'Traveller';
+      }
+      function formatMonthYear(value) {
+        if (!value) return '—';
+        var d = new Date(value);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+      }
+      function cacheSessionUser(data) {
+        try {
+          if (window.TripwayAuth && TripwayAuth.updateProfile) {
+            TripwayAuth.updateProfile(data || {});
+            return;
+          }
+          var cached = TripwayAuth.currentUser() || {};
+          cached.first_name = data.first_name;
+          cached.last_name = data.last_name;
+          cached.email = data.email;
+          cached.phone = data.phone_number;
+          localStorage.setItem('tripway_user', JSON.stringify(cached));
+        } catch (error) { /* ignore */ }
+      }
+
+      /* ---------- Section navigation ---------- */
+      function goSection(key) {
+        document.querySelectorAll('[data-section]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.section === key);
+        });
+        document.querySelectorAll('.account-section').forEach(function (sec) {
+          sec.classList.remove('active');
+        });
+        var target = $('section-' + key);
+        if (target) target.classList.add('active');
+        if (window.location.hash && window.location.hash !== '#' + key) {
+          try { history.replaceState(null, '', '#' + key); } catch (e) { /* ignore */ }
+        }
+        if (key === 'bookings') loadBookings();
+        if (key === 'wishlist') loadWishlist();
+        if (key === 'payments') { loadPaymentMethods(); loadPaymentHistory(); }
+        if (key === 'security') { loadSessions(); loadLoginHistory(); }
+        if (key === 'travellers') loadTravellers();
+        if (key === 'notifications') loadNotificationPrefs();
+      }
+      document.querySelectorAll('[data-section]').forEach(function (btn) {
+        btn.addEventListener('click', function () { goSection(btn.dataset.section); });
+      });
+      document.querySelectorAll('[data-go-section]').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          goSection(link.dataset.goSection);
+        });
+      });
+
+      /* ---------- Profile ---------- */
+      function renderIdentity() {
+        if (!profile) return;
+        var name = displayName(profile.first_name, profile.last_name, profile.email);
+        // Single shared authenticated state drives header, summary and preview.
+        // Do not render avatars here — TripwayAuth.renderHeaderUser owns the DOM.
+        if (window.TripwayAuth && TripwayAuth.renderHeaderUser) {
+          TripwayAuth.renderHeaderUser(profile);
+        }
+        $('summary-name').textContent = name;
+        $('summary-email').textContent = profile.email || '—';
+        $('summary-phone').textContent = profile.phone_number || 'Not added';
+        $('summary-since').textContent = formatMonthYear(profile.created_at);
+        var roleEl = $('summary-role');
+        if (roleEl) {
+          var r = (profile.role || 'user').toLowerCase();
+          roleEl.textContent = r === 'vendor' ? 'Vendor' : (r.indexOf('admin') !== -1 ? 'Admin' : 'Traveller');
+        }
+        var badge = $('2fa-status');
+        if (badge) badge.textContent = profile.two_factor_enabled ? '2FA on' : '2FA off';
+        $('2fa-disable').hidden = !profile.two_factor_enabled;
+        $('2fa-enable').hidden = !!profile.two_factor_enabled;
+      }
+
+      function fillForms() {
+        setValue('first_name', profile.first_name);
+        setValue('last_name', profile.last_name);
+        setValue('email', profile.email);
+        setValue('phone_number', profile.phone_number);
+        setValue('date_of_birth', profile.date_of_birth);
+        setValue('gender', profile.gender || '');
+        setValue('country', profile.country || '');
+        setValue('state', profile.state || '');
+        setValue('city', profile.city || '');
+        setValue('pin_code', profile.pin_code || '');
+        setValue('address', profile.address);
+        setValue('preferred_destinations', profile.preferred_destinations || '');
+        setValue('trip_type', profile.trip_type);
+        setValue('accommodation_preferences', profile.accommodation_preferences || '');
+        setValue('transport_preferences', profile.transport_preferences || '');
+        setValue('budget_range', profile.budget_range || '');
+        setValue('food_preferences', profile.food_preferences || '');
+        setValue('preferred_language', profile.preferred_language || '');
+        setValue('favourite_activities', profile.favourite_activities || '');
+        setValue('pnr_number', profile.pnr_number);
+        setValue('flight_seat_number', profile.flight_seat_number);
+        setValue('luggage_weight', profile.luggage_weight);
+        setValue('emergency_contact_name', profile.emergency_contact_name || '');
+        setValue('emergency_relationship', profile.emergency_relationship || '');
+        setValue('emergency_number', profile.emergency_number);
+        setValue('emergency_alt_number', profile.emergency_alt_number || '');
+        setValue('emergency_email', profile.emergency_email || '');
+      }
+
+      async function loadProfile() {
+        try {
+          // First populate from local cache instantly so UI renders immediately
+          var cached = (window.TripwayAuth && TripwayAuth.currentUser && TripwayAuth.currentUser()) || null;
+          if (cached && cached.email) {
+            profile = Object.assign({}, cached);
+            fillForms();
+            renderIdentity();
+          }
+
+          var shared = null;
+          if (window.TripwayAuth && TripwayAuth.syncProfile) {
+            shared = await TripwayAuth.syncProfile({ force: false });
+            if (shared && shared.email) {
+              profile = shared;
+            }
+          }
+          if (!profile || !profile.email) {
+            profile = await TripwayApi.request('/api/profile/', { auth: true, notifySuccess: false });
+          }
+          fillForms();
+          renderIdentity();
+          setEditing(false);
+        } catch (error) {
+          if (error && error.status === 429) {
+            // If throttled, cached data remains active — do not flood user with alerts
+          } else if (error && !error.notified) {
+            showNotification('Could not load your profile. Please refresh.', 'error');
+          }
+        }
+      }
+
+      function setEditing(on) {
+        var form = $('profile-form');
+        var fields = form.querySelectorAll('input, select, textarea');
+        fields.forEach(function (el) {
+          if (el.id !== 'email') el.disabled = !on;
+        });
+        $('profile-edit').hidden = on;
+        $('profile-cancel').hidden = !on;
+        $('profile-save').disabled = !on;
+      }
+      $('profile-edit').addEventListener('click', function () { setEditing(true); });
+      $('profile-cancel').addEventListener('click', function () { fillForms(); setEditing(false); });
+
+      $('photo-input').addEventListener('change', async function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var allowed = ['image/jpeg', 'image/png'];
+        var ext = (file.name || '').split('.').pop().toLowerCase();
+        if (allowed.indexOf(file.type) === -1 && ['jpg', 'jpeg', 'png'].indexOf(ext) === -1) {
+          showNotification('Please choose a JPG or PNG image.', 'error');
+          this.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showNotification('Profile photo must be 5MB or smaller.', 'error');
+          this.value = '';
+          return;
+        }
+        var fd = new FormData();
+        fd.append('profile_photo', file);
+        try {
+          var data = await TripwayApi.request('/api/profile/', {
+            method: 'PATCH', auth: true, body: fd, notifySuccess: false
+          });
+          profile = data.profile || profile;
+          cacheSessionUser(profile);
+          renderIdentity();
+          showNotification('Profile photo updated.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not update photo.', 'error');
+        } finally {
+          this.value = '';
+        }
+      });
+
+      var profileForm = $('profile-form');
+      profileForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var payload = {
+          first_name: text(profileForm, 'first_name'),
+          last_name: text(profileForm, 'last_name'),
+          phone_number: text(profileForm, 'phone_number'),
+          date_of_birth: text(profileForm, 'date_of_birth') || null,
+          gender: text(profileForm, 'gender'),
+          country: text(profileForm, 'country'),
+          state: text(profileForm, 'state'),
+          city: text(profileForm, 'city'),
+          pin_code: text(profileForm, 'pin_code'),
+          address: text(profileForm, 'address')
+        };
+        if (!payload.first_name || !payload.last_name) {
+          showNotification('First name and last name are required.', 'warning');
+          flagInvalid(profileForm.elements.first_name, !payload.first_name);
+          flagInvalid(profileForm.elements.last_name, !payload.last_name);
+          return;
+        }
+        if (!validPhone(payload.phone_number)) {
+          showNotification('Enter a valid mobile number.', 'warning');
+          flagInvalid(profileForm.elements.phone_number, true);
+          return;
+        }
+        var save = $('profile-save');
+        save.disabled = true;
+        try {
+          var data = await TripwayApi.request('/api/profile/', {
+            method: 'PATCH', auth: true, body: payload, notifySuccess: false
+          });
+          profile = data.profile || profile;
+          fillForms();
+          renderIdentity();
+          cacheSessionUser(profile);
+          setEditing(false);
+          showNotification(data.message || 'Profile updated successfully.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not save your profile.', 'error');
+        } finally {
+          save.disabled = false;
+        }
+      });
+
+      var travelForm = $('travel-form');
+      travelForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var luggageRaw = text(travelForm, 'luggage_weight');
+        var payload = {
+          preferred_destinations: text(travelForm, 'preferred_destinations'),
+          trip_type: text(travelForm, 'trip_type'),
+          accommodation_preferences: text(travelForm, 'accommodation_preferences'),
+          transport_preferences: text(travelForm, 'transport_preferences'),
+          budget_range: text(travelForm, 'budget_range'),
+          food_preferences: text(travelForm, 'food_preferences'),
+          preferred_language: text(travelForm, 'preferred_language'),
+          favourite_activities: text(travelForm, 'favourite_activities'),
+          pnr_number: text(travelForm, 'pnr_number').toUpperCase(),
+          flight_seat_number: text(travelForm, 'flight_seat_number').toUpperCase(),
+          luggage_weight: luggageRaw === '' ? null : Number(luggageRaw)
+        };
+        var save = $('travel-save');
+        save.disabled = true;
+        try {
+          var data = await TripwayApi.request('/api/profile/', {
+            method: 'PATCH', auth: true, body: payload, notifySuccess: false
+          });
+          profile = data.profile || profile;
+          cacheSessionUser(profile);
+          renderIdentity();
+          showNotification(data.message || 'Preferences saved.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not save preferences.', 'error');
+        } finally {
+          save.disabled = false;
+        }
+      });
+
+      var emergencyForm = $('emergency-form');
+      emergencyForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var payload = {
+          emergency_contact_name: text(emergencyForm, 'emergency_contact_name'),
+          emergency_relationship: text(emergencyForm, 'emergency_relationship'),
+          emergency_number: text(emergencyForm, 'emergency_number'),
+          emergency_alt_number: text(emergencyForm, 'emergency_alt_number'),
+          emergency_email: text(emergencyForm, 'emergency_email')
+        };
+        if (payload.emergency_number && !validPhone(payload.emergency_number)) {
+          showNotification('Enter a valid emergency phone number.', 'warning');
+          flagInvalid(emergencyForm.elements.emergency_number, true);
+          return;
+        }
+        var save = $('emergency-save');
+        save.disabled = true;
+        try {
+          var data = await TripwayApi.request('/api/profile/', {
+            method: 'PATCH', auth: true, body: payload, notifySuccess: false
+          });
+          profile = data.profile || profile;
+          cacheSessionUser(profile);
+          renderIdentity();
+          showNotification(data.message || 'Emergency contact saved.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not save emergency contact.', 'error');
+        } finally {
+          save.disabled = false;
+        }
+      });
+
+      /* ---------- Saved travellers ---------- */
+      function renderTravellers() {
+        var box = $('travellers-list');
+        if (!travellers.length) {
+          box.innerHTML = '<p class="text-sm text-on-surface-variant">No saved travellers yet. Add a companion below.</p>';
+          return;
+        }
+        box.innerHTML = travellers.map(function (t) {
+          var meta = [t.relationship, t.nationality, t.passport_number ? 'Passport ' + t.passport_number : ''].filter(Boolean).join(' · ');
+          var assist = t.special_assistance ? '<p class="text-xs text-on-surface-variant mt-1">Assistance: ' + escapeHtml(t.special_assistance) + '</p>' : '';
+          return '<div class="card p-4 flex items-start justify-between gap-4">'
+            + '<div><p class="font-bold">' + escapeHtml(t.full_name) + '</p>'
+            + (meta ? '<p class="text-xs text-on-surface-variant mt-1">' + escapeHtml(meta) + '</p>' : '')
+            + (t.date_of_birth ? '<p class="text-xs text-on-surface-variant">DOB ' + escapeHtml(t.date_of_birth) + '</p>' : '')
+            + assist
+            + '</div>'
+            + '<div class="flex gap-2">'
+            + '<button type="button" class="mini-btn" data-edit-traveller="' + t.id + '"><span class="material-symbols-outlined text-sm">edit</span>Edit</button>'
+            + '<button type="button" class="mini-btn mini-btn--danger" data-delete-traveller="' + t.id + '"><span class="material-symbols-outlined text-sm">delete</span>Delete</button>'
+            + '</div></div>';
+        }).join('');
+        box.querySelectorAll('[data-edit-traveller]').forEach(function (btn) {
+          btn.addEventListener('click', function () { editTraveller(Number(btn.dataset.editTraveller)); });
+        });
+        box.querySelectorAll('[data-delete-traveller]').forEach(function (btn) {
+          btn.addEventListener('click', function () { deleteTraveller(Number(btn.dataset.deleteTraveller)); });
+        });
+      }
+
+      async function loadTravellers() {
+        try {
+          var data = await TripwayApi.request('/api/profile/travellers/', { auth: true, notifySuccess: false });
+          travellers = (data && data.travellers) || [];
+          renderTravellers();
+        } catch (error) {
+          if (error && !error.notified) $('travellers-list').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load travellers.</p>';
+        }
+      }
+
+      function editTraveller(id) {
+        var t = travellers.find(function (x) { return x.id === id; });
+        if (!t) return;
+        setValue('traveller-id', t.id);
+        setValue('traveller-name', t.full_name);
+        setValue('traveller-dob', t.date_of_birth || '');
+        setValue('traveller-gender', t.gender || '');
+        setValue('traveller-nationality', t.nationality || '');
+        setValue('traveller-relationship', t.relationship || '');
+        setValue('traveller-passport', t.passport_number || '');
+        setValue('traveller-passport-expiry', t.passport_expiry || '');
+        setValue('traveller-assistance', t.special_assistance || '');
+        $('traveller-save-label').textContent = 'Save changes';
+        $('traveller-cancel').hidden = false;
+      }
+
+      async function deleteTraveller(id) {
+        var ok = await showConfirm('Delete traveller?', 'This saved traveller will be permanently removed.');
         if (!ok) return;
         try {
-          await TripwayApi.request('/api/profile/payment-methods/' + btn.dataset.deleteMethod + '/', {
+          await TripwayApi.request('/api/profile/travellers/' + id + '/', {
             method: 'DELETE', auth: true, notifySuccess: false
           });
-          showNotification('Payment method removed.', 'success');
+          showNotification('Traveller deleted.', 'success');
+          loadTravellers();
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not delete traveller.', 'error');
+        }
+      }
+
+      $('traveller-cancel').addEventListener('click', function () {
+        $('traveller-form').reset();
+        setValue('traveller-id', '');
+        $('traveller-save-label').textContent = 'Add traveller';
+        this.hidden = true;
+      });
+
+      var travellerForm = $('traveller-form');
+      travellerForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var id = $('traveller-id').value;
+        var payload = {
+          full_name: $('traveller-name').value.trim(),
+          date_of_birth: $('traveller-dob').value || null,
+          gender: $('traveller-gender').value,
+          nationality: $('traveller-nationality').value.trim(),
+          relationship: $('traveller-relationship').value.trim(),
+          passport_number: $('traveller-passport').value.trim().toUpperCase(),
+          passport_expiry: $('traveller-passport-expiry').value || null,
+          special_assistance: $('traveller-assistance').value.trim()
+        };
+        if (!payload.full_name) {
+          showNotification('Full name is required.', 'warning');
+          $('traveller-name').focus();
+          return;
+        }
+        var save = $('traveller-save');
+        save.disabled = true;
+        try {
+          if (id) {
+            await TripwayApi.request('/api/profile/travellers/' + id + '/', {
+              method: 'PATCH', auth: true, body: payload, notifySuccess: false
+            });
+            showNotification('Traveller updated.', 'success');
+          } else {
+            await TripwayApi.request('/api/profile/travellers/', {
+              method: 'POST', auth: true, body: payload, notifySuccess: false
+            });
+            showNotification('Traveller saved.', 'success');
+          }
+          travellerForm.reset();
+          setValue('traveller-id', '');
+          $('traveller-save-label').textContent = 'Add traveller';
+          $('traveller-cancel').hidden = true;
+          loadTravellers();
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not save traveller.', 'error');
+        } finally {
+          save.disabled = false;
+        }
+      });
+
+      /* ---------- Bookings ---------- */
+      function renderBookings(bookings) {
+        bookings = bookings || [];
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var upcoming = 0, completed = 0, cancelled = 0, pending = 0;
+        bookings.forEach(function (b) {
+          if (b.status === 'cancelled') cancelled += 1;
+          else if (b.status === 'pending' || b.payment_status === 'PENDING') pending += 1;
+          else {
+            var d = new Date(b.travel_date || b.check_in);
+            if (!isNaN(d.getTime()) && d >= today) upcoming += 1;
+            else completed += 1;
+          }
+        });
+        $('stat-total').textContent = bookings.length;
+        $('stat-upcoming').textContent = upcoming;
+        $('stat-completed').textContent = completed;
+        $('stat-cancelled').textContent = cancelled;
+        $('stat-pending').textContent = pending;
+
+        var body = $('bookings-body');
+        if (!bookings.length) {
+          body.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-on-surface-variant">No bookings yet. <a href="/home/" class="font-bold underline">Explore trips</a></td></tr>';
+          return;
+        }
+        body.innerHTML = bookings.map(function (b) {
+          var ticket = b.ticket_url || b.ticket_download_url || '';
+          var invoice = b.invoice_download_url || '';
+          var bookingId = escapeHtml(String(b.booking_id || ''));
+          var ticketLink = ticket ? '<button type="button" class="mini-btn" data-download-url="' + escapeHtml(ticket) + '" data-download-name="ticket_' + bookingId + '.pdf"><span class="material-symbols-outlined text-sm">download</span>Ticket</button>' : '';
+          var invoiceLink = invoice ? '<button type="button" class="mini-btn" data-invoice-booking="' + bookingId + '"><span class="material-symbols-outlined text-sm">receipt</span>Invoice</button>' : '';
+          var cancelLink = b.is_cancellable ? '<button type="button" class="mini-btn" data-cancel-booking="' + bookingId + '"><span class="material-symbols-outlined text-sm">cancel</span>Cancel</button>' : '';
+
+          var refundLabels = {
+            pending: 'Refund processing',
+            processed: 'Refund completed',
+            failed: 'Refund needs support'
+          };
+          var refundNote = (b.refund_status && refundLabels[b.refund_status])
+            ? '<span class="cancel-status-note">' + escapeHtml(refundLabels[b.refund_status]) + '</span>'
+            : '';
+
+          return '<tr>'
+            + '<td><strong>' + escapeHtml(b.item_name || 'Tripway booking') + '</strong><br/><span class="text-xs text-on-surface-variant">' + escapeHtml(b.booking_reference || ('#' + b.booking_id)) + '</span></td>'
+            + '<td>' + escapeHtml(dateLabel(b)) + '</td>'
+            + '<td>' + escapeHtml(money(b.total_amount)) + '</td>'
+            + '<td><span class="badge">' + escapeHtml((b.status || 'pending') + ' · ' + (b.payment_status || '')) + '</span>' + refundNote + '</td>'
+            + '<td><div class="flex gap-2 flex-wrap">' + ticketLink + invoiceLink + cancelLink + '</div></td>'
+            + '</tr>';
+        }).join('');
+
+        // Bind after every render: innerHTML replaced the previous buttons.
+        body.querySelectorAll('[data-invoice-booking]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            downloadInvoice(btn.getAttribute('data-invoice-booking'));
+          });
+        });
+        body.querySelectorAll('[data-download-url]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            downloadDocument(btn.getAttribute('data-download-url'), btn.getAttribute('data-download-name'));
+          });
+        });
+        body.querySelectorAll('[data-cancel-booking]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-cancel-booking');
+            var booking = bookings.find(function (item) {
+              return String(item.booking_id) === String(id);
+            });
+            if (booking) openCancelBooking(booking);
+          });
+        });
+      }
+
+      async function loadBookings() {
+        $('bookings-body').innerHTML = '<tr><td colspan="5" class="text-center py-8 text-on-surface-variant">Loading bookings…</td></tr>';
+        try {
+          var data = await TripwayApi.request('/api/bookings/', { auth: true, notifySuccess: false });
+          bookings = (data && data.bookings) || [];
+          renderBookings(bookings);
+        } catch (error) {
+          if (error && !error.notified) $('bookings-body').innerHTML = '<tr><td colspan="5" class="text-center py-8 text-on-surface-variant">Could not load bookings.</td></tr>';
+        }
+      }
+
+      /* ---------- Wishlist ---------- */
+      var wishlistFilter = '';
+      function wishlistHref(item) {
+        var params = new URLSearchParams();
+        params.set('type', item.service_type || 'stay');
+        params.set('item', item.item_name || '');
+        params.set('location', item.location || '');
+        params.set('price', item.price || 0);
+        if (item.image_url) params.set('image', item.image_url);
+        return '/booking/?' + params.toString();
+      }
+      function renderWishlist() {
+        var grid = $('wishlist-grid');
+        var items = wishlist.filter(function (w) { return !wishlistFilter || w.service_type === wishlistFilter; });
+        if (!wishlist.length) {
+          grid.innerHTML = '<p class="text-sm text-on-surface-variant">Nothing saved yet. Add a place below.</p>';
+          return;
+        }
+        if (!items.length) {
+          grid.innerHTML = '<p class="text-sm text-on-surface-variant">Nothing saved in this category.</p>';
+          return;
+        }
+        grid.innerHTML = items.map(function (w) {
+          var img = w.image_url
+            ? '<div class="wishlist-card__img"><img src="' + escapeHtml(w.image_url) + '" alt="' + escapeHtml(w.item_name) + '" loading="lazy"/></div>'
+            : '<div class="wishlist-card__img"><span class="material-symbols-outlined" style="font-size:36px">favorite</span></div>';
+          var price = w.price ? '<p class="font-bold text-sm mt-1">' + escapeHtml(money(w.price)) + '</p>' : '';
+          return '<div class="wishlist-card">' + img
+            + '<div class="wishlist-card__body">'
+            + '<span class="badge">' + escapeHtml(w.service_type.replace(/_/g, ' ')) + '</span>'
+            + '<p class="font-bold text-sm mt-2">' + escapeHtml(w.item_name) + '</p>'
+            + (w.location ? '<p class="text-xs text-on-surface-variant">' + escapeHtml(w.location) + '</p>' : '')
+            + price
+            + '<div class="flex gap-2 mt-3 flex-wrap">'
+            + '<a class="mini-btn" href="' + escapeHtml(wishlistHref(w)) + '"><span class="material-symbols-outlined text-sm">event</span>Book now</a>'
+            + '<a class="mini-btn" href="/home/?q=' + encodeURIComponent(w.location || w.item_name) + '"><span class="material-symbols-outlined text-sm">visibility</span>Details</a>'
+            + '<button type="button" class="mini-btn mini-btn--danger" data-remove-wishlist="' + w.id + '"><span class="material-symbols-outlined text-sm">delete</span>Remove</button>'
+            + '</div></div></div>';
+        }).join('');
+        grid.querySelectorAll('[data-remove-wishlist]').forEach(function (btn) {
+          btn.addEventListener('click', function () { removeWishlist(Number(btn.dataset.removeWishlist)); });
+        });
+      }
+
+      async function loadWishlist() {
+        try {
+          var data = await TripwayApi.request('/api/profile/wishlist/', { auth: true, notifySuccess: false });
+          wishlist = (data && data.items) || [];
+          renderWishlist();
+        } catch (error) {
+          if (error && !error.notified) $('wishlist-grid').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load wishlist.</p>';
+        }
+      }
+
+      async function removeWishlist(id) {
+        var ok = await showConfirm('Remove from wishlist?', 'This saved place will be removed.');
+        if (!ok) return;
+        try {
+          await TripwayApi.request('/api/profile/wishlist/' + id + '/', { method: 'DELETE', auth: true, notifySuccess: false });
+          showNotification('Removed from wishlist.', 'success');
+          loadWishlist();
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not remove item.', 'error');
+        }
+      }
+
+      $('wishlist-filter').addEventListener('change', function () {
+        wishlistFilter = this.value;
+        renderWishlist();
+      });
+
+      var wishlistForm = $('wishlist-form');
+      wishlistForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var payload = {
+          service_type: $('wl-type').value,
+          item_name: $('wl-name').value.trim(),
+          location: $('wl-location').value.trim(),
+          price: $('wl-price').value ? Number($('wl-price').value) : null
+        };
+        if (!payload.item_name) {
+          showNotification('Name is required.', 'warning');
+          $('wl-name').focus();
+          return;
+        }
+        try {
+          await TripwayApi.request('/api/profile/wishlist/', {
+            method: 'POST', auth: true, body: payload, notifySuccess: false
+          });
+          showNotification('Saved to wishlist.', 'success');
+          wishlistForm.reset();
+          loadWishlist();
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not save to wishlist.', 'error');
+        }
+      });
+
+      /* ---------- Payments ---------- */
+      function renderPaymentMethods(methods) {
+        var box = $('payment-methods-list');
+        if (!methods.length) {
+          box.innerHTML = '<p class="text-sm text-on-surface-variant">No saved cards yet. Add one securely below.</p>';
+          $('preferred-method').textContent = '—';
+          return;
+        }
+        var preferred = methods.find(function (m) { return m.is_default; }) || methods[0];
+        $('preferred-method').textContent = (preferred.brand || 'Card') + ' •••• ' + (preferred.last4 || '');
+        box.innerHTML = methods.map(function (m) {
+          var exp = m.expiry_month ? String(m.expiry_month).padStart(2, '0') + '/' + (m.expiry_year || '') : '—';
+          var defaultBadge = m.is_default ? '<span class="badge ml-2">Preferred</span>' : '';
+          var setDefault = m.is_default ? '' : '<button type="button" class="mini-btn" data-set-default="' + m.id + '">Set preferred</button>';
+          return '<div class="card p-4 flex items-start justify-between gap-4">'
+            + '<div><p class="font-bold">' + escapeHtml((m.brand || 'Card').replace(/^./, function (c) { return c.toUpperCase(); })) + ' •••• ' + escapeHtml(m.last4 || '') + defaultBadge + '</p>'
+            + '<p class="text-xs text-on-surface-variant mt-1">Expires ' + escapeHtml(exp) + (m.holder_name ? ' · ' + escapeHtml(m.holder_name) : '') + '</p>'
+            + '<p class="text-xs text-on-surface-variant">Token ' + escapeHtml(m.provider_token || '') + ' · never stores raw card data</p></div>'
+            + '<div class="flex gap-2 flex-wrap">' + setDefault
+            + '<button type="button" class="mini-btn mini-btn--danger" data-delete-method="' + m.id + '"><span class="material-symbols-outlined text-sm">delete</span>Remove</button></div></div>';
+        }).join('');
+        box.querySelectorAll('[data-set-default]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            try {
+              await TripwayApi.request('/api/profile/payment-methods/' + btn.dataset.setDefault + '/', {
+                method: 'PATCH', auth: true, body: { is_default: true }, notifySuccess: false
+              });
+              showNotification('Preferred method updated.', 'success');
+              loadPaymentMethods();
+            } catch (error) {
+              if (error && !error.notified) showNotification(error.message || 'Could not set preferred.', 'error');
+            }
+          });
+        });
+        box.querySelectorAll('[data-delete-method]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            var ok = await showConfirm('Remove payment method?', 'The saved card will be permanently removed.');
+            if (!ok) return;
+            try {
+              await TripwayApi.request('/api/profile/payment-methods/' + btn.dataset.deleteMethod + '/', {
+                method: 'DELETE', auth: true, notifySuccess: false
+              });
+              showNotification('Payment method removed.', 'success');
+              loadPaymentMethods();
+            } catch (error) {
+              if (error && !error.notified) showNotification(error.message || 'Could not remove method.', 'error');
+            }
+          });
+        });
+      }
+
+      async function loadPaymentMethods() {
+        try {
+          var data = await TripwayApi.request('/api/profile/payment-methods/', { auth: true, notifySuccess: false });
+          renderPaymentMethods((data && data.methods) || []);
+        } catch (error) {
+          if (error && !error.notified) $('payment-methods-list').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load payment methods.</p>';
+        }
+      }
+
+      async function loadPaymentHistory() {
+        var body = $('payment-history-body');
+        body.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-on-surface-variant">Loading payment history…</td></tr>';
+        try {
+          var data = await TripwayApi.request('/api/profile/payment-history/', { auth: true, notifySuccess: false });
+          paymentHistory = data;
+          var rows = (data && data.transactions) || [];
+          if (!rows.length) {
+            body.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-on-surface-variant">No payments yet.</td></tr>';
+            return;
+          }
+          body.innerHTML = rows.map(function (r) {
+            var reason = r.payment_status === 'REFUNDED' ? 'Refund' : 'Booking payment';
+            var amount = r.payment_status === 'REFUNDED' ? '-' + money(r.total_amount) : money(r.total_amount);
+            var when = r.paid_at || r.created_at;
+            return '<tr>'
+              + '<td>' + escapeHtml(r.booking_reference || ('#' + r.booking_id)) + '<br/><span class="text-xs text-on-surface-variant">' + escapeHtml(r.item_name || '') + '</span></td>'
+              + '<td>' + escapeHtml(reason) + '</td>'
+              + '<td>' + escapeHtml(amount) + '</td>'
+              + '<td><span class="badge">' + escapeHtml(r.payment_status || 'PENDING') + '</span></td>'
+              + '<td>' + (when ? new Date(when).toLocaleDateString() : '—') + '</td>'
+              + '</tr>';
+          }).join('');
+        } catch (error) {
+          if (error && !error.notified) body.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-on-surface-variant">Could not load payment history.</td></tr>';
+        }
+      }
+
+      var paymentForm = $('payment-form');
+      paymentForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var holder = $('pm-holder').value.trim();
+        var number = $('pm-number').value.trim();
+        var month = $('pm-month').value.trim();
+        var year = $('pm-year').value.trim();
+        if (!holder || !number || !month || !year) {
+          showNotification('Card details are incomplete.', 'warning');
+          return;
+        }
+        try {
+          await TripwayApi.request('/api/profile/payment-methods/', {
+            method: 'POST', auth: true,
+            body: { card_number: number, holder_name: holder, expiry_month: month, expiry_year: year },
+            notifySuccess: false
+          });
+          showNotification('Card saved securely. Only the last 4 digits are displayed.', 'success');
+          paymentForm.reset();
           loadPaymentMethods();
         } catch (error) {
-          if (error && !error.notified) showNotification(error.message || 'Could not remove method.', 'error');
+          if (error && !error.notified) showNotification(error.message || 'Could not save card.', 'error');
         }
       });
-    });
-  }
 
-  async function loadPaymentMethods() {
-    try {
-      var data = await TripwayApi.request('/api/profile/payment-methods/', { auth: true, notifySuccess: false });
-      renderPaymentMethods((data && data.methods) || []);
-    } catch (error) {
-      if (error && !error.notified) $('payment-methods-list').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load payment methods.</p>';
-    }
-  }
-
-  async function loadPaymentHistory() {
-    var body = $('payment-history-body');
-    body.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-on-surface-variant">Loading payment history…</td></tr>';
-    try {
-      var data = await TripwayApi.request('/api/profile/payment-history/', { auth: true, notifySuccess: false });
-      paymentHistory = data;
-      var rows = (data && data.transactions) || [];
-      if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-on-surface-variant">No payments yet.</td></tr>';
-        return;
-      }
-      body.innerHTML = rows.map(function (r) {
-        var reason = r.payment_status === 'REFUNDED' ? 'Refund' : 'Booking payment';
-        var amount = r.payment_status === 'REFUNDED' ? '-' + money(r.total_amount) : money(r.total_amount);
-        var when = r.paid_at || r.created_at;
-        return '<tr>'
-          + '<td>' + escapeHtml(r.booking_reference || ('#' + r.booking_id)) + '<br/><span class="text-xs text-on-surface-variant">' + escapeHtml(r.item_name || '') + '</span></td>'
-          + '<td>' + escapeHtml(reason) + '</td>'
-          + '<td>' + escapeHtml(amount) + '</td>'
-          + '<td><span class="badge">' + escapeHtml(r.payment_status || 'PENDING') + '</span></td>'
-          + '<td>' + (when ? new Date(when).toLocaleDateString() : '—') + '</td>'
-          + '</tr>';
-      }).join('');
-    } catch (error) {
-      if (error && !error.notified) body.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-on-surface-variant">Could not load payment history.</td></tr>';
-    }
-  }
-
-  var paymentForm = $('payment-form');
-  paymentForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var holder = $('pm-holder').value.trim();
-    var number = $('pm-number').value.trim();
-    var month = $('pm-month').value.trim();
-    var year = $('pm-year').value.trim();
-    if (!holder || !number || !month || !year) {
-      showNotification('Card details are incomplete.', 'warning');
-      return;
-    }
-    try {
-      await TripwayApi.request('/api/profile/payment-methods/', {
-        method: 'POST', auth: true,
-        body: { card_number: number, holder_name: holder, expiry_month: month, expiry_year: year },
-        notifySuccess: false
-      });
-      showNotification('Card saved securely. Only the last 4 digits are displayed.', 'success');
-      paymentForm.reset();
-      loadPaymentMethods();
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save card.', 'error');
-    }
-  });
-
-  /* ---------- Notifications ---------- */
-  var notifMap = {
-    'pref-booking': 'booking_emails',
-    'pref-payment': 'payment_notifications',
-    'pref-reminder': 'travel_reminders',
-    'pref-cancel': 'cancellation_updates',
-    'pref-promo': 'promotional_emails',
-    'pref-sms': 'sms_notifications',
-    'pref-whatsapp': 'whatsapp_notifications'
-  };
-  async function loadNotificationPrefs() {
-    try {
-      var data = await TripwayApi.request('/api/profile/notifications/', { auth: true, notifySuccess: false });
-      var prefs = (data && data.preferences) || {};
-      Object.keys(notifMap).forEach(function (id) {
-        $(id).checked = !!prefs[notifMap[id]];
-      });
-    } catch (error) {
-      if (error && !error.notified) showNotification('Could not load notification preferences.', 'error');
-    }
-  }
-  var notifForm = $('notifications-form');
-  notifForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var payload = {};
-    Object.keys(notifMap).forEach(function (id) { payload[notifMap[id]] = $(id).checked; });
-    try {
-      await TripwayApi.request('/api/profile/notifications/', {
-        method: 'PATCH', auth: true, body: payload, notifySuccess: false
-      });
-      showNotification('Notification preferences saved.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not save preferences.', 'error');
-    }
-  });
-
-  /* ---------- Security ---------- */
-  var passwordForm = $('password-form');
-  passwordForm.addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var current = text(passwordForm, 'current_password');
-    var next = text(passwordForm, 'new_password');
-    var confirm = text(passwordForm, 'confirm_password');
-    if (!current) { showNotification('Enter your current password.', 'warning'); return; }
-    if (next.length < 8) { showNotification('Your new password must be at least 8 characters.', 'warning'); return; }
-    if (next !== confirm) { showNotification('The new passwords do not match.', 'warning'); return; }
-    if (next === current) { showNotification('Choose a password different from your current one.', 'warning'); return; }
-    var save = $('password-save');
-    save.disabled = true;
-    try {
-      await TripwayApi.request('/api/profile/password/', {
-        method: 'POST', auth: true,
-        body: { current_password: current, new_password: next, confirm_password: confirm },
-        notifySuccess: false
-      });
-      passwordForm.reset();
-      showNotification('Password updated successfully.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not update password.', 'error');
-    } finally {
-      save.disabled = false;
-    }
-  });
-
-  $('2fa-enable').addEventListener('click', async function () {
-    try {
-      var data = await TripwayApi.request('/api/profile/2fa/', {
-        method: 'POST', auth: true, body: { action: 'enable' }, notifySuccess: false
-      });
-      showNotification(data.message || 'Verification code sent.', 'success');
-      $('2fa-form').hidden = false;
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not start 2FA setup.', 'error');
-    }
-  });
-  $('2fa-disable').addEventListener('click', async function () {
-    var ok = await showConfirm('Turn off 2FA?', 'Your account will be less protected.');
-    if (!ok) return;
-    try {
-      await TripwayApi.request('/api/profile/2fa/', {
-        method: 'POST', auth: true, body: { action: 'disable' }, notifySuccess: false
-      });
-      profile.two_factor_enabled = false;
-      renderIdentity();
-      showNotification('Two-factor authentication turned off.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not turn off 2FA.', 'error');
-    }
-  });
-  $('2fa-form').addEventListener('submit', async function (event) {
-    event.preventDefault();
-    var code = $('2fa-code').value.trim();
-    if (!code) { showNotification('Enter the verification code.', 'warning'); return; }
-    try {
-      await TripwayApi.request('/api/profile/2fa/', {
-        method: 'POST', auth: true, body: { action: 'enable', code: code }, notifySuccess: false
-      });
-      profile.two_factor_enabled = true;
-      renderIdentity();
-      $('2fa-form').hidden = true;
-      $('2fa-code').value = '';
-      showNotification('Two-factor authentication enabled.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Verification failed.', 'error');
-    }
-  });
-
-  function renderSessions(sessions) {
-    var box = $('sessions-list');
-    if (!sessions.length) {
-      box.innerHTML = '<p class="text-sm text-on-surface-variant">No active sessions found.</p>';
-      return;
-    }
-    box.innerHTML = sessions.map(function (s) {
-      var ua = (s.user_agent || 'Unknown device');
-      var shortUa = ua.length > 80 ? ua.slice(0, 80) + '…' : ua;
-      return '<div class="card p-4 flex items-center justify-between gap-4">'
-        + '<div><p class="font-bold text-sm">' + escapeHtml(shortUa) + '</p>'
-        + '<p class="text-xs text-on-surface-variant">' + escapeHtml(s.ip_address || '—') + ' · Last seen ' + (s.last_seen ? new Date(s.last_seen).toLocaleString() : '—') + '</p></div>'
-        + '<button type="button" class="mini-btn mini-btn--danger" data-revoke-session="' + s.id + '">Sign out</button></div>';
-    }).join('');
-    box.querySelectorAll('[data-revoke-session]').forEach(function (btn) {
-      btn.addEventListener('click', async function () {
+      /* ---------- Notifications ---------- */
+      var notifMap = {
+        'pref-booking': 'booking_emails',
+        'pref-payment': 'payment_notifications',
+        'pref-reminder': 'travel_reminders',
+        'pref-cancel': 'cancellation_updates',
+        'pref-promo': 'promotional_emails',
+        'pref-sms': 'sms_notifications',
+        'pref-whatsapp': 'whatsapp_notifications'
+      };
+      async function loadNotificationPrefs() {
         try {
-          await TripwayApi.request('/api/profile/sessions/' + btn.dataset.revokeSession + '/', {
-            method: 'DELETE', auth: true, notifySuccess: false
+          var data = await TripwayApi.request('/api/profile/notifications/', { auth: true, notifySuccess: false });
+          var prefs = (data && data.preferences) || {};
+          Object.keys(notifMap).forEach(function (id) {
+            $(id).checked = !!prefs[notifMap[id]];
           });
-          showNotification('Session signed out.', 'success');
-          loadSessions();
         } catch (error) {
-          if (error && !error.notified) showNotification(error.message || 'Could not sign out session.', 'error');
+          if (error && !error.notified) showNotification('Could not load notification preferences.', 'error');
+        }
+      }
+      var notifForm = $('notifications-form');
+      notifForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var payload = {};
+        Object.keys(notifMap).forEach(function (id) { payload[notifMap[id]] = $(id).checked; });
+        try {
+          await TripwayApi.request('/api/profile/notifications/', {
+            method: 'PATCH', auth: true, body: payload, notifySuccess: false
+          });
+          showNotification('Notification preferences saved.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not save preferences.', 'error');
         }
       });
-    });
-  }
-  async function loadSessions() {
-    try {
-      var data = await TripwayApi.request('/api/profile/sessions/', { auth: true, notifySuccess: false });
-      renderSessions((data && data.sessions) || []);
-    } catch (error) {
-      if (error && !error.notified) $('sessions-list').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load sessions.</p>';
-    }
-  }
-  $('logout-all-btn').addEventListener('click', async function () {
-    var ok = await showConfirm('Logout everywhere?', 'All devices will be signed out, including this one.');
-    if (!ok) return;
-    try {
-      await TripwayApi.request('/api/profile/sessions/logout-all/', { method: 'POST', auth: true, notifySuccess: false });
-      TripwayAuth.logout({ message: 'Signed out of all devices.' });
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not sign out everywhere.', 'error');
-    }
-  });
 
-  async function loadLoginHistory() {
-    var body = $('login-history-body');
-    try {
-      var data = await TripwayApi.request('/api/profile/login-history/', { auth: true, notifySuccess: false });
-      var history = (data && data.history) || [];
-      if (!history.length) {
-        body.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-on-surface-variant">No login history yet.</td></tr>';
-        return;
-      }
-      body.innerHTML = history.map(function (h) {
-        var ua = (h.user_agent || 'Unknown device');
-        var shortUa = ua.length > 60 ? ua.slice(0, 60) + '…' : ua;
-        return '<tr>'
-          + '<td>' + (h.login_at ? new Date(h.login_at).toLocaleString() : '—') + '</td>'
-          + '<td>' + escapeHtml(h.method || 'password') + '</td>'
-          + '<td>' + escapeHtml(h.ip_address || '—') + '</td>'
-          + '<td>' + escapeHtml(shortUa) + '</td></tr>';
-      }).join('');
-    } catch (error) {
-      if (error && !error.notified) body.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-on-surface-variant">Could not load history.</td></tr>';
-    }
-  }
-
-  /* ---------- Privacy ---------- */
-  $('download-data-btn').addEventListener('click', async function () {
-    try {
-      var data = await TripwayApi.request('/api/profile/download-data/', { auth: true, notifySuccess: false });
-      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'tripway-data.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showNotification('Personal data downloaded.', 'success');
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not download data.', 'error');
-    }
-  });
-
-  $('delete-account-btn').addEventListener('click', async function () {
-    var password = $('delete-password').value.trim();
-    if (!password) { showNotification('Enter your password to confirm.', 'warning'); return; }
-    var ok = await showConfirm('Delete your account?', 'Your account will be deactivated and all devices signed out. Contact support to reactivate.');
-    if (!ok) return;
-    try {
-      await TripwayApi.request('/api/profile/delete-account/', {
-        method: 'POST', auth: true, body: { password: password }, notifySuccess: false
+      /* ---------- Security ---------- */
+      var passwordForm = $('password-form');
+      passwordForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var current = text(passwordForm, 'current_password');
+        var next = text(passwordForm, 'new_password');
+        var confirm = text(passwordForm, 'confirm_password');
+        if (!current) { showNotification('Enter your current password.', 'warning'); return; }
+        if (next.length < 8) { showNotification('Your new password must be at least 8 characters.', 'warning'); return; }
+        if (next !== confirm) { showNotification('The new passwords do not match.', 'warning'); return; }
+        if (next === current) { showNotification('Choose a password different from your current one.', 'warning'); return; }
+        var save = $('password-save');
+        save.disabled = true;
+        try {
+          await TripwayApi.request('/api/profile/password/', {
+            method: 'POST', auth: true,
+            body: { current_password: current, new_password: next, confirm_password: confirm },
+            notifySuccess: false
+          });
+          passwordForm.reset();
+          showNotification('Password updated successfully.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not update password.', 'error');
+        } finally {
+          save.disabled = false;
+        }
       });
-      TripwayAuth.logout({ message: 'Account deactivated.' });
-    } catch (error) {
-      if (error && !error.notified) showNotification(error.message || 'Could not delete account.', 'error');
-    }
-  });
 
-  /* ---------- Logout ---------- */
-  function signOut() {
-    TripwayAuth.logout({ message: 'Signed out successfully.' });
-  }
-  $('aside-logout').addEventListener('click', signOut);
+      $('2fa-enable').addEventListener('click', async function () {
+        try {
+          var data = await TripwayApi.request('/api/profile/2fa/', {
+            method: 'POST', auth: true, body: { action: 'enable' }, notifySuccess: false
+          });
+          showNotification(data.message || 'Verification code sent.', 'success');
+          $('2fa-form').hidden = false;
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not start 2FA setup.', 'error');
+        }
+      });
+      $('2fa-disable').addEventListener('click', async function () {
+        var ok = await showConfirm('Turn off 2FA?', 'Your account will be less protected.');
+        if (!ok) return;
+        try {
+          await TripwayApi.request('/api/profile/2fa/', {
+            method: 'POST', auth: true, body: { action: 'disable' }, notifySuccess: false
+          });
+          profile.two_factor_enabled = false;
+          renderIdentity();
+          showNotification('Two-factor authentication turned off.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not turn off 2FA.', 'error');
+        }
+      });
+      $('2fa-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var code = $('2fa-code').value.trim();
+        if (!code) { showNotification('Enter the verification code.', 'warning'); return; }
+        try {
+          await TripwayApi.request('/api/profile/2fa/', {
+            method: 'POST', auth: true, body: { action: 'enable', code: code }, notifySuccess: false
+          });
+          profile.two_factor_enabled = true;
+          renderIdentity();
+          $('2fa-form').hidden = true;
+          $('2fa-code').value = '';
+          showNotification('Two-factor authentication enabled.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Verification failed.', 'error');
+        }
+      });
 
-  /* ---------- Go ---------- */
-  var initial = (window.location.hash || '#personal').replace('#', '');
-  goSection(initial);
-  window.addEventListener('hashchange', function () {
-    var key = (window.location.hash || '#personal').replace('#', '');
-    if (key) goSection(key);
-  });
-  loadProfile();
-})();
-</script>
+      function renderSessions(sessions) {
+        var box = $('sessions-list');
+        if (!sessions.length) {
+          box.innerHTML = '<p class="text-sm text-on-surface-variant">No active sessions found.</p>';
+          return;
+        }
+        box.innerHTML = sessions.map(function (s) {
+          var ua = (s.user_agent || 'Unknown device');
+          var shortUa = ua.length > 80 ? ua.slice(0, 80) + '…' : ua;
+          return '<div class="card p-4 flex items-center justify-between gap-4">'
+            + '<div><p class="font-bold text-sm">' + escapeHtml(shortUa) + '</p>'
+            + '<p class="text-xs text-on-surface-variant">' + escapeHtml(s.ip_address || '—') + ' · Last seen ' + (s.last_seen ? new Date(s.last_seen).toLocaleString() : '—') + '</p></div>'
+            + '<button type="button" class="mini-btn mini-btn--danger" data-revoke-session="' + s.id + '">Sign out</button></div>';
+        }).join('');
+        box.querySelectorAll('[data-revoke-session]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            try {
+              await TripwayApi.request('/api/profile/sessions/' + btn.dataset.revokeSession + '/', {
+                method: 'DELETE', auth: true, notifySuccess: false
+              });
+              showNotification('Session signed out.', 'success');
+              loadSessions();
+            } catch (error) {
+              if (error && !error.notified) showNotification(error.message || 'Could not sign out session.', 'error');
+            }
+          });
+        });
+      }
+      async function loadSessions() {
+        try {
+          var data = await TripwayApi.request('/api/profile/sessions/', { auth: true, notifySuccess: false });
+          renderSessions((data && data.sessions) || []);
+        } catch (error) {
+          if (error && !error.notified) $('sessions-list').innerHTML = '<p class="text-sm text-on-surface-variant">Could not load sessions.</p>';
+        }
+      }
+      $('logout-all-btn').addEventListener('click', async function () {
+        var ok = await showConfirm('Logout everywhere?', 'All devices will be signed out, including this one.');
+        if (!ok) return;
+        try {
+          await TripwayApi.request('/api/profile/sessions/logout-all/', { method: 'POST', auth: true, notifySuccess: false });
+          TripwayAuth.logout({ message: 'Signed out of all devices.' });
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not sign out everywhere.', 'error');
+        }
+      });
+
+      async function loadLoginHistory() {
+        var body = $('login-history-body');
+        try {
+          var data = await TripwayApi.request('/api/profile/login-history/', { auth: true, notifySuccess: false });
+          var history = (data && data.history) || [];
+          if (!history.length) {
+            body.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-on-surface-variant">No login history yet.</td></tr>';
+            return;
+          }
+          body.innerHTML = history.map(function (h) {
+            var ua = (h.user_agent || 'Unknown device');
+            var shortUa = ua.length > 60 ? ua.slice(0, 60) + '…' : ua;
+            return '<tr>'
+              + '<td>' + (h.login_at ? new Date(h.login_at).toLocaleString() : '—') + '</td>'
+              + '<td>' + escapeHtml(h.method || 'password') + '</td>'
+              + '<td>' + escapeHtml(h.ip_address || '—') + '</td>'
+              + '<td>' + escapeHtml(shortUa) + '</td></tr>';
+          }).join('');
+        } catch (error) {
+          if (error && !error.notified) body.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-on-surface-variant">Could not load history.</td></tr>';
+        }
+      }
+
+      /* ---------- Privacy ---------- */
+      $('download-data-btn').addEventListener('click', async function () {
+        try {
+          var data = await TripwayApi.request('/api/profile/download-data/', { auth: true, notifySuccess: false });
+          var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'tripway-data.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showNotification('Personal data downloaded.', 'success');
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not download data.', 'error');
+        }
+      });
+
+      $('delete-account-btn').addEventListener('click', async function () {
+        var password = $('delete-password').value.trim();
+        if (!password) { showNotification('Enter your password to confirm.', 'warning'); return; }
+        var ok = await showConfirm('Delete your account?', 'Your account will be deactivated and all devices signed out. Contact support to reactivate.');
+        if (!ok) return;
+        try {
+          await TripwayApi.request('/api/profile/delete-account/', {
+            method: 'POST', auth: true, body: { password: password }, notifySuccess: false
+          });
+          TripwayAuth.logout({ message: 'Account deactivated.' });
+        } catch (error) {
+          if (error && !error.notified) showNotification(error.message || 'Could not delete account.', 'error');
+        }
+      });
+
+      /* ---------- Logout ---------- */
+      function signOut() {
+        TripwayAuth.logout({ message: 'Signed out successfully.' });
+      }
+      $('aside-logout').addEventListener('click', signOut);
+
+      /* ---------- Go ---------- */
+      var initial = (window.location.hash || '#personal').replace('#', '');
+      goSection(initial);
+      window.addEventListener('hashchange', function () {
+        var key = (window.location.hash || '#personal').replace('#', '');
+        if (key) goSection(key);
+      });
+      loadProfile();
+
+      /**
+       * Download a booking invoice as a PDF using the existing JWT session.
+       * The access token comes from the same storage TripwayAuth writes to.
+       * A 401 is retried once after refreshing the token; the traveller is
+       * sent to the login page only when the session cannot be restored.
+       */
+      async function downloadInvoice(bookingId) {
+        var url = '/api/notifications/bookings/' + encodeURIComponent(bookingId) + '/invoice/';
+        return downloadDocument(url, 'invoice_' + bookingId + '.pdf');
+      }
+
+      /**
+       * Authenticated binary download (tickets and invoices).
+       * TripwayApi.request() parses every response as JSON/text, which would
+       * corrupt a PDF, so this uses fetch directly while reusing the shared
+       * token storage and refresh helper.
+       */
+      async function downloadDocument(url, filename) {
+        if (!url) return;
+
+        var token = TripwayAuth.getAccessToken();
+
+        try {
+          var response = await fetch(url, {
+            method: 'GET',
+            headers: token ? { Authorization: 'Bearer ' + token } : {},
+            credentials: 'same-origin'
+          });
+
+          if (response.status === 401) {
+            // The 15-minute access token aged out; mint a fresh one.
+            var newToken = await TripwayAuth.refreshAccessToken();
+            if (newToken) {
+              response = await fetch(url, {
+                method: 'GET',
+                headers: { Authorization: 'Bearer ' + newToken },
+                credentials: 'same-origin'
+              });
+            }
+          }
+
+          if (response.status === 401 || response.status === 403) {
+            var payload = null;
+            try { payload = await response.json(); } catch (parseError) { /* non-JSON error page */ }
+            var message = (payload && (payload.message || payload.detail)) || (response.status === 403
+              ? 'You do not have access to this document.'
+              : 'Your session expired. Please sign in again.');
+            showNotification(message, 'error');
+
+            if (response.status === 401) {
+              // Refresh could not restore the session: sign out and sign in.
+              TripwayAuth.clearSession();
+              setTimeout(function () { window.location.href = '/login/'; }, 1500);
+            }
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error('Unable to download ' + (filename || 'this document') + '.');
+          }
+
+          var blob = await response.blob();
+          var objectUrl = window.URL.createObjectURL(blob);
+
+          var link = document.createElement('a');
+          link.href = objectUrl;
+          link.download = filename || 'document.pdf';
+          document.body.appendChild(link); // Firefox requires the node in the DOM
+          link.click();
+          document.body.removeChild(link);
+
+          window.URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+          showNotification(
+            error && error.message ? error.message : 'Could not download the document.',
+            'error'
+          );
+        }
+      }
+    })();
+  </script>
 </body>
+
 </html>
